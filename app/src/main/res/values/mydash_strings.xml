@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "My dashboard" (fork addition). English default; Thai in values-th. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="mydash_home">Dash</string>
+    <string name="mydash_title">My dashboard</string>
+    <string name="mydash_intro">Your own speedometer on the bike screen, speed from the phone GPS. Pair the bike once with Connect first.</string>
+    <string name="mydash_swipe_hint">Swipe the preview to change style. The red area is where the bike draws its own status strip.</string>
+    <string name="mydash_send">Show on the bike</string>
+    <string name="mydash_need_pairing">Pair the bike first: on the home screen tap Connect and scan the QR code on the dash.</string>
+    <string name="mydash_style">Style</string>
+    <string name="mydash_style_analog">Analog</string>
+    <string name="mydash_style_vfd">VFD</string>
+    <string name="mydash_style_minimal">Minimal</string>
+    <string name="mydash_style_cockpit">Cockpit</string>
+    <string name="mydash_light">Light</string>
+    <string name="mydash_mode_auto">Auto</string>
+    <string name="mydash_mode_day">Day</string>
+    <string name="mydash_mode_night">Night</string>
+    <string name="mydash_units">Units</string>
+    <string name="mydash_background">Background picture</string>
+    <string name="mydash_bg_pick">Choose picture</string>
+    <string name="mydash_bg_clear">Remove</string>
+    <string name="mydash_bg_dim">Darken the picture</string>
+    <string name="mydash_bg_failed">Could not use that picture</string>
+    <string name="mydash_trip_section">Trip</string>
+    <string name="mydash_reset">Reset trip</string>
+    <string name="mydash_demo_on">Demo ride: on</string>
+    <string name="mydash_demo_off">Demo ride: off</string>
+    <string name="mydash_no_gps">No GPS</string>
+    <string name="mydash_strip_hint">Bike status strip (hidden)</string>
+    <string name="mydash_trip">TRIP</string>
+    <string name="mydash_max">MAX</string>
+    <string name="mydash_avg">AVG</string>
+    <string name="mydash_time">TIME</string>
+    <string name="mydash_heading">HEADING</string>
+    <string name="mydash_alt">ALT</string>
+    <string name="mydash_connect_section">Connect</string>
+    <string name="mydash_auto_on">Open automatically when the bike turns on: ON</string>
+    <string name="mydash_auto_off">Open automatically when the bike turns on: OFF</string>
+    <string name="mydash_auto_hint">The app watches for the bike Wi-Fi and connects by itself when you switch the bike off and on again, no need to press Connect. Keep Wi-Fi and location on, and set this app battery use to Unrestricted.</string>
+</resources>

@@ -21,6 +21,13 @@ object GpxSession {
     @Volatile var mode: Mode = Mode.FREE_RIDE
         private set
 
+    /**
+     * Fork addition: project "My dashboard" ([MyDashView]) instead of the map. Rides the same
+     * own-content path as a free ride (no Android Auto), so mode stays FREE_RIDE.
+     */
+    @Volatile var dashOnly: Boolean = false
+        private set
+
     @Volatile var trackFile: File? = null
         private set
 
@@ -44,7 +51,14 @@ object GpxSession {
     @Volatile var navStartedAtMs: Long = 0L
         private set
 
+    fun prepareMyDash() {
+        prepareFreeRide()
+        trackName = "My dashboard"
+        dashOnly = true
+    }
+
     fun prepareFreeRide(overlays: List<MapPlace> = emptyList()) {
+        dashOnly = false
         mode = Mode.FREE_RIDE
         trackFile = null
         trackName = "Free ride"
@@ -55,6 +69,7 @@ object GpxSession {
     }
 
     fun prepareGpx(file: File, displayName: String, overlays: List<MapPlace> = emptyList()) {
+        dashOnly = false
         mode = Mode.GPX
         trackFile = file
         trackName = displayName
@@ -65,6 +80,7 @@ object GpxSession {
     }
 
     fun prepareNavTo(place: MapPlace, overlays: List<MapPlace> = emptyList()) {
+        dashOnly = false
         mode = Mode.NAV_TO
         trackFile = null
         trackName = place.name
@@ -76,6 +92,7 @@ object GpxSession {
 
     fun clear() {
         active = false
+        dashOnly = false
         mode = Mode.FREE_RIDE
         trackFile = null
         trackName = ""

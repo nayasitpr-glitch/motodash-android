@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mydash_home">หน้าปัด</string>
+    <string name="mydash_title">หน้าปัดของฉัน</string>
+    <string name="mydash_intro">เรือนไมล์ของคุณเองบนจอรถ ความเร็วจาก GPS มือถือ ต้องจับคู่รถด้วยปุ่ม Connect หนึ่งครั้งก่อน</string>
+    <string name="mydash_swipe_hint">ปัดภาพตัวอย่างซ้าย/ขวาเพื่อเปลี่ยนแบบ ส่วนสีแดงคือแถบสถานะที่จอรถวาดทับ</string>
+    <string name="mydash_send">แสดงบนจอรถ</string>
+    <string name="mydash_need_pairing">ต้องจับคู่รถก่อน: ที่หน้าแรกกด Connect แล้วสแกน QR บนหน้าปัดรถ</string>
+    <string name="mydash_style">รูปแบบหน้าปัด</string>
+    <string name="mydash_style_analog">อนาล็อก</string>
+    <string name="mydash_style_vfd">VFD</string>
+    <string name="mydash_style_minimal">มินิมอล</string>
+    <string name="mydash_style_cockpit">ห้องนักบิน</string>
+    <string name="mydash_light">โหมดแสง</string>
+    <string name="mydash_mode_auto">อัตโนมัติ</string>
+    <string name="mydash_mode_day">กลางวัน</string>
+    <string name="mydash_mode_night">กลางคืน</string>
+    <string name="mydash_units">หน่วย</string>
+    <string name="mydash_background">ภาพพื้นหลัง</string>
+    <string name="mydash_bg_pick">เลือกรูป</string>
+    <string name="mydash_bg_clear">ลบรูป</string>
+    <string name="mydash_bg_dim">ความมืดของรูป</string>
+    <string name="mydash_bg_failed">ใช้รูปนี้ไม่ได้</string>
+    <string name="mydash_trip_section">ทริป</string>
+    <string name="mydash_reset">รีเซ็ตทริป</string>
+    <string name="mydash_demo_on">โหมดสาธิต: เปิด</string>
+    <string name="mydash_demo_off">โหมดสาธิต: ปิด</string>
+    <string name="mydash_no_gps">ไม่มี GPS</string>
+    <string name="mydash_strip_hint">แถบสถานะของรถ (ถูกบัง)</string>
+    <string name="mydash_trip">ระยะทริป</string>
+    <string name="mydash_max">สูงสุด</string>
+    <string name="mydash_avg">เฉลี่ย</string>
+    <string name="mydash_time">เวลาวิ่ง</string>
+    <string name="mydash_heading">ทิศทาง</string>
+    <string name="mydash_alt">ความสูง</string>
+    <string name="mydash_connect_section">การเชื่อมต่อ</string>
+    <string name="mydash_auto_on">เปิดหน้าปัดอัตโนมัติเมื่อติดรถ: เปิด</string>
+    <string name="mydash_auto_off">เปิดหน้าปัดอัตโนมัติเมื่อติดรถ: ปิด</string>
+    <string name="mydash_auto_hint">แอปจะรอ Wi-Fi ของรถแล้วเชื่อมเองเมื่อดับรถแล้วติดใหม่ ไม่ต้องกดเชื่อมต่อ ให้เปิด Wi-Fi และตำแหน่งไว้ และตั้งการใช้แบตเตอรี่ของแอปนี้เป็น ไม่จำกัด</string>
+</resources>

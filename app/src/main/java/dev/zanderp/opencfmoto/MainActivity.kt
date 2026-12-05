@@ -184,6 +184,16 @@ class MainActivity : AppCompatActivity() {
     /** Start the Android Auto → bike projection for [qr]. Shared by the one-tap Connect reconnect
      *  and a fresh scan, so both paths behave identically. */
     private fun startAaFlow(qr: QrData) {
+        // Fork: every connect path (button, widget, Bluetooth trigger, auto-connect on launch, bike
+        // switched back on after BikeWatchService) lands here — open My dashboard if the rider chose it.
+        if (MyDashPrefs.dashOnConnect(this) && !GpxSession.active) {
+            log("→ Connect: My dashboard (${BikeMemory.lastBikeName(this) ?: qr.ssid})")
+            connectStartedAt = android.os.SystemClock.elapsedRealtime()
+            GpxSession.prepareMyDash()
+            intent?.putExtra(EXTRA_GPX_TO_BIKE, true)
+            beginGpxProjection()
+            return
+        }
         connectStartedAt = android.os.SystemClock.elapsedRealtime()
         try {
             if (!WifiGate.ensureEnabledOrPrompt(this)) {
@@ -802,6 +812,7 @@ class MainActivity : AppCompatActivity() {
             "v${BuildConfig.VERSION_NAME}"
         // v2.2 home (proposal A): "Más" row icons + the tiles (icon bubble, title, live detail).
         (findViewById<View>(R.id.btn_gpx) as? MaterialButton)?.setIconResource(R.drawable.ic_place)
+        (findViewById<View>(R.id.btn_my_dash) as? MaterialButton)?.setIconResource(R.drawable.ic_speed)
         (findViewById<View>(R.id.btn_mirror_start) as? MaterialButton)?.setIconResource(R.drawable.ic_cast)
         (findViewById<View>(R.id.btn_aa_start) as? MaterialButton)?.setIconResource(R.drawable.ic_qr)
         (findViewById<View>(R.id.btn_devices) as? MaterialButton)?.setIconResource(R.drawable.ic_devices)
@@ -898,6 +909,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
+        findViewById<View>(R.id.btn_my_dash).setOnClickListener { MyDashActivity.start(this) }
         findViewById<Button>(R.id.btn_aa_stop).setOnClickListener { stopEverything() }
 
         toggleLogBtn.setOnClickListener {
@@ -1187,7 +1199,7 @@ class MainActivity : AppCompatActivity() {
             logAutoConnectSkipOnce("no bike paired")
             return
         }
-        if (!SetupHelper.isAndroidAutoInstalled(this)) {
+        if (!MyDashPrefs.dashOnConnect(this) && !SetupHelper.isAndroidAutoInstalled(this)) {
             logAutoConnectSkipOnce("Android Auto not installed")
             return
         }
@@ -2821,6 +2833,11 @@ class MainActivity : AppCompatActivity() {
             applyProfile(saved)
             ConnectionState.set(Phase.MIRRORING, BikeMemory.lastBikeName(this) ?: saved.ssid)
             joinWifi(saved, gateOnAaSteady = false)
+            return
+        }
+        if (GpxSession.dashOnly) {
+            log("→ My dashboard: no saved bike — phone preview")
+            MyDashActivity.start(this)
             return
         }
         log("→ Map: phone Dash preview (${GpxSession.mode} '${GpxSession.trackName}')")

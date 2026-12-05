@@ -1,0 +1,308 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Part of a RideScreen AA / OpenCfMoto fork. Free software under the GNU AGPL v3 or later; see LICENSE and NOTICE.
+package dev.zanderp.opencfmoto
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import java.io.FileOutputStream
+import kotlin.concurrent.thread
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/**
+ * Phone screen for "My dashboard": live preview (swipe to change style), settings, and
+ * "Show on the bike", which hands over to MainActivity's own-content Map path.
+ */
+class MyDashActivity : AppCompatActivity() {
+
+    private lateinit var preview: MyDashView
+    private val styleButtons = mutableMapOf<String, Button>()
+    private val modeButtons = mutableMapOf<String, Button>()
+    private lateinit var kmhBtn: Button
+    private lateinit var mphBtn: Button
+    private lateinit var demoBtn: Button
+    private lateinit var autoBtn: Button
+
+    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) saveBackground(uri)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        val col = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(24))
+        }
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(getColor(R.color.bg))
+            addView(col)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
+            val b = insets.getInsets(SafeInsets.BARS)
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            insets
+        }
+
+        col.addView(TextView(this).apply {
+            text = getString(R.string.mydash_title)
+            textSize = 22f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(getColor(R.color.text_primary))
+        })
+        col.addView(hint(getString(R.string.mydash_intro)))
+
+        preview = MyDashView(this, onBike = false).apply {
+            onSwipe = { step -> MyDashPrefs.cycleStyle(this@MyDashActivity, step); refreshButtons() }
+        }
+        col.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        })
+        col.addView(hint(getString(R.string.mydash_swipe_hint)))
+
+        // big primary action first: that's what riders come here for
+        col.addView(Button(this).apply {
+            text = getString(R.string.mydash_send)
+            textSize = 18f
+            setTextColor(getColor(R.color.on_brand))
+            background = pill(getColor(R.color.brand_gold), 0)
+            minHeight = dp(56)
+            setOnClickListener { sendToBike() }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(14)
+        })
+
+        section(col, R.string.mydash_connect_section)
+        autoBtn = chip("") {
+            val on = !(MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this))
+            MyDashPrefs.setDashOnConnect(this, on)
+            if (on) AppSettings.setAutoConnect(this, true)
+            refreshButtons()
+        }
+        col.addView(row(listOf(autoBtn)))
+        col.addView(hint(getString(R.string.mydash_auto_hint)))
+
+        section(col, R.string.mydash_style)
+        val styleNames = mapOf(
+            "analog" to R.string.mydash_style_analog, "vfd" to R.string.mydash_style_vfd,
+            "minimal" to R.string.mydash_style_minimal, "cockpit" to R.string.mydash_style_cockpit,
+        )
+        col.addView(row(MyDashPrefs.STYLES.map { id ->
+            chip(getString(styleNames.getValue(id))) { MyDashPrefs.setStyle(this, id); refreshButtons() }
+                .also { styleButtons[id] = it }
+        }))
+
+        section(col, R.string.mydash_light)
+        col.addView(row(listOf(
+            MyDashPrefs.MODE_AUTO to R.string.mydash_mode_auto,
+            MyDashPrefs.MODE_DAY to R.string.mydash_mode_day,
+            MyDashPrefs.MODE_NIGHT to R.string.mydash_mode_night,
+        ).map { (id, label) ->
+            chip(getString(label)) { MyDashPrefs.setMode(this, id); refreshButtons() }.also { modeButtons[id] = it }
+        }))
+
+        section(col, R.string.mydash_units)
+        kmhBtn = chip("km/h") { MyDashPrefs.setMph(this, false); refreshButtons() }
+        mphBtn = chip("mph") { MyDashPrefs.setMph(this, true); refreshButtons() }
+        col.addView(row(listOf(kmhBtn, mphBtn)))
+
+        section(col, R.string.mydash_background)
+        col.addView(row(listOf(
+            chip(getString(R.string.mydash_bg_pick)) { pickImage.launch("image/*") },
+            chip(getString(R.string.mydash_bg_clear)) {
+                MyDashPrefs.bgFile(this).delete()
+                MyDashPrefs.bumpBackground(this)
+            },
+        )))
+        col.addView(hint(getString(R.string.mydash_bg_dim)))
+        col.addView(SeekBar(this).apply {
+            max = 90
+            progress = (MyDashPrefs.dim(this@MyDashActivity) * 100).roundToInt()
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(s: SeekBar?, v: Int, fromUser: Boolean) {
+                    if (fromUser) MyDashPrefs.setDim(this@MyDashActivity, v / 100f)
+                }
+                override fun onStartTrackingTouch(s: SeekBar?) {}
+                override fun onStopTrackingTouch(s: SeekBar?) {}
+            })
+        })
+
+        section(col, R.string.mydash_trip_section)
+        demoBtn = chip("") {
+            MyDashGps.demo = !MyDashGps.demo
+            refreshButtons()
+        }
+        col.addView(row(listOf(
+            chip(getString(R.string.mydash_reset)) { MyDashGps.resetTrip() },
+            demoBtn,
+        )))
+
+        setContentView(scroll)
+        refreshButtons()
+        askLocation()
+    }
+
+    override fun onDestroy() {
+        // never leave a fake ride running on the bike
+        if (isFinishing && MyDashGps.demo && !GpxSession.dashOnly) MyDashGps.demo = false
+        super.onDestroy()
+    }
+
+    private fun sendToBike() {
+        if (BikeMemory.lastQr(this) == null) {
+            Toast.makeText(this, getString(R.string.mydash_need_pairing), Toast.LENGTH_LONG).show()
+            return
+        }
+        ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
+        ProjectionHolder.projection = null
+        GpxSession.prepareMyDash()
+        LogBus.log("[MYDASH] send to bike (${MyDashPrefs.style(this)})")
+        startActivity(
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(MainActivity.EXTRA_START_GPX, true)
+                putExtra(MainActivity.EXTRA_GPX_TO_BIKE, true)
+            },
+        )
+        finish()
+    }
+
+    private fun askLocation() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOC)
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOC && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            // re-attach so the preview starts listening to GPS now that it's allowed
+            MyDashGps.release(); MyDashGps.acquire(this)
+        }
+    }
+
+    /** Copy the picked picture, shrunk to ≤1600 px, into app storage. */
+    private fun saveBackground(uri: Uri) {
+        val app = applicationContext
+        thread(name = "mydash-bg") {
+            val ok = try {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+                var sample = 1
+                while (max(bounds.outWidth, bounds.outHeight) / sample > 3200) sample *= 2
+                val raw = app.contentResolver.openInputStream(uri)?.use {
+                    BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+                } ?: throw IllegalStateException("cannot read image")
+                val sc = minOf(1f, 1600f / max(raw.width, raw.height))
+                val bmp = if (sc < 1f) Bitmap.createScaledBitmap(raw, (raw.width * sc).roundToInt(), (raw.height * sc).roundToInt(), true) else raw
+                FileOutputStream(MyDashPrefs.bgFile(app)).use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                true
+            } catch (e: Exception) {
+                LogBus.log("[MYDASH] background failed: $e")
+                false
+            }
+            runOnUiThread {
+                if (ok) MyDashPrefs.bumpBackground(app)
+                else Toast.makeText(this, getString(R.string.mydash_bg_failed), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun refreshButtons() {
+        val style = MyDashPrefs.style(this)
+        styleButtons.forEach { (id, b) -> mark(b, id == style) }
+        val mode = MyDashPrefs.mode(this)
+        modeButtons.forEach { (id, b) -> mark(b, id == mode) }
+        val mph = MyDashPrefs.mph(this)
+        mark(kmhBtn, !mph); mark(mphBtn, mph)
+        demoBtn.text = getString(if (MyDashGps.demo) R.string.mydash_demo_on else R.string.mydash_demo_off)
+        mark(demoBtn, MyDashGps.demo)
+        val auto = MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this)
+        autoBtn.text = getString(if (auto) R.string.mydash_auto_on else R.string.mydash_auto_off)
+        mark(autoBtn, auto)
+    }
+
+    // ── tiny view helpers (built in code: no new layouts to keep in sync with upstream) ─────────
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
+
+    private fun pill(fill: Int, stroke: Int) = GradientDrawable().apply {
+        cornerRadius = dp(14).toFloat()
+        setColor(fill)
+        if (stroke != 0) setStroke(dp(1), stroke)
+    }
+
+    private fun hint(s: String) = TextView(this).apply {
+        text = s
+        textSize = 14f
+        setTextColor(getColor(R.color.text_secondary))
+        setPadding(0, dp(6), 0, 0)
+    }
+
+    private fun section(col: LinearLayout, title: Int) {
+        col.addView(TextView(this).apply {
+            text = getString(title)
+            textSize = 15f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(getColor(R.color.text_primary))
+            setPadding(0, dp(18), 0, dp(6))
+        })
+    }
+
+    private fun chip(label: String, onClick: () -> Unit) = Button(this).apply {
+        text = label
+        isAllCaps = false
+        textSize = 15f
+        minHeight = dp(48)
+        minimumHeight = dp(48)
+        setOnClickListener { onClick() }
+    }
+
+    private fun mark(b: Button, on: Boolean) {
+        b.background = if (on) pill(getColor(R.color.brand_gold), 0) else pill(getColor(R.color.surface), getColor(R.color.outline))
+        b.setTextColor(if (on) getColor(R.color.on_brand) else getColor(R.color.text_primary))
+    }
+
+    private fun row(views: List<View>) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        views.forEachIndexed { i, v ->
+            addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                if (i > 0) marginStart = dp(8)
+            })
+            if (v is Button && v.background == null) v.setBackgroundColor(Color.TRANSPARENT)
+        }
+    }
+
+    companion object {
+        private const val REQ_LOC = 7351
+
+        fun start(ctx: Context) {
+            ctx.startActivity(Intent(ctx, MyDashActivity::class.java))
+        }
+    }
+}

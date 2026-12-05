@@ -80,6 +80,7 @@ class VideoPipeline(
     private var mirrorDisplayListener: DisplayManager.DisplayListener? = null
     private var gpxVoice: GpxVoice? = null
     private var gpxDashUi: GpxDashUi? = null
+    private var myDashView: MyDashView? = null
     private var encoderW = 0
     private var encoderH = 0
     @Volatile private var running = false
@@ -485,6 +486,7 @@ class VideoPipeline(
             if (!GpxSession.active) {
                 log("[GPX] session inactive — placeholder"); setupDisplayAndPresentation(); return
             }
+            if (GpxSession.dashOnly) { setupMyDashPresentation(); return }
             if (GpxSession.mode == GpxSession.Mode.GPX && GpxSession.trackFile == null) {
                 log("[GPX] no track — placeholder"); setupDisplayAndPresentation(); return
             }
@@ -518,6 +520,30 @@ class VideoPipeline(
             log("[GPX] presentation failed: $e${cause?.let { " cause=$it" } ?: ""}")
             try { gpxDashUi?.release() } catch (_: Exception) {}
             gpxDashUi = null
+            setupDisplayAndPresentation()
+        }
+    }
+
+    /** Fork addition: "My dashboard" — our own speedometer view on the bike (see MyDash.kt). */
+    private fun setupMyDashPresentation() {
+        try {
+            val display = createOwnVirtualDisplay() ?: return
+            val pres = Presentation(context, display)
+            val view = MyDashView(pres.context, onBike = true)
+            pres.setContentView(view)
+            try {
+                pres.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            } catch (_: Exception) {
+            }
+            pres.show()
+            presentation = pres
+            myDashView = view
+            AppHttp.ensureCellularUplink()
+            AndroidAutoService.setGpxScreenWake(context, true)
+            log("[MYDASH] presentation shown → ${width}x${height} (${MyDashPrefs.style(context)})")
+        } catch (e: Exception) {
+            log("[MYDASH] presentation failed: $e")
+            myDashView = null
             setupDisplayAndPresentation()
         }
     }
@@ -785,7 +811,7 @@ class VideoPipeline(
         // Soft AA→Map keeps the FGS wake; only release when this was the map Presentation itself
         // or a full stop (abandonNavigation). Soft-switch stops the AA compositor with
         // abandonNavigation=false and must not drop the screen wake before GPX attaches.
-        if (abandonNavigation || gpxDashUi != null) {
+        if (abandonNavigation || gpxDashUi != null || myDashView != null) {
             AndroidAutoService.setGpxScreenWake(context, false)
         }
         GpxSession.clearTouchTarget()
@@ -799,6 +825,7 @@ class VideoPipeline(
         main.post {
             try { gpxDashUi?.release() } catch (_: Exception) {}
             gpxDashUi = null
+            myDashView = null
             try { presentation?.dismiss() } catch (_: Exception) {}
             presentation = null
             try { virtualDisplay?.release() } catch (_: Exception) {}

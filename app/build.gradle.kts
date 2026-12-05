@@ -69,8 +69,11 @@ android {
         create("github") {
             dimension = "store"
             isDefault = true
+            // Fork ("My dashboard"): own app id so it installs next to the official RideScreen,
+            // and no self-update (it would offer the official release over this fork).
+            applicationIdSuffix = ".mydash"
             buildConfigField("String", "STORE", "\"github\"")
-            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("boolean", "EXTERNAL_DONATIONS", "true")
             if (slimApk || abiFilter.isNotEmpty()) {
                 ndk {
