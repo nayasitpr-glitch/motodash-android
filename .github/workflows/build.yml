@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
@@ -63,7 +63,8 @@ jobs:
           fi
 
       # MotoDash release key (signs the release APK). Decoded to the runner's temp dir, never into
-      # the checkout; Gradle reads the path from RELEASE_KEYSTORE_PATH and the rest from secrets.
+      # the checkout. Only the release build step gets its path and the passwords (the debug build
+      # and tests configure Gradle without them).
       # A version build without the key fails instead of publishing an APK users can't update.
       - name: Install MotoDash release key
         shell: bash
@@ -73,7 +74,7 @@ jobs:
           if [ -n "$RELEASE_KEYSTORE_B64" ]; then
             KS="$RUNNER_TEMP/motodash-release.jks"
             echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$KS"
-            echo "RELEASE_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+            echo "MOTODASH_KS=$KS" >> "$GITHUB_ENV"   # handed to the release build step only
             echo "Release key installed ($(wc -c < "$KS") bytes)"
           elif [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             echo "::error::RELEASE_KEYSTORE_B64 secret not set — refusing to build a release with a throwaway key"
@@ -97,6 +98,7 @@ jobs:
       - name: Build release APK
         shell: bash
         env:
+          RELEASE_KEYSTORE_PATH: ${{ env.MOTODASH_KS }}   # empty = no key = debug-signed
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
