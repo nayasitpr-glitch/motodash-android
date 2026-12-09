@@ -19,6 +19,7 @@
     <string name="mydash_style_focus">Focus</string>
     <string name="mydash_style_sport">Sport</string>
     <string name="mydash_style_touring">Touring</string>
+    <string name="mydash_handlebar_hint">On the bike, the handlebar ◀ / ▶ buttons change the style too (turn on “Handlebar buttons drive Android Auto” in Bike → Handlebar buttons first).</string>
     <string name="mydash_light">Light</string>
     <string name="mydash_mode_auto">Auto</string>
     <string name="mydash_mode_day">Day</string>

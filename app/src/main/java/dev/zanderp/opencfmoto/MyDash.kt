@@ -24,6 +24,7 @@ import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
 import android.view.View
+import dev.zanderp.opencfmoto.aa.AaInput
 import java.io.File
 import java.util.Calendar
 import kotlin.math.PI
@@ -259,6 +260,10 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var pack: DashPackStore.Installed? = null
     private var packStill: Bitmap? = null
     private var packKey = ""
+    /** PLAN 8.4: on the bike, the handlebar buttons change the style; its name shows briefly until this time. */
+    private var nameUntil = 0L
+    private var keySink: ((Int) -> Unit)? = null
+    private var scrollSink: ((Int) -> Unit)? = null
 
     /** Phone preview: called when the rider swipes sideways. */
     var onSwipe: ((Int) -> Unit)? = null
@@ -316,10 +321,44 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         prefs.registerOnSharedPreferenceChangeListener(prefListener)
         MyDashGps.acquire(context)
         post(tick)
+        if (onBike) armHandlebar()
+    }
+
+    /**
+     * PLAN 8.4: while My dashboard is on the bike, the handlebar buttons ([MediaButtonBridge] → [ButtonMap], with
+     * "Handlebar buttons drive Android Auto" on in Controls) step through the styles: knob forward / back
+     * (◀ ▶ by default) and D-pad left / right (×2). Uses the same [MapInputBridge] the map screen uses.
+     */
+    private fun armHandlebar() {
+        fun step(d: Int) = post {
+            MyDashPrefs.cycleStyle(context, d)
+            nameUntil = SystemClock.elapsedRealtime() + 1_500L
+            LogBus.log("[MYDASH] handlebar → ${MyDashPrefs.style(context)}")
+            invalidate()
+        }
+        val scroll: (Int) -> Unit = { delta -> if (delta != 0) step(if (delta > 0) 1 else -1) }
+        val key: (Int) -> Unit = { code ->
+            when (code) {
+                AaInput.KEY_RIGHT, AaInput.KEY_DOWN -> step(1)
+                AaInput.KEY_LEFT, AaInput.KEY_UP -> step(-1)
+                else -> LogBus.log("[MYDASH] handlebar key $code unused")
+            }
+        }
+        scrollSink = scroll; keySink = key
+        MapInputBridge.scrollSink = scroll
+        MapInputBridge.keySink = key
+    }
+
+    private fun disarmHandlebar() {
+        // only ours: the map screen may have taken the buttons over since
+        if (MapInputBridge.scrollSink === scrollSink) MapInputBridge.scrollSink = null
+        if (MapInputBridge.keySink === keySink) MapInputBridge.keySink = null
+        scrollSink = null; keySink = null
     }
 
     override fun onDetachedFromWindow() {
         attached = false
+        if (onBike) disarmHandlebar()
         removeCallbacks(tick)
         prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         MyDashGps.release()
@@ -392,7 +431,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             while (d < -180) d += 360
             compass = (compass + d * 0.3f + 360f) % 360f
         }
-        pack?.let { drawPack(c, it, s, k); return }
+        pack?.let { drawPack(c, it, s, k); drawStyleName(c, s); return }
 
         c.save()
         c.translate((width - W * s) / 2f, (height - H * s) / 2f)
@@ -414,6 +453,22 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             else -> drawVfd(c, pal, k)
         }
         if (!onBike) drawSafeStrip(c)
+        c.restore()
+        drawStyleName(c, s)
+    }
+
+    /** After a handlebar press: the new style's name in a pill over the middle of the dash for 1.5 s. */
+    private fun drawStyleName(c: Canvas, s: Float) {
+        if (SystemClock.elapsedRealtime() > nameUntil) return
+        val name = pack?.let { DashPackUi.name(context, it) } ?: context.getString(MyDashPrefs.styleName(style))
+        c.save()
+        c.translate((width - W * s) / 2f, (height - H * s) / 2f)
+        c.scale(s, s)
+        p.reset(); p.isAntiAlias = true; p.typeface = labels; p.textSize = 34f
+        val w = p.measureText(name) + 56f
+        p.color = 0xE6000000.toInt()
+        c.drawRoundRect(400f - w / 2f, 150f, 400f + w / 2f, 214f, 32f, 32f, p)
+        text(c, name, 400f, 194f, 34f, Color.WHITE, labels, Paint.Align.CENTER)
         c.restore()
     }
 

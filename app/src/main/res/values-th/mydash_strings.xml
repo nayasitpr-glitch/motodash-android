@@ -18,6 +18,7 @@
     <string name="mydash_style_focus">โฟกัส</string>
     <string name="mydash_style_sport">สปอร์ต</string>
     <string name="mydash_style_touring">ทัวริ่ง</string>
+    <string name="mydash_handlebar_hint">ตอนขี่ กดปุ่มแฮนด์ ◀ / ▶ เพื่อเปลี่ยนแบบหน้าปัดบนจอรถได้ (เปิดสวิตช์ “Handlebar buttons drive Android Auto” ในแท็บ รถ → ปุ่มแฮนด์และรีโมต ก่อน)</string>
     <string name="mydash_light">โหมดแสง</string>
     <string name="mydash_mode_auto">อัตโนมัติ</string>
     <string name="mydash_mode_day">กลางวัน</string>

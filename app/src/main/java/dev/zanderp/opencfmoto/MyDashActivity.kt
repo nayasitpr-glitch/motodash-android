@@ -150,6 +150,7 @@ class MyDashActivity : AppCompatActivity() {
                     .also { styleButtons[id] = it }
             } + List(4 - ids.size) { View(this) }).apply { setPadding(0, 0, 0, dp(8)) })
         }
+        col.addView(hint(getString(R.string.mydash_handlebar_hint)))   // PLAN 8.4
 
         // PLAN 8.1: imported designs (.rsdash) are the fifth style; each installed one gets its own button.
         section(col, R.string.mydash_packs)
