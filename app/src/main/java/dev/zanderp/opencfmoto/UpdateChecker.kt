@@ -65,8 +65,7 @@ object UpdateChecker {
                     for (i in 0 until assets.length()) {
                         val a = assets.getJSONObject(i)
                         val name = a.optString("name")
-                        // Releases also carry the Wear OS companion: never offer that to the phone.
-                        if (name.endsWith(".apk", ignoreCase = true) && !name.contains("wear", ignoreCase = true)) {
+                        if (isPhoneApk(name)) {
                             apk = a.optString("browser_download_url")
                             break
                         }
@@ -99,6 +98,11 @@ object UpdateChecker {
         if (currentVersion.contains("zontes", ignoreCase = true)) return true
         return isNewer(latest, currentVersion)
     }
+
+    /** The release asset to install on the phone (MotoDash.apk). Releases may also carry a Wear OS
+     *  companion: never offer that to the phone. */
+    internal fun isPhoneApk(name: String): Boolean =
+        name.endsWith(".apk", ignoreCase = true) && !name.contains("wear", ignoreCase = true)
 
     internal fun isNewer(latest: String, current: String): Boolean {
         val a = numbers(latest)
