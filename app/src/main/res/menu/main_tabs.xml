@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash 10.1: the four tabs of the home screen. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/tab_home" android:icon="@drawable/ic_ln_gauge" android:title="@string/tab_home" />
+    <item android:id="@+id/tab_log" android:icon="@drawable/ic_ln_route" android:title="@string/tab_log" />
+    <item android:id="@+id/tab_route" android:icon="@drawable/ic_ln_map" android:title="@string/tab_route" />
+    <item android:id="@+id/tab_bike" android:icon="@drawable/ic_ln_motorbike" android:title="@string/tab_bike" />
+</menu>

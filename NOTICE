@@ -66,6 +66,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     published site/ and hourly fuel prices. The live dash preview on that page
     (docs-site/dash.js) is a port of MyDashView's drawing code.
     Online map requests identify themselves as MotoDash (AppHttp.USER_AGENT).
+  * Home screen redesign (10.1): four tabs (Home / Rides / Routes / Bike) in
+    activity_main.xml with a bottom tab bar, shortcut rows with line icons in
+    place of the emoji tiles (MainActivity.buildRow), a live preview of the
+    chosen My dash style on Home, a new near-black and gold palette (colors.xml),
+    and Thai text for the home screen (values-th/home_strings.xml,
+    tabs_strings.xml). The line icons (res/drawable/ic_ln_*.xml) follow the
+    shapes of Tabler Icons, MIT License, Copyright (c) 2020-2024 Pawel Kuna.
 
 ================================================================================
 

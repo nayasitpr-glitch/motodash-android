@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash 10.1: line between rows of a group, starting under the row text (after the icon). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:insetLeft="54dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/outline" />
+        <size android:height="1dp" />
+    </shape>
+</inset>

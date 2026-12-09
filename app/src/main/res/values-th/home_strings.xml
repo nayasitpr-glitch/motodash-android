@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash 10.1: Thai for every upstream string the home tabs show (status, today, parking, tiles). -->
+<resources>
+    <string name="conn_aa_video_live">Android Auto ทำงานแล้ว · กำลังต่อรถ…</string>
+    <string name="conn_error">ผิดพลาด · ดูใน log</string>
+    <string name="conn_joining_wifi">กำลังต่อ Wi‑Fi ของรถ…</string>
+    <string name="conn_mirroring">กำลังสะท้อนจอไปที่หน้าปัด</string>
+    <string name="conn_pxc_connecting">กำลังต่อหน้าปัด…</string>
+    <string name="conn_ready">พร้อม</string>
+    <string name="conn_reconnecting">สัญญาณหลุด · กำลังต่อใหม่…</string>
+    <string name="conn_starting_aa">กำลังเปิด Android Auto…</string>
+    <string name="conn_stopped">หยุดแล้ว</string>
+    <string name="conn_streaming">เชื่อมต่อแล้ว · ส่งภาพไปหน้าปัดอยู่</string>
+    <string name="conn_waiting_for_bike">รถอยู่นอกระยะ · รออยู่…</string>
+    <string name="main_no_bike_paired">ยังไม่มีรถ · กดเชื่อมต่อเพื่อสแกน QR บนหน้าปัด</string>
+    <string name="main_paired">บันทึก %1$s ไว้แล้ว · กดเชื่อมต่อ</string>
+    <string name="main_no_bike_paired_yet">ยังไม่มีรถ</string>
+    <string name="main_ready">พร้อม</string>
+    <string name="engine_running">เครื่องติด</string>
+    <string name="clock_resyncing">กำลังตั้งนาฬิกาหน้าปัด…</string>
+
+    <string name="pke_card_title">แบตเตอรี่รถ</string>
+    <string name="pke_card_locked">ล็อก</string>
+    <string name="pke_card_unlocked">ปลดล็อก</string>
+    <string name="pke_card_just_now">เมื่อสักครู่</string>
+    <string name="pke_card_read">อ่านเมื่อ %1$s</string>
+
+    <string name="hus_title">Android Auto ไม่ตอบ (head unit server)</string>
+    <string name="hus_body">ถ้าส่วนนี้ไม่ทำงาน Android Auto จะส่งภาพไปหน้าปัดไม่ได้ ในแอป Android Auto กด ⋮ → Stop head unit server แล้วกด Start head unit server มักเกิดหลังรีสตาร์ทมือถือ</string>
+    <string name="hus_open">เปิด Android Auto</string>
+    <string name="hus_how">ทำยังไง</string>
+
+    <string name="home_parked_title_dist">รถจอดห่าง %1$s</string>
+    <string name="home_parked_title">ที่จอดรถ</string>
+    <string name="home_parked_sub">จอดไว้ %1$s</string>
+    <string name="parked_walk">เดินไปที่รถ</string>
+    <string name="home_view_photo">ดูรูป</string>
+
+    <string name="main_search_a_place_or_address">ค้นหาสถานที่หรือที่อยู่…</string>
+    <string name="main_go">ไป</string>
+    <string name="main_connect">เชื่อมต่อรถ</string>
+    <string name="main_connect_to">เชื่อมต่อ %1$s</string>
+    <string name="main_stop">หยุด</string>
+
+    <string name="stat_speed_now">ตอนนี้</string>
+    <string name="stat_km_today">กม. วันนี้</string>
+    <string name="stat_max_today">สูงสุด กม./ชม.</string>
+    <string name="stat_clock">นาฬิกาหน้าปัด</string>
+    <string name="stat_clock_adjusting">กำลังตั้ง…</string>
+    <string name="stat_clock_fix">ไม่ตรง · แตะเพื่อตั้ง</string>
+    <string name="stat_clock_ok">นาฬิกาตรงแล้ว</string>
+
+    <string name="home_tile_trips">ทริปทั้งหมด</string>
+    <string name="home_tile_maint">บำรุงรักษา</string>
+    <string name="home_tile_tl">ไฟจราจร</string>
+    <string name="home_tile_live">แชร์ตำแหน่งสด</string>
+    <string name="home_tile_live_on">กำลังแชร์ · แตะเพื่อหยุด</string>
+    <string name="home_tile_help">ช่วยเหลือ</string>
+    <string name="home_tile_help_sub">และ log</string>
+    <string name="home_big_park">จอดพร้อมถ่ายรูป</string>
+    <string name="home_big_park_sub">แล้วตัดการเชื่อมต่อ</string>
+    <string name="controls_controls">ปุ่มควบคุม</string>
+    <string name="home_big_controls_sub">ปุ่มแฮนด์ / รีโมต</string>
+    <string name="hud_dash_view">ภาพบนหน้าปัด</string>
+    <string name="home_big_hud_sub">ดูสิ่งที่รถแสดงอยู่</string>
+    <string name="home_big_trip">ทริปนี้</string>
+    <string name="home_big_trip_sub">ตัวเลขสด</string>
+    <string name="home_streak">ขี่ต่อกัน %1$d วัน</string>
+    <plurals name="home_tile_trips_today">
+        <item quantity="other">วันนี้ %1$d ทริป</item>
+    </plurals>
+    <string name="garage_garage">โรงรถ</string>
+    <string name="main_settings_desc">ตั้งค่า</string>
+    <string name="main_connection_status">สถานะการเชื่อมต่อ</string>
+</resources>

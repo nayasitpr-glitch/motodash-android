@@ -812,15 +812,10 @@ class MainActivity : AppCompatActivity() {
         (connectBtn as? MaterialButton)?.setIconResource(R.drawable.ic_power)
         findViewById<android.widget.TextView>(R.id.brand_version).text =
             "v${BuildConfig.VERSION_NAME}"
-        // v2.2 home (proposal A): "Más" row icons + the tiles (icon bubble, title, live detail).
-        (findViewById<View>(R.id.btn_gpx) as? MaterialButton)?.setIconResource(R.drawable.ic_place)
-        (findViewById<View>(R.id.btn_my_dash) as? MaterialButton)?.setIconResource(R.drawable.ic_speed)
-        (findViewById<View>(R.id.btn_mirror_start) as? MaterialButton)?.setIconResource(R.drawable.ic_cast)
-        (findViewById<View>(R.id.btn_aa_start) as? MaterialButton)?.setIconResource(R.drawable.ic_qr)
-        (findViewById<View>(R.id.btn_devices) as? MaterialButton)?.setIconResource(R.drawable.ic_devices)
-        (findViewById<View>(R.id.btn_controls_more) as? MaterialButton)?.setIconResource(R.drawable.ic_tune)
-        (findViewById<View>(R.id.btn_setup) as? MaterialButton)?.setIconResource(R.drawable.ic_settings)
+        // MotoDash 10.1: four tabs; every shortcut is a row (line icon, title, live detail).
+        (connectBtn as? MaterialButton)?.cornerRadius = (14 * resources.displayMetrics.density).toInt()
         setupHomeTiles()
+        setupTabs()
 
         // All components (bike PXC, Android Auto receiver, video pipeline — including those
         // running in the foreground service) log through LogBus; mirror it into the view.
@@ -907,9 +902,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<Button>(R.id.btn_aa_start).setOnClickListener { startAaScan() }
+        findViewById<View>(R.id.btn_aa_start).setOnClickListener { startAaScan() }
 
-        findViewById<Button>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
+        findViewById<View>(R.id.btn_mirror_start).setOnClickListener { onMirrorPressed() }
         findViewById<View>(R.id.btn_gpx).setOnClickListener { onMapPressed() }
         findViewById<View>(R.id.btn_my_dash).setOnClickListener { MyDashActivity.start(this) }
         findViewById<Button>(R.id.btn_aa_stop).setOnClickListener { stopEverything() }
@@ -917,6 +912,7 @@ class MainActivity : AppCompatActivity() {
         toggleLogBtn.setOnClickListener {
             val show = logPanel.visibility != View.VISIBLE
             logPanel.visibility = if (show) View.VISIBLE else View.GONE
+            if (show) showTab(R.id.tab_home)
             // v2.2: opened from ❓ Help → Logs; scroll down to it.
             if (show) findViewById<androidx.core.widget.NestedScrollView>(R.id.main_scroll)?.post {
                 findViewById<androidx.core.widget.NestedScrollView>(R.id.main_scroll)?.smoothScrollTo(0, logPanel.top)
@@ -935,6 +931,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 val field = findViewById<android.widget.EditText>(R.id.et_destination)
                     ?: return@runOnUiThread
+                showTab(R.id.tab_home)
                 try {
                     startActivity(
                         Intent(this, MainActivity::class.java)
@@ -999,7 +996,7 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_share_log).setOnClickListener { shareLog() }
 
-        findViewById<Button>(R.id.btn_setup).setOnClickListener { SetupActivity.start(this) }
+        findViewById<View>(R.id.btn_setup).setOnClickListener { SetupActivity.start(this) }
         findViewById<View>(R.id.btn_hero_menu).setOnClickListener { SetupActivity.start(this) }
         findViewById<View>(R.id.btn_trips_list).setOnClickListener { TripsListActivity.start(this) }
         findViewById<View>(R.id.brand_title).setOnClickListener { AboutActivity.start(this) }
@@ -1047,6 +1044,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        homeResumed = false
+        syncDashPreview()
         statsHandler.removeCallbacks(todayTicker)
         statsHandler.removeCallbacks(husTicker)
         statsHandler.removeCallbacks(pkeTicker)
@@ -1084,6 +1083,9 @@ class MainActivity : AppCompatActivity() {
         }
         // Maintenance status only changes with rides / edits: once per resume, not every 5 s tick.
         renderMaint()
+        renderAccelBest()
+        homeResumed = true
+        syncDashPreview()
         try { YearInReview.maybeNotify(this) } catch (_: Exception) {}
         // The active bike (and its name) may have changed in the Garage — reflect it on the label and
         // the Connect button.
@@ -1328,7 +1330,7 @@ class MainActivity : AppCompatActivity() {
         }
         photo.setImageBitmap(bmp)
         findViewById<View>(R.id.hero_placeholder).visibility = if (bmp == null) View.VISIBLE else View.GONE
-        findViewById<TextView>(R.id.hero_name).text = bike?.name ?: ""
+        findViewById<TextView>(R.id.hero_name).text = bike?.name?.takeIf { it.isNotBlank() } ?: getString(R.string.tab_no_bike)
         findViewById<TextView>(R.id.hero_sub).text = bike?.qr?.ssid ?: getString(R.string.main_no_bike_paired_yet)
         // Wordmark: the last word in gold.
         findViewById<TextView>(R.id.brand_title).apply {
@@ -1451,42 +1453,48 @@ class MainActivity : AppCompatActivity() {
     private class Tile(val sub: TextView, val title: TextView)
     private val tiles = HashMap<Int, Tile>()
 
-    /** Icon bubble (soft colour per shortcut) + title + a live detail line, inside a HomeTile container. */
-    private fun buildTile(id: Int, emoji: String, color: Int, title: String, sub: String = "", big: Boolean = false) {
+    /**
+     * MotoDash 10.1: a shortcut row inside a TabRow container — line icon, title, live detail line
+     * and a chevron (was RideScreen's coloured emoji bubble tile).
+     */
+    private fun buildRow(id: Int, icon: Int, title: String, sub: String = "") {
         val box = findViewById<android.widget.LinearLayout?>(id) ?: return
         box.removeAllViews()
         val dp = resources.displayMetrics.density
-        val bubble = TextView(this).apply {
-            text = emoji
-            textSize = if (big) 20f else 22f
-            gravity = android.view.Gravity.CENTER
-            background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor((color and 0x00FFFFFF) or 0x33000000)
-            }
-        }
-        val size = ((if (big) 42 else 46) * dp).toInt()
-        box.addView(bubble, android.widget.LinearLayout.LayoutParams(size, size))
+        val dim = ContextCompat.getColor(this, R.color.text_secondary)
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(icon)
+            setColorFilter(dim)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, android.widget.LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()).apply {
+            marginEnd = (16 * dp).toInt()
+        })
+        val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
         val t = TextView(this).apply {
             text = title
-            textSize = if (big) 15f else 13f
+            textSize = 15f
             setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
-            typeface = androidx.core.content.res.ResourcesCompat.getFont(this@MainActivity, R.font.archivo_medium)
-            gravity = if (big) android.view.Gravity.START else android.view.Gravity.CENTER
             maxLines = 2
-            setPadding(0, (8 * dp).toInt(), 0, 0)
         }
-        box.addView(t)
+        col.addView(t)
         val st = TextView(this).apply {
             text = sub
-            textSize = 11f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
-            gravity = t.gravity
+            textSize = 12.5f
+            setTextColor(dim)
             maxLines = 2
             ellipsize = android.text.TextUtils.TruncateAt.END
             visibility = if (sub.isBlank()) View.GONE else View.VISIBLE
         }
-        box.addView(st)
+        col.addView(st)
+        box.addView(col, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_ln_chevron)
+            setColorFilter(dim)
+            alpha = 0.55f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, android.widget.LinearLayout.LayoutParams((18 * dp).toInt(), (18 * dp).toInt()).apply {
+            marginStart = (8 * dp).toInt()
+        })
         tiles[id] = Tile(st, t)
     }
 
@@ -1497,19 +1505,40 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupHomeTiles() {
-        buildTile(R.id.btn_trips_list, "🏍️", 0xFF5B8DEF.toInt(), getString(R.string.home_tile_trips))
-        buildTile(R.id.btn_fuel, "⛽", 0xFFE5774E.toInt(), getString(R.string.home_tile_fuel), getString(R.string.home_tile_fuel_osm_sub))
-        buildTile(R.id.btn_maint, "🔧", 0xFF4FB6A6.toInt(), getString(R.string.home_tile_maint))
-        buildTile(R.id.btn_traffic_lights, "🚦", 0xFFE05A5A.toInt(), getString(R.string.home_tile_tl))
-        buildTile(R.id.btn_accel, "⏱️", 0xFF9B7BE0.toInt(), getString(R.string.accel_tile))
-        buildTile(R.id.btn_live, "📍", 0xFF5FD07A.toInt(), getString(R.string.home_tile_live))
-        buildTile(R.id.btn_help, "❓", 0xFFA98BE0.toInt(), getString(R.string.home_tile_help), getString(R.string.home_tile_help_sub))
-        buildTile(R.id.btn_park_photo, "📸", 0xFFD1A955.toInt(), getString(R.string.home_big_park), getString(R.string.home_big_park_sub), big = true)
-        buildTile(R.id.btn_controls, "🎮", 0xFF5B8DEF.toInt(), getString(R.string.controls_controls), getString(R.string.home_big_controls_sub), big = true)
-        buildTile(R.id.btn_hud_view, "🖥️", 0xFF4FB6A6.toInt(), getString(R.string.hud_dash_view), getString(R.string.home_big_hud_sub), big = true)
-        buildTile(R.id.btn_trip, "⏱️", 0xFF5FD07A.toInt(), getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub), big = true)
+        // Home (parked + riding)
+        buildRow(R.id.btn_fuel, R.drawable.ic_ln_fuel, getString(R.string.home_tile_fuel), getString(R.string.home_tile_fuel_osm_sub))
+        buildRow(R.id.btn_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
+        buildRow(R.id.btn_park_photo, R.drawable.ic_ln_camera, getString(R.string.home_big_park), getString(R.string.home_big_park_sub))
+        buildRow(R.id.btn_trip, R.drawable.ic_ln_flag, getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub))
+        buildRow(R.id.btn_hud_view, R.drawable.ic_ln_screen, getString(R.string.hud_dash_view), getString(R.string.home_big_hud_sub))
+        buildRow(R.id.btn_controls, R.drawable.ic_ln_remote, getString(R.string.controls_controls), getString(R.string.home_big_controls_sub))
+        // Rides
+        buildRow(R.id.row_trip_now, R.drawable.ic_ln_flag, getString(R.string.row_trip_now), getString(R.string.row_trip_now_sub))
+        buildRow(R.id.btn_trips_list, R.drawable.ic_ln_history, getString(R.string.home_tile_trips))
+        buildRow(R.id.btn_accel, R.drawable.ic_ln_stopwatch, getString(R.string.accel_tile), getString(R.string.row_accel_sub))
+        // Routes
+        buildRow(R.id.btn_gpx, R.drawable.ic_ln_map, getString(R.string.row_gpx), getString(R.string.row_gpx_sub))
+        buildRow(R.id.btn_traffic_lights, R.drawable.ic_ln_traffic, getString(R.string.home_tile_tl), getString(R.string.row_tl_sub))
+        buildRow(R.id.row_pax, R.drawable.ic_ln_users, getString(R.string.row_pax), getString(R.string.row_pax_sub))
+        buildRow(R.id.btn_live, R.drawable.ic_ln_pin, getString(R.string.home_tile_live))
+        // Bike
+        buildRow(R.id.btn_devices, R.drawable.ic_ln_motorbike, getString(R.string.garage_garage), getString(R.string.row_garage_sub))
+        buildRow(R.id.btn_my_dash, R.drawable.ic_ln_gauge, getString(R.string.row_mydash), getString(R.string.row_mydash_sub))
+        buildRow(R.id.row_pke, R.drawable.ic_ln_battery, getString(R.string.row_pke), getString(R.string.row_pke_sub))
+        buildRow(R.id.row_bike_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
+        buildRow(R.id.btn_controls_more, R.drawable.ic_ln_remote, getString(R.string.row_controls), getString(R.string.home_big_controls_sub))
+        buildRow(R.id.btn_aa_start, R.drawable.ic_ln_scan, getString(R.string.row_scan), getString(R.string.row_scan_sub))
+        buildRow(R.id.btn_mirror_start, R.drawable.ic_ln_cast, getString(R.string.row_mirror), getString(R.string.row_mirror_sub))
+        buildRow(R.id.btn_setup, R.drawable.ic_ln_sliders, getString(R.string.row_settings), getString(R.string.row_settings_sub))
+        buildRow(R.id.btn_help, R.drawable.ic_ln_help, getString(R.string.row_help))
         findViewById<View>(R.id.btn_traffic_lights)?.setOnClickListener { startActivity(Intent(this, TrafficLightsActivity::class.java)) }
         findViewById<View>(R.id.btn_accel)?.setOnClickListener { AccelTimerActivity.start(this) }
+        findViewById<View>(R.id.row_trip_now)?.setOnClickListener { TripActivity.start(this) }
+        findViewById<View>(R.id.row_pax)?.setOnClickListener { CompanionActivity.start(this) }
+        findViewById<View>(R.id.row_pke)?.setOnClickListener { PkeBatteryUi.show(this) }
+        findViewById<View>(R.id.row_bike_maint)?.setOnClickListener { MaintenanceActivity.start(this) }
+        findViewById<View>(R.id.btn_dash_style)?.setOnClickListener { MyDashActivity.start(this) }
+        findViewById<View>(R.id.btn_dash_view)?.setOnClickListener { ScreenMarginsActivity.start(this) }
         findViewById<View>(R.id.parked_walk)?.setOnClickListener {
             val spot = Parking.get(this) ?: return@setOnClickListener
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {
@@ -1519,6 +1548,95 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.parked_view_photo)?.setOnClickListener {
             if (Parking.hasPhoto(this)) ParkingPhotoActivity.start(this) else takeParkingPhoto(thenStop = false)
         }
+    }
+
+    // ── MotoDash 10.1: four tabs (Home / Rides / Routes / Bike) ─────────────────────────────────────
+    private var currentTab = R.id.tab_home
+    private var homeResumed = false
+    private var dashPreview: MyDashView? = null
+    private val tabBack = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { showTab(R.id.tab_home) }
+    }
+
+    private fun setupTabs() {
+        val nav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_nav)
+        // The root view already pads for the system bars; don't let the bar add the gesture inset again.
+        ViewCompat.setOnApplyWindowInsetsListener(nav) { _, insets -> insets }
+        nav.inflateMenu(R.menu.main_tabs)
+        val tint = ContextCompat.getColorStateList(this, R.color.nav_item)
+        nav.itemIconTintList = tint
+        nav.itemTextColor = tint
+        nav.isItemActiveIndicatorEnabled = false
+        nav.labelVisibilityMode = com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED
+        nav.setOnItemSelectedListener { showPage(it.itemId); true }
+        nav.setOnItemReselectedListener { pageFor(it.itemId)?.smoothScrollTo(0, 0) }
+        onBackPressedDispatcher.addCallback(this, tabBack)
+        findViewById<View>(R.id.dash_preview_box)?.clipToOutline = true
+        showTab(R.id.tab_home)
+    }
+
+    private fun pageFor(tab: Int): androidx.core.widget.NestedScrollView? = findViewById(
+        when (tab) {
+            R.id.tab_log -> R.id.page_log
+            R.id.tab_route -> R.id.page_route
+            R.id.tab_bike -> R.id.page_bike
+            else -> R.id.main_scroll
+        },
+    )
+
+    /** Select a tab from code (Back, Help → logs, bike search box): the bar's listener shows the page. */
+    private fun showTab(tab: Int) {
+        val nav = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView?>(R.id.bottom_nav)
+        if (nav != null && nav.selectedItemId != tab) nav.selectedItemId = tab else showPage(tab)
+    }
+
+    private fun showPage(tab: Int) {
+        currentTab = tab
+        for (t in intArrayOf(R.id.tab_home, R.id.tab_log, R.id.tab_route, R.id.tab_bike)) {
+            pageFor(t)?.visibility = if (t == tab) View.VISIBLE else View.GONE
+        }
+        // Connect is a Home thing; the other tabs get the whole height.
+        connectBtn.visibility = if (tab == R.id.tab_home) View.VISIBLE else View.GONE
+        tabBack.isEnabled = tab != R.id.tab_home
+        syncDashPreview()
+    }
+
+    /** The live dash preview exists only while Home is on screen: it holds the GPS (and the OBD link). */
+    private fun syncDashPreview() {
+        val box = findViewById<android.widget.FrameLayout?>(R.id.dash_preview_box) ?: return
+        val want = homeResumed && currentTab == R.id.tab_home
+        if (want && dashPreview == null) {
+            val v = MyDashView(this, onBike = false).apply {
+                onSwipe = { step -> MyDashPrefs.cycleStyle(this@MainActivity, step); renderDashStyle() }
+                setOnClickListener { MyDashActivity.start(this@MainActivity) }
+            }
+            box.addView(v, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+            dashPreview = v
+        } else if (!want && dashPreview != null) {
+            box.removeView(dashPreview)
+            dashPreview = null
+        }
+        renderDashStyle()
+    }
+
+    private fun renderDashStyle() {
+        val res = when (MyDashPrefs.style(this)) {
+            "analog" -> R.string.mydash_style_analog
+            "vfd" -> R.string.mydash_style_vfd
+            "minimal" -> R.string.mydash_style_minimal
+            "cockpit" -> R.string.mydash_style_cockpit
+            else -> 0
+        }
+        findViewById<TextView?>(R.id.dash_style_name)?.text = if (res != 0) getString(res) else ""
+    }
+
+    /** Rides tab: the best 0–100 under the timer row, once there is one. */
+    private fun renderAccelBest() {
+        val best = try { AccelHistory.best(this, 100) } catch (_: Exception) { null }
+        setTileSub(R.id.btn_accel, best?.let {
+            getString(R.string.row_accel_best, String.format(java.util.Locale.US, "%.2f", it.sec))
+        } ?: getString(R.string.row_accel_sub))
     }
 
     /** Extra entries for ❓ Help: the bits that used to sit at the bottom of the home screen. */
@@ -1549,40 +1667,17 @@ class MainActivity : AppCompatActivity() {
             val h = ((if (live) 190 else 280) * resources.displayMetrics.density).toInt()
             if (hero.layoutParams.height != h) { hero.layoutParams.height = h; hero.requestLayout() }
         }
-        findViewById<TextView?>(R.id.hero_name)?.textSize = if (live) 34f else 46f
         placeLiveShare(big = live)
         renderParked()
         renderPkeCard()
     }
 
     /**
-     * Manel (14 oct): while connected, "Ruta en directo" belongs among the big riding tiles and
-     * "Controles" can drop into the grid. Swap the two views (and their layout params) in place.
+     * Upstream swapped the live-share tile with Controls among the big riding tiles while connected.
+     * MotoDash 10.1: live share is a row on the Routes tab, so there is nothing to swap; just refresh it.
      */
+    @Suppress("UNUSED_PARAMETER")
     private fun placeLiveShare(big: Boolean) {
-        if (!LiveShare.available) return  // MotoDash: tile hidden (see renderLive); Controls stays big
-        val liveTile = findViewById<android.widget.LinearLayout?>(R.id.btn_live) ?: return
-        val controls = findViewById<android.widget.LinearLayout?>(R.id.btn_controls) ?: return
-        val liveIsBig = liveTile.parent === (findViewById<View>(R.id.btn_park_photo)?.parent)
-        if (liveIsBig == big) return
-        val pa = liveTile.parent as? android.view.ViewGroup ?: return
-        val pb = controls.parent as? android.view.ViewGroup ?: return
-        val ia = pa.indexOfChild(liveTile); val ib = pb.indexOfChild(controls)
-        val la = liveTile.layoutParams; val lb = controls.layoutParams
-        pa.removeView(liveTile); pb.removeView(controls)
-        pb.addView(liveTile, ib, lb); pa.addView(controls, ia, la)
-        val dp = resources.displayMetrics.density
-        fun style(v: android.widget.LinearLayout, asBig: Boolean) {
-            v.gravity = if (asBig) (android.view.Gravity.CENTER_VERTICAL or android.view.Gravity.START) else android.view.Gravity.CENTER
-            v.minimumHeight = ((if (asBig) 112 else 108) * dp).toInt()
-            if (asBig) v.setPadding((16 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt())
-            else v.setPadding((6 * dp).toInt(), (14 * dp).toInt(), (6 * dp).toInt(), (12 * dp).toInt())
-        }
-        style(liveTile, big); style(controls, !big)
-        buildTile(R.id.btn_live, "📍", 0xFF5FD07A.toInt(), getString(R.string.home_tile_live), big = big)
-        buildTile(R.id.btn_controls, "🎮", 0xFF5B8DEF.toInt(), getString(R.string.controls_controls),
-            getString(R.string.home_big_controls_sub), big = !big)
-        controls.setOnClickListener { startActivity(Intent(this, ControlsActivity::class.java)) }
         renderLive()
     }
 
@@ -1698,7 +1793,9 @@ class MainActivity : AppCompatActivity() {
     private fun renderMaint() {
         findViewById<View?>(R.id.btn_maint)?.setOnClickListener { MaintenanceActivity.start(this) }
         val s = try { Maintenance.mostUrgent(this) } catch (_: Exception) { null }
-        setTileSub(R.id.btn_maint, s?.let { "${it.task.name}: ${Maintenance.statusText(this, it)}" })
+        val maintSub = s?.let { "${it.task.name}: ${Maintenance.statusText(this, it)}" }
+        setTileSub(R.id.btn_maint, maintSub)
+        setTileSub(R.id.row_bike_maint, maintSub)
         val all = try { TripStore.summaries(this) } catch (_: Exception) { emptyList() }
         val trips = all.count { android.text.format.DateUtils.isToday(it.start) }
         // v2.3 · current streak (🔥 N days in a row), from 2 days on.

@@ -1,25 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Visual test "verde mate": matte green ground, gold accents like the ZT125T-X's stock
-         decals. The accent keeps its old resource name (brand_orange) so every screen that tints
-         with it follows without touching code. -->
-    <color name="brand_orange">#D1A955</color>
-    <color name="brand_orange_dark">#A9873E</color>
-    <color name="on_brand">#18211A</color>
-    <color name="brand_gold">#D1A955</color>
+    <!-- MotoDash 10.1 "instrument": near-black ground with a green cast, one warm gold accent (was
+         RideScreen's "verde mate" matte green). The accent keeps its old resource name (brand_orange)
+         so every screen that tints with it follows without touching code. -->
+    <color name="brand_orange">#D9B25C</color>
+    <color name="brand_orange_dark">#B08E43</color>
+    <color name="on_brand">#1C1606</color>
+    <color name="brand_gold">#D9B25C</color>
 
-    <!-- Matte green surfaces -->
-    <color name="bg">#1A231D</color>
-    <color name="surface">#243028</color>
-    <color name="surface_high">#2D3B31</color>
-    <color name="outline">#3D4F42</color>
+    <!-- Surfaces -->
+    <color name="bg">#101312</color>
+    <color name="surface">#171B19</color>
+    <color name="surface_high">#222826</color>
+    <color name="outline">#2C3330</color>
 
     <!-- Text -->
-    <color name="text_primary">#F1F4EC</color>
-    <color name="text_secondary">#AEBAAA</color>
+    <color name="text_primary">#E9EEEB</color>
+    <color name="text_secondary">#8F9A95</color>
 
     <!-- Status semantics -->
     <color name="status_live">#5BD47A</color>

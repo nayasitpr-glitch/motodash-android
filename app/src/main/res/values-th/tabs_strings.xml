@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash 10.1: the four-tab home screen (Home / Rides / Routes / Bike). -->
+<resources>
+    <string name="tab_home">หน้าแรก</string>
+    <string name="tab_log">บันทึก</string>
+    <string name="tab_route">เส้นทาง</string>
+    <string name="tab_bike">รถ</string>
+    <string name="tab_no_bike">ยังไม่ได้เพิ่มรถ</string>
+
+    <string name="home_dash_label">หน้าปัด</string>
+    <string name="home_dash_style">สไตล์</string>
+    <string name="home_dash_view">มุมมองหน้าปัด</string>
+
+    <string name="log_title">บันทึกการขี่</string>
+    <string name="row_trip_now">ทริปตอนนี้</string>
+    <string name="row_trip_now_sub">เวลา ระยะทาง ความเร็ว</string>
+    <string name="row_accel_sub">0–60 / 0–100 กม./ชม. ด้วย GPS</string>
+    <string name="row_accel_best">0–100 ดีสุด %1$s วินาที</string>
+
+    <string name="route_title">เส้นทาง</string>
+    <string name="row_gpx">แผนที่และเส้นทาง GPX</string>
+    <string name="row_gpx_sub">นำทางตามไฟล์ GPX บนหน้าปัด</string>
+    <string name="row_tl_sub">จุดที่ต้องหยุดบ่อย</string>
+    <string name="row_pax">โหมดคนซ้อน</string>
+    <string name="row_pax_sub">ให้คนซ้อนดูทริปบนมือถือของเขา</string>
+
+    <string name="bike_title">รถ</string>
+    <string name="row_garage_sub">รถที่บันทึกไว้และรูป</string>
+    <string name="row_mydash">หน้าปัดและ OBD</string>
+    <string name="row_mydash_sub">สไตล์ ปรับความเร็ว อุปกรณ์ OBD</string>
+    <string name="row_pke">แบตเตอรี่รถ</string>
+    <string name="row_pke_sub">อ่านจากกล่องกุญแจรีโมต</string>
+    <string name="row_controls">ปุ่มแฮนด์และรีโมต</string>
+    <string name="bike_connection">การเชื่อมต่อ</string>
+    <string name="row_scan">สแกน QR หน้าปัด</string>
+    <string name="row_scan_sub">จับคู่รถคันใหม่</string>
+    <string name="row_mirror">สะท้อนจอมือถือ</string>
+    <string name="row_mirror_sub">แสดงจอมือถือบนหน้าปัด</string>
+    <string name="row_settings">ตั้งค่า</string>
+    <string name="row_settings_sub">แอปและการเชื่อมต่อ</string>
+    <string name="row_help">ช่วยเหลือและ log</string>
+</resources>
