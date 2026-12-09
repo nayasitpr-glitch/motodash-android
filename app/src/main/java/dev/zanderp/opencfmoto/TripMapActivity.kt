@@ -15,7 +15,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -59,7 +58,7 @@ class TripMapActivity : AppCompatActivity() {
         // osmdroid needs a non-default user agent or OSM tile servers reject the requests.
         GpxOsmdroid.configure(this)  // v2.3 · shared persistent tile cache (90 days), so maps load instantly after an update
 
-        enableEdgeToEdge()
+        enableEdgeToEdgeDark()
         setContentView(R.layout.activity_trip_map)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.trip_map_root)) { v, insets ->
             val b = insets.getInsets(SafeInsets.BARS)

@@ -22,7 +22,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -64,7 +63,7 @@ class ScreenFitActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdgeDark()
         ScreenMargins.load(this)
         t = ScreenMargins.top; b = ScreenMargins.bottom; l = ScreenMargins.left; r = ScreenMargins.right
         startMargins = intArrayOf(t, b, l, r)

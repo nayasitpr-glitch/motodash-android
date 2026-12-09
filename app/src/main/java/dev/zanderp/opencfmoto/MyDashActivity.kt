@@ -157,7 +157,7 @@ class MyDashActivity : AppCompatActivity() {
         packList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(packList)
         packDeleteBtn = chip(getString(R.string.mydash_pack_delete)) { confirmDeletePack() }
-        col.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }, packDeleteBtn)))
+        col.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }.also { mark(it, false) }, packDeleteBtn)))
         col.addView(hint(getString(R.string.mydash_packs_hint)))
 
         section(col, R.string.mydash_light)

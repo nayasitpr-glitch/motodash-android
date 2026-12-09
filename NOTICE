@@ -81,6 +81,9 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     DashboardMode. They are shown as a fifth My dash style (MyDashPrefs.STYLE_PACK)
     and listed in MyDashActivity; imported files stay out of backups. The design
     files in site/dashpacks/ are only read by the unit test, not bundled.
+  * Light status and navigation bar icons in every system theme
+    (EdgeToEdgeDark.kt, called by the 19 screens that used enableEdgeToEdge());
+    the default made them dark on our dark screens when the phone was in light mode.
 
 ================================================================================
 
