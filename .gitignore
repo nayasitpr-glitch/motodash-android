@@ -61,3 +61,9 @@ docs/**/*discord-ops*
 agent-tools/
 **/mcp.json
 
+
+# MotoDash: the release signing key and its base64 copy must never be committed (keep them
+# outside the repo, e.g. D:\motodash-keys\, plus two backups).
+*.jks
+*.keystore
+keystore.b64

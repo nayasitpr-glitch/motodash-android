@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="rs_about_tagline">Android Auto inalámbrico en el cuadro de tu moto (cuadros Carbit/EasyConnect), con arreglos y extras para las Zontes 125X / ZT125T-X. Basada en OpenCfMoto.</string>
     <string name="rs_about_community">¿Dudas, registros o una moto nueva? Abre un aviso en GitHub o pregunta en el grupo. Las donaciones ayudan a cubrir los gastos.</string>

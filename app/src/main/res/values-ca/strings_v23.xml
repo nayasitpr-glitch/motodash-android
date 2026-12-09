@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="home_streak">🔥 %1$d dies seguits</string>
     <string name="cmp_title">🆚 Comparat amb el teu viatge habitual</string>

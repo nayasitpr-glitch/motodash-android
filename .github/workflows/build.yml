@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
 name: Build APK
 on:
   workflow_dispatch:
@@ -54,6 +55,25 @@ jobs:
               -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+      # MotoDash release key (signs the release APK). Decoded to the runner's temp dir, never into
+      # the checkout; Gradle reads the path from RELEASE_KEYSTORE_PATH and the rest from secrets.
+      # A version build without the key fails instead of publishing an APK users can't update.
+      - name: Install MotoDash release key
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_B64" ]; then
+            KS="$RUNNER_TEMP/motodash-release.jks"
+            echo "$RELEASE_KEYSTORE_B64" | base64 -d > "$KS"
+            echo "RELEASE_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+            echo "Release key installed ($(wc -c < "$KS") bytes)"
+          elif [[ "$GITHUB_REF" == refs/tags/v* || "$GITHUB_REF" == refs/heads/release/v* ]]; then
+            echo "::error::RELEASE_KEYSTORE_B64 secret not set — refusing to build a release with a throwaway key"
+            exit 1
+          else
+            echo "::warning::RELEASE_KEYSTORE_B64 secret not set — the release APK is signed with the debug key"
+          fi
 
       - name: Build debug APK
         shell: bash
@@ -68,6 +88,10 @@ jobs:
           exit $rc
       - name: Build release APK
         shell: bash
+        env:
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set +e
           ./gradlew assembleGithubRelease bundlePlayRelease -PappVersion="$APP_VERSION" -PversionSuffix="$VERSION_SUFFIX" > release-build.log 2>&1

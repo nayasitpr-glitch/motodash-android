@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Visual test "verde mate": full-bleed bike photo hero, today's numbers as tiles, two pill
      shortcuts, everything else under "Más", and the Connect/Disconnect pill pinned at the bottom.
      Every id the code uses is kept. -->

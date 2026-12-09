@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="trips_logging_off">La registrazione dei viaggi è spenta: i nuovi giri non vengono salvati (né contano per record, trofei o manutenzione).</string>
     <string name="trips_logging_enable">Attiva</string>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="rs_about_tagline">Your own dashboard and wireless Android Auto on the bike\'s dash (Carbit/EasyConnect dashes, works with the Zontes 150X). Based on RideScreen AA by mgb1982 and OpenCfMoto by zanderp (AGPL-3.0).</string>
     <string name="rs_about_community">Questions, logs or a new bike? Open an issue on GitHub.</string>

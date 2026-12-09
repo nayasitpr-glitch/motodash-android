@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="rs_about_tagline">Android Auto wireless sul cruscotto della tua moto (cruscotti Carbit/EasyConnect), con correzioni ed extra per la Zontes 125X / ZT125T-X. Basata su OpenCfMoto.</string>
     <string name="rs_about_community">Domande, log o una moto nuova? Apri una issue su GitHub o chiedi nel gruppo. Le donazioni aiutano a coprire i costi.</string>

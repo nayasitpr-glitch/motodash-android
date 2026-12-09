@@ -1,6 +1,18 @@
-﻿plugins {
+﻿// SPDX-License-Identifier: AGPL-3.0-or-later
+plugins {
     alias(libs.plugins.android.application)
 }
+
+// MotoDash release signing: path, passwords and alias come only from the environment (CI secrets),
+// never from the repo. RELEASE_KEYSTORE_PATH unset -> null -> release builds use the debug key.
+class MotoDashKey(val path: String, val storePassword: String, val alias: String, val keyPassword: String)
+val motoDashReleaseKey: MotoDashKey? =
+    System.getenv("RELEASE_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }?.let { path ->
+        fun need(name: String): String = System.getenv(name)?.takeIf { it.isNotEmpty() }
+            ?: throw GradleException("RELEASE_KEYSTORE_PATH is set but $name is missing")
+        if (!file(path).isFile) throw GradleException("RELEASE_KEYSTORE_PATH points to a missing file: $path")
+        MotoDashKey(path, need("RELEASE_KEYSTORE_PASSWORD"), need("RELEASE_KEY_ALIAS"), need("RELEASE_KEY_PASSWORD"))
+    }
 
 android {
     namespace = "dev.zanderp.opencfmoto"
@@ -98,6 +110,16 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // MotoDash release key, only when RELEASE_KEYSTORE_PATH is set (CI decodes it from the
+        // RELEASE_KEYSTORE_B64 secret). The .jks and its passwords never live in this repo.
+        motoDashReleaseKey?.let { key ->
+            create("release") {
+                storeFile = file(key.path)
+                storePassword = key.storePassword
+                keyAlias = key.alias
+                keyPassword = key.keyPassword
+            }
+        }
     }
 
     buildTypes {
@@ -105,7 +127,8 @@ android {
             isMinifyEnabled = slimApk
             isShrinkResources = slimApk
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debugRelease")
+            // No release key in the environment -> the old debug key, so release still builds locally.
+            signingConfig = signingConfigs.getByName(if (motoDashReleaseKey != null) "release" else "debugRelease")
         }
     }
     compileOptions {

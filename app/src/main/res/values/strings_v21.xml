@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="trips_logging_off">Trip logging is off: new rides aren\'t saved (nor counted for records, trophies or maintenance).</string>
     <string name="trips_logging_enable">Turn on</string>

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <resources>
     <string name="status_no_phone">Sense dades del mòbil</string>
     <string name="status_streaming">● Connectat al quadre</string>
