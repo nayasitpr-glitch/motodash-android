@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash download page + install guide (GitHub Pages). Published by .github/workflows/pages.yml. -->
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoDash — หน้าปัดของคุณเองบนจอรถ</title>
+<meta name="description" content="แอป Android ฟรี วาดหน้าปัดของคุณเองบนจอรถมอเตอร์ไซค์ ความเร็วจาก GPS มือถือ เชื่อมต่อเองเมื่อติดรถ ใช้กับ Zontes 150X ได้">
+<meta name="theme-color" content="#071215">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MotoDash — หน้าปัดของคุณเองบนจอรถ">
+<meta property="og:description" content="แอป Android ฟรี ความเร็วจาก GPS มือถือ 4 แบบหน้าปัด เชื่อมต่อเองเมื่อติดรถ ใช้กับ Zontes 150X ได้">
+<meta property="og:url" content="https://nayasitpr-glitch.github.io/motodash-android/">
+<meta property="og:image" content="https://nayasitpr-glitch.github.io/motodash-android/img/og.png">
+<style>
+@font-face { font-family: "MD Archivo Black"; src: url(fonts/archivo_black.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: "MD Archivo SemiBold"; src: url(fonts/archivo_semibold.ttf) format("truetype"); font-display: swap; }
+
+:root {
+  --bg: #071215; --bg2: #0c1c20; --card: #10242a; --line: rgba(234,242,238,.12);
+  --ink: #eaf2ee; --dim: #9fb0aa; --acc: #38f2c8; --red: #ff4d5e; --warn: #f5b72e;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 300 17px/1.75 "Noto Sans Thai", "Noto Sans Thai UI", "Leelawadee UI", "Sarabun", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--acc); text-underline-offset: 3px; }
+h1, h2, h3 { font-weight: 500; line-height: 1.3; margin: 0 0 .6em; }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.1rem; margin-top: 1.4em; }
+p { margin: 0 0 1em; }
+b, strong { font-weight: 500; }
+code, kbd { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .88em; }
+kbd { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .05em .4em; font-weight: 400; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
+
+header.top { position: sticky; top: 0; z-index: 5; background: rgba(7,18,21,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 1.1rem; white-space: nowrap; }
+.brand img { width: 32px; height: 32px; }
+nav.links { display: flex; gap: 16px; overflow-x: auto; scrollbar-width: none; font-size: .92rem; }
+nav.links::-webkit-scrollbar { display: none; }
+nav.links a { color: var(--dim); text-decoration: none; white-space: nowrap; }
+nav.links a:hover { color: var(--ink); }
+
+.hero { padding: 44px 0 20px; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.1rem); margin-bottom: .15em; letter-spacing: -.01em; }
+.hero .lead { color: var(--dim); font-size: 1.15rem; max-width: 40em; }
+
+.dashbox { margin: 26px 0 8px; }
+.dashframe { background: #000; border-radius: 18px; padding: 10px; border: 1px solid var(--line); box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+#dash { display: block; width: 100%; aspect-ratio: 800 / 416; border-radius: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.tabs button {
+  font: inherit; font-size: .95rem; font-weight: 400; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer;
+}
+.tabs button[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: #04201a; }
+.tabs .sep { flex: 1; }
+.caption { color: var(--dim); font-size: .9rem; margin-top: 10px; }
+
+section { padding: 46px 0 10px; border-top: 1px solid var(--line); margin-top: 34px; scroll-margin-top: 64px; }
+.hero + section { margin-top: 14px; }
+
+.dl { display: grid; grid-template-columns: 1fr auto; gap: 26px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; background: var(--acc); color: #04201a;
+  text-decoration: none; font-weight: 500; font-size: 1.15rem; padding: 14px 26px; border-radius: 12px;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn svg { width: 22px; height: 22px; }
+.dl .meta { color: var(--dim); font-size: .92rem; margin: 12px 0 0; }
+.qr { text-align: center; color: var(--dim); font-size: .82rem; line-height: 1.5; }
+.qr img { width: 168px; height: 168px; display: block; border-radius: 10px; background: #fff; padding: 6px; margin: 0 auto 8px; }
+
+ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+ol.steps > li { counter-increment: s; position: relative; padding: 0 0 18px 48px; }
+ol.steps > li::before {
+  content: counter(s); position: absolute; left: 0; top: 2px; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--line); color: var(--acc); font-weight: 500;
+  display: grid; place-items: center; font-size: .95rem;
+}
+ul { padding-left: 1.2em; }
+li { margin-bottom: .35em; }
+.note { background: var(--bg2); border-left: 3px solid var(--acc); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 14px 0; color: var(--ink); }
+.note.warn { border-left-color: var(--warn); }
+.muted { color: var(--dim); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+.card h3 { margin-top: 0; }
+.card ul { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; margin: 8px 0 18px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+th { font-weight: 500; color: var(--dim); font-size: .85rem; }
+td:first-child { white-space: nowrap; }
+footer { border-top: 1px solid var(--line); margin-top: 50px; padding: 26px 0 40px; color: var(--dim); font-size: .88rem; }
+
+@media (max-width: 680px) {
+  body { font-size: 16px; }
+  .dl { grid-template-columns: 1fr; padding: 20px; }
+  .btn { width: 100%; justify-content: center; padding: 14px 12px; white-space: nowrap; font-size: 1.08rem; }
+  .qr { display: none; }
+  .grid2 { grid-template-columns: 1fr; }
+  td:first-child { white-space: normal; }
+  nav.links { font-size: .88rem; gap: 13px; }
+}
+@media (pointer: coarse) and (max-width: 680px) { .qr { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.svg" alt="">MotoDash</a>
+    <nav class="links" aria-label="สารบัญ">
+      <a href="#download">ดาวน์โหลด</a>
+      <a href="#install">ติดตั้ง</a>
+      <a href="#pair">จับคู่รถ</a>
+      <a href="#dash-howto">ใช้หน้าปัด</a>
+      <a href="#help">มีปัญหา</a>
+      <a href="#privacy">ความเป็นส่วนตัว</a>
+      <a href="#source">ซอร์สโค้ด</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+
+  <div class="hero">
+    <h1>MotoDash</h1>
+    <p class="lead">หน้าปัดของคุณเองบนจอรถมอเตอร์ไซค์ ความเร็วจาก GPS มือถือ เลือกได้ 4 แบบ และเปิดขึ้นเองเมื่อติดรถ ใช้กับ Zontes 150X ได้</p>
+
+    <div class="dashbox">
+      <div class="dashframe">
+        <canvas id="dash" role="img" aria-label="ภาพตัวอย่างหน้าปัด MotoDash กำลังแสดงโหมดสาธิต"></canvas>
+      </div>
+      <div class="tabs" role="group" aria-label="รูปแบบหน้าปัด">
+        <button type="button" data-style="analog">อนาล็อก</button>
+        <button type="button" data-style="vfd">VFD</button>
+        <button type="button" data-style="minimal">มินิมอล</button>
+        <button type="button" data-style="cockpit">ห้องนักบิน</button>
+        <span class="sep"></span>
+        <button type="button" id="dash-light">กลางวัน</button>
+      </div>
+      <p class="caption">ภาพนี้วาดด้วยสูตรเดียวกับในแอป ตัวเลขมาจากโหมดสาธิต (ขี่จำลอง) แถบแดงด้านล่างคือส่วนที่จอรถวาดแถบสถานะของตัวเองทับ แอปจึงไม่วางตัวเลขไว้ตรงนั้น</p>
+    </div>
+  </div>
+
+  <section id="download">
+    <h2>ดาวน์โหลด</h2>
+    <div class="dl">
+      <div>
+        <a class="btn" href="https://github.com/nayasitpr-glitch/motodash-android/releases/latest/download/MotoDash.apk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 19h16"/></svg>
+          ดาวน์โหลด MotoDash.apk
+        </a>
+        <p class="meta">เวอร์ชันล่าสุดเสมอ · Android 10 ขึ้นไป · ฟรี ไม่มีโฆษณา<br>
+          ดูทุกเวอร์ชันและสิ่งที่เปลี่ยนได้ที่ <a href="https://github.com/nayasitpr-glitch/motodash-android/releases">หน้า Releases</a></p>
+        <p class="meta">MotoDash ไม่ได้อยู่ใน Play Store ให้ดาวน์โหลดจากลิงก์นี้เท่านั้น ไฟล์มาจาก GitHub ของโครงการโดยตรง</p>
+      </div>
+      <div class="qr">
+        <img src="img/qr-download.svg" alt="QR code ลิงก์ดาวน์โหลด MotoDash.apk">
+        เปิดหน้านี้บนคอมอยู่?<br>สแกนด้วยมือถือเพื่อดาวน์โหลด
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>วิธีติดตั้ง</h2>
+    <ol class="steps">
+      <li>บนมือถือ Android กดปุ่ม <b>ดาวน์โหลด MotoDash.apk</b> ด้านบน (หรือสแกน QR จากคอม) แล้วเปิดไฟล์ที่ได้ จากแจ้งเตือนดาวน์โหลด หรือจากแอป Files → ดาวน์โหลด</li>
+      <li>ถ้าขึ้นว่าไม่อนุญาตให้ติดตั้งแอปจากแหล่งที่ไม่รู้จัก ให้กด <b>การตั้งค่า</b> แล้วเปิด <b>อนุญาตจากแหล่งที่มานี้</b> ให้แอปที่คุณใช้เปิดไฟล์ (เช่น Chrome หรือ Files) แล้วกดย้อนกลับ
+        <div class="muted">ชื่อเมนูต่างกันเล็กน้อยตามยี่ห้อ เช่น "ติดตั้งแอปที่ไม่รู้จัก" ถ้าหาไม่เจอ ให้ไปที่ ตั้งค่า → แอป → Chrome (หรือ Files) → ติดตั้งแอปที่ไม่รู้จัก</div></li>
+      <li>กด <b>ติดตั้ง</b> ถ้า Google Play Protect เตือนว่าไม่รู้จักแอปนี้ ให้กดดูรายละเอียด แล้วเลือกติดตั้งต่อ คำเตือนนี้ขึ้นเพราะแอปไม่ได้มาจาก Play Store (ข้อความต่างกันตามรุ่น)</li>
+      <li>เปิดแอป แล้วอนุญาตสิทธิ์ที่แอปขอ ได้แก่ <b>ตำแหน่ง</b>, <b>อุปกรณ์ที่อยู่ใกล้เคียง</b>, <b>กล้อง</b> (ไว้สแกน QR บนจอรถ) และ <b>การแจ้งเตือน</b> ดูเหตุผลของแต่ละสิทธิ์ได้ใน<a href="#privacy">นโยบายความเป็นส่วนตัว</a></li>
+    </ol>
+    <div class="note"><b>อัปเดตเวอร์ชันใหม่:</b> ดาวน์โหลดจากลิงก์เดิมแล้วติดตั้งทับได้เลย ข้อมูลไม่หาย หรือในแอปกด <kbd>Check for update</kbd>
+      <br><span class="muted">ไม่ต้องถอนแอปก่อน ถ้าถอน ข้อมูลทริปและรถที่จับคู่ไว้จะหายไป</span></div>
+  </section>
+
+  <section id="pair">
+    <h2>วิธีจับคู่รถ <span class="muted" style="font-size:.9rem;font-weight:300">(ทำครั้งเดียว)</span></h2>
+    <ol class="steps">
+      <li>เปิดสวิตช์รถ แล้วที่จอรถไปที่หน้าเชื่อมต่อมือถือ ซึ่งจะแสดง QR code</li>
+      <li>ในแอป MotoDash หน้าแรก กดปุ่ม <kbd>Connect</kbd> แล้วสแกน QR บนจอรถ
+        <div class="muted">ถ้าสแกนแล้วเชื่อมไม่ติด ให้เปลี่ยนจอรถไปที่ QR ของ iOS / CarPlay แล้วสแกนใหม่</div></li>
+      <li>แอปจะเชื่อม Wi-Fi ของรถเอง ถ้ามีหน้าต่างขออนุญาตขึ้นมา ให้กดอนุญาต</li>
+      <li>เสร็จแล้ว แอปจำรถไว้ ครั้งต่อไปไม่ต้องสแกนอีก</li>
+    </ol>
+
+    <h3>ให้เชื่อมต่อเองทุกครั้งที่ติดรถ</h3>
+    <p>MotoDash รอ Wi-Fi ของรถอยู่เบื้องหลัง พอติดรถก็เชื่อมและเปิดหน้าปัดให้เอง โดยไม่ต้องแตะมือถือ ตั้งค่าไว้ครั้งเดียวดังนี้</p>
+    <ul>
+      <li>ตั้งค่ามือถือ → แอป → MotoDash → แบตเตอรี่ → <b>ไม่จำกัด</b> (ถ้าไม่ตั้ง Android อาจปิดแอปตอนอยู่เบื้องหลัง)</li>
+      <li>เปิด <b>Wi-Fi</b> และ <b>ตำแหน่ง</b> ของมือถือไว้</li>
+      <li>ถ้าแอปถามสิทธิ์ตำแหน่งแบบ <b>อนุญาตตลอดเวลา</b> ให้กดอนุญาต</li>
+      <li>ในหน้า <b>หน้าปัด</b> ของแอป ให้ <b>เปิดหน้าปัดอัตโนมัติเมื่อติดรถ</b> เป็น <b>เปิด</b> (ค่าเริ่มต้นเปิดอยู่แล้ว)</li>
+    </ul>
+    <p class="muted">ดับรถแล้วติดใหม่ภายในไม่กี่นาที หน้าปัดจะกลับมาเกือบทันที ถ้าดับนานกว่านั้น แอปจะคอยดู Wi-Fi ของรถทุก 1 นาที (นานสุด 14 ชั่วโมง) จึงอาจใช้เวลาราว 1 นาทีกว่าจะต่อเอง</p>
+  </section>
+
+  <section id="dash-howto">
+    <h2>ใช้หน้าปัด</h2>
+    <ol class="steps">
+      <li>ที่หน้าแรกของแอป เลื่อนลงไปที่หัวข้อ MORE แล้วกดปุ่ม <kbd>หน้าปัด</kbd></li>
+      <li>ปัดภาพตัวอย่างไปซ้าย/ขวาเพื่อเลือกแบบ: <b>อนาล็อก</b>, <b>VFD</b>, <b>มินิมอล</b> หรือ <b>ห้องนักบิน</b> และตั้งโหมดแสง (อัตโนมัติ / กลางวัน / กลางคืน), หน่วย (km/h หรือ mph) และภาพพื้นหลังได้</li>
+      <li>กด <kbd>แสดงบนจอรถ</kbd></li>
+    </ol>
+    <div class="grid2">
+      <div class="card">
+        <h3>บนหน้าปัดมีอะไรบ้าง</h3>
+        <ul>
+          <li>ความเร็วจาก GPS มือถือ</li>
+          <li>ระยะทริป ความเร็วสูงสุด ความเร็วเฉลี่ย</li>
+          <li>เวลาวิ่ง ทิศทาง ความสูง</li>
+          <li>นาฬิกา สถานะ GPS และแบตเตอรี่มือถือ</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ลองที่บ้านก่อนได้</h3>
+        <ul>
+          <li>เปิด <b>โหมดสาธิต</b> เพื่อดูหน้าปัดตอนวิ่งโดยไม่ต้องขี่</li>
+          <li>กด <b>รีเซ็ตทริป</b> เพื่อเริ่มนับระยะใหม่</li>
+          <li>แถบสีแดงในภาพตัวอย่างคือส่วนที่จอรถบังไว้</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note warn"><b>ความเร็วมาจาก GPS ของมือถือ ไม่ได้อ่านจากรถ</b> จึงอาจต่างจากเข็มไมล์ของรถเล็กน้อย ในอุโมงค์หรือใต้ทางด่วนอาจหาย GPS ชั่วคราว จอจะขึ้นว่า "ไม่มี GPS" ใช้ดูประกอบเท่านั้น ไม่ใช่อุปกรณ์วัดที่ผ่านการรับรอง</div>
+  </section>
+
+  <section id="help">
+    <h2>ถ้ามีปัญหา</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>เชื่อมไม่ติด</h3>
+        <ul>
+          <li>ปิดสวิตช์รถ รอสักครู่ แล้วเปิดใหม่</li>
+          <li>เช็กว่าเปิด Wi-Fi และตำแหน่งของมือถือไว้</li>
+          <li>สแกน QR บนจอรถใหม่ ถ้าไม่ติดให้ลอง QR ของ iOS / CarPlay</li>
+          <li>เช็กว่าตั้งแบตเตอรี่ของแอปเป็น <b>ไม่จำกัด</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>ส่ง log ให้ผู้พัฒนา</h3>
+        <p>ในแอปกด <kbd>❓ Help</kbd> → <kbd>📤 Share logs</kbd> แล้วส่งไฟล์มา log ช่วยให้รู้ว่าติดตรงไหน แอปลบรหัสผ่านและเลขซีเรียลออกก่อนบันทึกแล้ว</p>
+        <p style="margin:0">แจ้งปัญหาหรือขอฟีเจอร์ได้ที่ <a href="https://github.com/nayasitpr-glitch/motodash-android/issues">GitHub Issues</a></p>
+      </div>
+    </div>
+    <div class="note warn"><b>ขี่อย่างปลอดภัย:</b> อย่าแตะมือถือหรือตั้งค่าระหว่างขี่ ตั้งทุกอย่างให้เสร็จก่อนออกรถ MotoDash ไม่ใช่แอปทางการของ Zontes หรือผู้ผลิตรถรายใด การเชื่อมต่อใช้วิธีที่ศึกษาจากการทำงานของจอรถ (reverse engineering) อัปเดตเฟิร์มแวร์รถอาจทำให้ใช้ไม่ได้ชั่วคราว</div>
+  </section>
+
+  <section id="privacy">
+    <h2>นโยบายความเป็นส่วนตัว</h2>
+    <p class="muted">ปรับปรุงล่าสุด 9 ธันวาคม 2569 · ดัดแปลงจาก <a href="https://github.com/nayasitpr-glitch/motodash-android/blob/main-motodash/PRIVACY.md">PRIVACY.md</a> ของโครงการต้นทาง ให้ตรงกับ MotoDash</p>
+
+    <h3>สรุปสั้น ๆ</h3>
+    <ul>
+      <li><b>ไม่มีบัญชีผู้ใช้ ไม่ต้องล็อกอิน ไม่มีโฆษณา</b></li>
+      <li><b>MotoDash ไม่มีเซิร์ฟเวอร์ของตัวเอง</b> และไม่ส่งสถิติการใช้งานหรือรายงานแอปค้างไปที่ใด ในหน้าตั้งค่าอาจยังเห็นสวิตช์ "Anonymous usage &amp; crash reports" ที่ติดมาจากโค้ดต้นทาง แต่ MotoDash ไม่ได้ตั้งปลายทางไว้ จึงไม่มีอะไรถูกส่งออกไป</li>
+      <li>ปิดฟีเจอร์ที่ใช้เซิร์ฟเวอร์ของโครงการต้นทางแล้ว ได้แก่ การแชร์ตำแหน่งสด (Share my ride live) และราคาน้ำมัน</li>
+      <li><b>ข้อมูลการขี่อยู่ในมือถือของคุณ</b> แอปไม่อัปโหลดเอง จะออกจากมือถือก็ต่อเมื่อคุณกดแชร์เอง</li>
+    </ul>
+
+    <h3>ข้อมูลที่เก็บในมือถือ</h3>
+    <table>
+      <tr><th>ข้อมูล</th><th>รายละเอียด</th></tr>
+      <tr><td>รถที่จับคู่</td><td>ชื่อ Wi-Fi และรหัสผ่าน Wi-Fi ของรถที่อ่านจาก QR เก็บในพื้นที่ส่วนตัวของแอป ไม่ถูกส่งออก และไม่รวมในการสำรองข้อมูลของ Android</td></tr>
+      <tr><td>ทริป</td><td>เส้นทาง GPS ระยะทาง เวลา และความเร็ว บันทึกเมื่อเปิดการบันทึกทริปเท่านั้น ดูและลบได้ในแอป แอปไม่อัปโหลด แต่ถ้าเปิดการสำรองข้อมูลของ Android ไว้ Google อาจเก็บสำเนาไว้ในบัญชีของคุณตามเงื่อนไขของ Google</td></tr>
+      <tr><td>ตัวเลขหน้าปัด</td><td>ความเร็ว ระยะทริป ค่าสูงสุด และเวลาวิ่ง คำนวณในมือถือ ไม่ถูกส่งไปที่ใด</td></tr>
+      <tr><td>log การทำงาน</td><td>เก็บในมือถือไม่เกิน 7 วันและไม่เกิน 20 MB ลบรหัสผ่านและเลขซีเรียลก่อนบันทึก จะถูกส่งออกเฉพาะเมื่อคุณกด Share logs แล้วเลือกปลายทางเอง</td></tr>
+    </table>
+
+    <h3>สิทธิ์ที่แอปขอ และใช้ทำอะไร</h3>
+    <table>
+      <tr><th>สิทธิ์</th><th>ใช้ทำอะไร</th></tr>
+      <tr><td>ตำแหน่ง</td><td>Android บังคับให้ต้องมีสิทธิ์นี้เพื่อค้นหาและเชื่อม Wi-Fi ของรถ และหน้าปัดใช้ GPS วัดความเร็ว รวมถึงบันทึกทริปถ้าคุณเปิดไว้</td></tr>
+      <tr><td>ตำแหน่ง "ตลอดเวลา"<br><span class="muted">ไม่บังคับ</span></td><td>ให้แอปเชื่อมรถและอ่าน GPS ได้ตอนที่มือถืออยู่ในกระเป๋าและแอปเปิดขึ้นเอง</td></tr>
+      <tr><td>อุปกรณ์ใกล้เคียง / Wi-Fi / Bluetooth</td><td>ค้นหาและเชื่อมต่อจอรถ และดูว่ามือถือจับคู่บลูทูธกับรถอยู่หรือไม่ ไม่ได้ใช้ระบุตำแหน่งของคุณ</td></tr>
+      <tr><td>กล้อง</td><td>สแกน QR บนจอรถเท่านั้น ไม่บันทึกหรือส่งภาพ</td></tr>
+      <tr><td>การแจ้งเตือน</td><td>แสดงสถานะการเชื่อมต่อขณะแอปทำงานเบื้องหลัง (Android บังคับ)</td></tr>
+      <tr><td>ไมโครโฟน</td><td>เฉพาะตอนใช้ Android Auto เพื่อสั่งงานด้วยเสียง แอปไม่บันทึกเสียง</td></tr>
+      <tr><td>SMS<br><span class="muted">ไม่บังคับ</span></td><td>เฉพาะเมื่อคุณเพิ่มผู้ติดต่อฉุกเฉินให้ตัวตรวจจับการล้ม เพื่อส่งข้อความแจ้งเหตุ</td></tr>
+      <tr><td>ปฏิทิน, รูปภาพ<br><span class="muted">ไม่บังคับ</span></td><td>ใช้เมื่อคุณเปิดฟีเจอร์นั้นเอง เช่น เลือกจุดหมายจากนัดในปฏิทิน หรือเลือกคลิปทำวิดีโอทริป อ่านในมือถือเท่านั้น</td></tr>
+    </table>
+
+    <h3>ข้อมูลที่ออกจากมือถือ (เฉพาะเมื่อใช้ฟีเจอร์นั้น)</h3>
+    <ul>
+      <li><b>ตรวจอัปเดต:</b> ถาม GitHub (<code>api.github.com</code>) ว่ามี MotoDash เวอร์ชันใหม่ไหม</li>
+      <li><b>แผนที่:</b> โหลดภาพแผนที่จาก OpenFreeMap (<code>tiles.openfreemap.org</code>) และ OpenStreetMap</li>
+      <li><b>ค้นหาสถานที่และวางเส้นทาง:</b> ส่งคำค้นหรือพิกัดต้นทาง/ปลายทางไปที่ Photon, Nominatim, Valhalla หรือ OSRM (และ OpenRouteService ถ้าคุณใส่ API key ของคุณเอง)</li>
+      <li><b>ไฟจราจรและข้อมูลถนน:</b> ขอข้อมูลตามพื้นที่จาก Overpass (<code>overpass-api.de</code>, <code>overpass.kumi.systems</code>)</li>
+      <li><b>ชื่อทริป:</b> ถาม Nominatim ชื่อย่านของจุดเริ่มและจุดจบ โดยปัดพิกัดเหลือความละเอียดราว 100 เมตร</li>
+      <li><b>เตือนฝน:</b> ถามพยากรณ์จาก Open-Meteo (<code>api.open-meteo.com</code>) โดยปัดพิกัดราว 1 กม. ปิดได้ในตั้งค่า</li>
+      <li><b>Android Auto:</b> การนำทางและเพลงทำงานในแอปของ Google ตามเงื่อนไขของ Google MotoDash แค่ส่งภาพไปที่จอรถ</li>
+    </ul>
+    <p>บริการเหล่านี้เห็นหมายเลข IP ของคุณเหมือนเว็บทั่วไป แต่แอปไม่ส่งชื่อ บัญชี หรือรหัสประจำตัวใด ๆ ไปด้วย ส่วน Wi-Fi ของรถใช้ส่งภาพระหว่างมือถือกับจอรถเท่านั้น</p>
+    <p class="muted">หน้าเว็บนี้อยู่บน GitHub Pages ไม่มีคุกกี้และไม่มีตัวติดตาม (GitHub อาจเก็บ log การเข้าชมตาม<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">นโยบายของ GitHub</a>) มีคำถามเรื่องความเป็นส่วนตัว แจ้งได้ที่ <a href="https://github.com/nayasitpr-glitch/motodash-android/issues">GitHub Issues</a></p>
+  </section>
+
+  <section id="source">
+    <h2>ซอร์สโค้ดและเครดิต</h2>
+    <p>MotoDash เป็นซอฟต์แวร์เสรีภายใต้สัญญาอนุญาต <a href="https://github.com/nayasitpr-glitch/motodash-android/blob/main-motodash/LICENSE">GNU AGPL-3.0</a> คุณดู แก้ไข และแจกจ่ายต่อได้ ภายใต้เงื่อนไขเดียวกัน ซอร์สโค้ดทั้งหมดอยู่ที่
+      <a href="https://github.com/nayasitpr-glitch/motodash-android">github.com/nayasitpr-glitch/motodash-android</a></p>
+    <div class="card">
+      <h3>ต่อยอดจาก</h3>
+      <ul>
+        <li><a href="https://github.com/mgb1982/ridescreen-aa">RideScreen AA</a> โดย Manel (mgb1982)</li>
+        <li><a href="https://github.com/zanderp/open-cfmoto">OpenCfMoto</a> โดย Alexandru (zanderp)</li>
+      </ul>
+      <p class="muted" style="margin:.6em 0 0">Based on RideScreen AA by mgb1982 and OpenCfMoto by zanderp (AGPL-3.0). MotoDash เป็นเวอร์ชันที่ดัดแปลงแล้ว ดูรายการสิ่งที่เปลี่ยนและลิขสิทธิ์ทั้งหมดได้ใน
+        <a href="https://github.com/nayasitpr-glitch/motodash-android/blob/main-motodash/NOTICE">NOTICE</a> และไม่ได้เกี่ยวข้องกับโครงการต้นทาง</p>
+    </div>
+    <p class="muted" style="margin-top:16px">ฟอนต์ตัวเลขบนหน้าปัด: Archivo (<a href="fonts/OFL-Archivo.txt">SIL Open Font License 1.1</a>) · Android Auto และ Google เป็นเครื่องหมายการค้าของ Google LLC ชื่อรถที่กล่าวถึงเป็นเครื่องหมายการค้าของเจ้าของ MotoDash ไม่ได้รับการรับรองจากเจ้าของเหล่านั้น</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">MotoDash · ซอฟต์แวร์เสรี AGPL-3.0 · <a href="https://github.com/nayasitpr-glitch/motodash-android">ซอร์สโค้ด</a> · <a href="#privacy">ความเป็นส่วนตัว</a></div>
+</footer>
+
+<script src="dash.js"></script>
+</body>
+</html>

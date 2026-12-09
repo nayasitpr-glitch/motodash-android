@@ -38,6 +38,11 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
   * Services of the RideScreen AA project are not used: no telemetry / live-share
     server URL in our builds, fuel prices (ridescreen.app) hidden, help guide
     links point to our own page, donation (Ko-fi) and watch-update entries hidden.
+  * Thai download page, install guide and privacy policy (docs-site/; the policy is
+    adapted from PRIVACY.md to what MotoDash sends), published to GitHub Pages by
+    our own .github/workflows/pages.yml, which replaces the upstream workflow that
+    published site/ and hourly fuel prices. The live dash preview on that page
+    (docs-site/dash.js) is a port of MyDashView's drawing code.
     Online map requests identify themselves as MotoDash (AppHttp.USER_AGENT).
 
 ================================================================================

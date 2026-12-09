@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 76 76">
+  <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+  <!-- MotoDash icon, same shapes as app/src/main/res/drawable/ic_launcher_*.xml -->
+  <defs>
+    <radialGradient id="g" cx="54" cy="50" r="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#15363E"/><stop offset="1" stop-color="#071215"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="76" height="76" rx="18" fill="url(#g)"/>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#38F2C8" stroke-width="6" d="M37.03,72.97 A24,24 0 1,1 70.97,72.97"/>
+    <path stroke="#FF4D5E" stroke-width="6" d="M77.18,49.79 A24,24 0 0,1 70.97,72.97"/>
+    <path stroke="#FFFFFF" stroke-width="4" d="M54,56 L63.5,39.55"/>
+    <path stroke="#FFFFFF" stroke-width="3" d="M46,79 H62"/>
+  </g>
+  <circle cx="54" cy="56" r="4.5" fill="#FFFFFF"/>
+</svg>

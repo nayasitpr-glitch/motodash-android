@@ -1,13 +1,14 @@
-name: Pages (guide + fuel prices)
-# Publishes site/ (install guide) plus fresh SP95 prices per area (scripts/fuel_tiles.py) to
-# https://ridescreen.app/ — hourly, so the app's "Gasolineras cerca" stays current.
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Pages (MotoDash guide)
+# Publishes docs-site/ (Thai download page + install guide + privacy policy) to
+# https://nayasitpr-glitch.github.io/motodash-android/ — the page the app's Help → Installation guide opens.
+# Replaces RideScreen AA's pages.yml (site/ plus hourly Spanish fuel prices for ridescreen.app), which
+# MotoDash doesn't use: no schedule, it only runs when the guide changes or by hand.
 # Needs Settings → Pages → Source: GitHub Actions.
 on:
-  schedule:
-    - cron: '7 * * * *'
   push:
-    branches: [main]
-    paths: ['site/**', 'scripts/fuel_tiles.py', 'scripts/fuel_restore.py', 'scripts/fuel_keys_seed.json', '.github/workflows/pages.yml']
+    branches: [main-motodash]
+    paths: ['docs-site/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,24 +24,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Fuel prices → tiles
-        run: |
-          cp -r site /tmp/site
-          if python3 scripts/fuel_tiles.py /tmp/site; then
-            echo "::notice::$(cat /tmp/site/fuel/index.json)"
-          else
-            # The Ministry's server is down (503 for hours has happened): keep publishing the site with the last
-            # published prices instead of failing the whole deploy. index.json gets "stale": true. If the live tiles
-            # cannot be read completely this step fails too, so a site without fuel data is never published.
-            echo "::warning::Minetur unavailable — republishing the last published fuel tiles (stale)"
-            rm -rf /tmp/site/fuel
-            python3 scripts/fuel_restore.py /tmp/site
-            echo "::notice::$(cat /tmp/site/fuel/index.json)"
-          fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
         with:
-          path: /tmp/site
+          path: docs-site
   deploy:
     needs: build
     runs-on: ubuntu-latest
