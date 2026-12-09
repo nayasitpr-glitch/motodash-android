@@ -73,6 +73,14 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     and Thai text for the home screen (values-th/home_strings.xml,
     tabs_strings.xml). The line icons (res/drawable/ic_ln_*.xml) follow the
     shapes of Tabler Icons, MIT License, Copyright (c) 2020-2024 Pawel Kuna.
+  * Imported dash designs (8.1, .rsdash files): DashPack.kt, DashPackStore.kt,
+    DashPackRenderer.kt, DashPackImportActivity.kt, a trimmed DashPackUi.kt and
+    DashPackTest.kt are ported from RideScreen AA's dash-pack branch
+    (prerelease/dashpack-window, commit 295c3b96), with the renderer reading a
+    small Data class that MyDashView fills from GPS and OBD in place of upstream's
+    DashboardMode. They are shown as a fifth My dash style (MyDashPrefs.STYLE_PACK)
+    and listed in MyDashActivity; imported files stay out of backups. The design
+    files in site/dashpacks/ are only read by the unit test, not bundled.
 
 ================================================================================
 
@@ -184,3 +192,7 @@ Fonts (visual test build)
   * Archivo and Archivo Black, Copyright The Archivo Project Authors, licensed
     under the SIL Open Font License 1.1 (licenses/OFL-Archivo.txt). Bundled as
     static instances in app/src/main/res/font/.
+  * Barlow Condensed (Medium, Bold, Bold Italic, SemiBold Italic), Copyright
+    The Barlow Project Authors, licensed under the SIL Open Font License 1.1
+    (licenses/OFL-BarlowCondensed.txt), for imported dash designs; copied from
+    the RideScreen AA dash-pack branch.

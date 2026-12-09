@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <string name="mydash_packs">หน้าปัดนำเข้า (.rsdash)</string>
+    <string name="mydash_pack_import">นำเข้าไฟล์ .rsdash</string>
+    <string name="mydash_pack_delete">ลบ</string>
+    <string name="mydash_pack_delete_confirm">ลบหน้าปัด %1$s ไหม?</string>
+    <string name="mydash_packs_hint">ไฟล์หน้าปัดที่ทำจากตัวแก้หน้าปัด หรือที่ส่งมาทางแชต (กดเปิดด้วย MotoDash) ค่าที่แอปยังไม่มีจะแสดงเป็น --</string>
+    <string name="dash_pack_title">หน้าปัดนำเข้า</string>
+    <string name="dash_pack_imported">พร้อมใช้ %1$s แล้ว</string>
+    <string name="dash_pack_updated">อัปเดต %1$s แล้ว</string>
+    <string name="dash_pack_unavailable">ใช้ได้เฉพาะช่วง %1$s</string>
+    <string name="dash_pack_failed">นำเข้าไฟล์นี้ไม่ได้: %1$s</string>
+    <string name="dash_pack_use_now">ใช้เลย</string>
+    <string name="dash_pack_later">ไว้ทีหลัง</string>
+    <string name="dash_pack_open_label">หน้าปัด MotoDash</string>
+</resources>

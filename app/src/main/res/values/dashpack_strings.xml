@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash PLAN 8.1: imported dash designs (.rsdash). dash_pack_* follow RideScreen AA's names. -->
+<resources>
+    <string name="mydash_packs">Imported designs (.rsdash)</string>
+    <string name="mydash_pack_import">Import .rsdash file</string>
+    <string name="mydash_pack_delete">Delete</string>
+    <string name="mydash_pack_delete_confirm">Delete the design %1$s?</string>
+    <string name="mydash_packs_hint">A design file made in the dash editor, or one sent in a chat (open it with MotoDash). Readings the app doesn\'t have yet show --.</string>
+    <string name="dash_pack_title">Imported design</string>
+    <string name="dash_pack_imported">%1$s is ready.</string>
+    <string name="dash_pack_updated">%1$s updated.</string>
+    <string name="dash_pack_unavailable">Only %1$s</string>
+    <string name="dash_pack_failed">Couldn\'t import this file: %1$s</string>
+    <string name="dash_pack_use_now">Use now</string>
+    <string name="dash_pack_later">Later</string>
+    <string name="dash_pack_open_label">MotoDash design</string>
+</resources>

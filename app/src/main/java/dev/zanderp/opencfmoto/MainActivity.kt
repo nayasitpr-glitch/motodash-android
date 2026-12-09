@@ -1621,14 +1621,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderDashStyle() {
-        val res = when (MyDashPrefs.style(this)) {
+        val style = MyDashPrefs.style(this)
+        val pack = if (style == MyDashPrefs.STYLE_PACK) MyDashPrefs.pack(this) else null   // PLAN 8.1
+        val res = when (if (style == MyDashPrefs.STYLE_PACK && pack == null) "vfd" else style) {
             "analog" -> R.string.mydash_style_analog
             "vfd" -> R.string.mydash_style_vfd
             "minimal" -> R.string.mydash_style_minimal
             "cockpit" -> R.string.mydash_style_cockpit
             else -> 0
         }
-        findViewById<TextView?>(R.id.dash_style_name)?.text = if (res != 0) getString(res) else ""
+        findViewById<TextView?>(R.id.dash_style_name)?.text =
+            pack?.let { DashPackUi.name(this, it) } ?: if (res != 0) getString(res) else ""
     }
 
     /** Rides tab: the best 0–100 under the timer row, once there is one. */

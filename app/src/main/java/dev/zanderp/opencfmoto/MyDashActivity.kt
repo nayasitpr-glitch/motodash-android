@@ -50,6 +50,8 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var overlayWarn: TextView
     private lateinit var obdBtn: Button
     private lateinit var obdStatus: TextView
+    private lateinit var packList: LinearLayout
+    private lateinit var packDeleteBtn: Button
     private val obdTick = object : Runnable {
         override fun run() {
             showObdStatus()
@@ -59,6 +61,11 @@ class MyDashActivity : AppCompatActivity() {
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) saveBackground(uri)
+    }
+
+    /** PLAN 8.1: a .rsdash file has no MIME type of its own, so any file is offered and the import checks it. */
+    private val pickPack = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) importPack(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -144,6 +151,14 @@ class MyDashActivity : AppCompatActivity() {
             chip(getString(styleNames.getValue(id))) { MyDashPrefs.setStyle(this, id); refreshButtons() }
                 .also { styleButtons[id] = it }
         }))
+
+        // PLAN 8.1: imported designs (.rsdash) are the fifth style; each installed one gets its own button.
+        section(col, R.string.mydash_packs)
+        packList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(packList)
+        packDeleteBtn = chip(getString(R.string.mydash_pack_delete)) { confirmDeletePack() }
+        col.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }, packDeleteBtn)))
+        col.addView(hint(getString(R.string.mydash_packs_hint)))
 
         section(col, R.string.mydash_light)
         col.addView(row(listOf(
@@ -346,8 +361,12 @@ class MyDashActivity : AppCompatActivity() {
     }
 
     private fun refreshButtons() {
-        val style = MyDashPrefs.style(this)
+        val style = MyDashPrefs.style(this).let {
+            // a pack that is gone or out of its dates: the view draws the default style, so mark that one
+            if (it == MyDashPrefs.STYLE_PACK && MyDashPrefs.pack(this) == null) "vfd" else it
+        }
         styleButtons.forEach { (id, b) -> mark(b, id == style) }
+        renderPacks(style)
         val mode = MyDashPrefs.mode(this)
         modeButtons.forEach { (id, b) -> mark(b, id == mode) }
         val mph = MyDashPrefs.mph(this)
@@ -365,6 +384,60 @@ class MyDashActivity : AppCompatActivity() {
         obdBtn.text = if (MyDashPrefs.obdMac(this) == null) getString(R.string.mydash_obd_pick)
         else getString(R.string.mydash_obd_device, obdName ?: "?")
         mark(obdBtn, MyDashPrefs.obdMac(this) != null)
+    }
+
+    // ── imported designs (PLAN 8.1) ───────────────────────────────────────────────────────────
+
+    private fun renderPacks(style: String) {
+        packList.removeAllViews()
+        val active = MyDashPrefs.packId(this)
+        for (inst in DashPackStore.list(this)) {
+            val available = DashPackUi.availableToday(inst)
+            val window = inst.pack.window?.takeIf { !available }?.let { DashPackUi.windowText(it) }
+            val label = DashPackUi.name(this, inst) + (window?.let { "\n" + getString(R.string.dash_pack_unavailable, it) } ?: "")
+            val b = chip(label) {
+                if (window != null) Toast.makeText(this, getString(R.string.dash_pack_unavailable, window), Toast.LENGTH_SHORT).show()
+                else { MyDashPrefs.setPack(this, inst.pack.id); refreshButtons() }
+            }
+            mark(b, style == MyDashPrefs.STYLE_PACK && active == inst.pack.id)
+            packList.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(6)
+            })
+        }
+        val canDelete = active != null && DashPackStore.get(this, active) != null
+        packDeleteBtn.isEnabled = canDelete
+        packDeleteBtn.alpha = if (canDelete) 1f else 0.4f
+        mark(packDeleteBtn, false)
+    }
+
+    private fun importPack(uri: Uri) {
+        val app = applicationContext
+        thread(name = "dash-pack-import") {
+            val r = DashPackStore.import(app, uri)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (r is DashPackStore.Result.Ok) DashPackUi.useIfAvailable(this, r.installed)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.dash_pack_title)
+                    .setMessage(DashPackUi.resultText(this, r))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+                refreshButtons()
+            }
+        }
+    }
+
+    private fun confirmDeletePack() {
+        val inst = MyDashPrefs.packId(this)?.let { DashPackStore.get(this, it) } ?: return
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.mydash_pack_delete_confirm, DashPackUi.name(this, inst)))
+            .setPositiveButton(R.string.mydash_pack_delete) { _, _ ->
+                MyDashPrefs.setPack(this, null)   // back to a built-in style first, then remove the files
+                DashPackStore.delete(this, inst.pack.id)
+                refreshButtons()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     // ── tiny view helpers (built in code: no new layouts to keep in sync with upstream) ─────────

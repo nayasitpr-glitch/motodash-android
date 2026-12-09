@@ -43,6 +43,8 @@ import kotlin.math.sin
  */
 object MyDashPrefs {
     val STYLES = listOf("analog", "vfd", "minimal", "cockpit")
+    /** PLAN 8.1: the imported design ([packId], a .rsdash file) instead of a built-in style. */
+    const val STYLE_PACK = "pack"
     const val MODE_AUTO = "auto"
     const val MODE_DAY = "day"
     const val MODE_NIGHT = "night"
@@ -52,9 +54,19 @@ object MyDashPrefs {
 
     fun style(ctx: Context): String {
         val s = sp(ctx).getString("style", "vfd") ?: "vfd"
-        return if (s in STYLES) s else "vfd"
+        return if (s in STYLES || s == STYLE_PACK) s else "vfd"
     }
     fun setStyle(ctx: Context, s: String) = sp(ctx).edit().putString("style", s).apply()
+    fun packId(ctx: Context): String? = sp(ctx).getString("pack_id", null)
+    /** Shows imported design [id] (null = none). The bump also reaches open views when the same pack is re-imported. */
+    fun setPack(ctx: Context, id: String?) {
+        val e = sp(ctx).edit().putString("pack_id", id).putLong("pack_rev", SystemClock.elapsedRealtime())
+        if (id != null) e.putString("style", STYLE_PACK) else if (style(ctx) == STYLE_PACK) e.putString("style", "vfd")
+        e.apply()
+    }
+    /** The selected imported design when it is installed and inside its dates today; null otherwise. */
+    fun pack(ctx: Context): DashPackStore.Installed? =
+        packId(ctx)?.let { DashPackStore.get(ctx, it) }?.takeIf { DashPackUi.availableToday(it) }
     fun mode(ctx: Context): String = sp(ctx).getString("mode", MODE_AUTO) ?: MODE_AUTO
     fun setMode(ctx: Context, m: String) = sp(ctx).edit().putString("mode", m).apply()
     fun mph(ctx: Context): Boolean = sp(ctx).getBoolean("mph", false)
@@ -84,8 +96,9 @@ object MyDashPrefs {
     fun bumpBackground(ctx: Context) = sp(ctx).edit().putLong("bg_rev", SystemClock.elapsedRealtime()).apply()
 
     fun cycleStyle(ctx: Context, step: Int) {
-        val i = STYLES.indexOf(style(ctx)).coerceAtLeast(0)
-        setStyle(ctx, STYLES[(i + step + STYLES.size) % STYLES.size])
+        val all = if (pack(ctx) != null) STYLES + STYLE_PACK else STYLES
+        val i = all.indexOf(style(ctx)).coerceAtLeast(0)
+        setStyle(ctx, all[(i + step + all.size) % all.size])
     }
 }
 
@@ -228,6 +241,10 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var obd = false
     /** [MyDashPrefs.speedFactor]: applied to speeds (live, max, average), not to distance. */
     private var speedK = 1f
+    /** PLAN 8.1: imported design drawn instead of [style]; its still part is cached in [packStill]. */
+    private var pack: DashPackStore.Installed? = null
+    private var packStill: Bitmap? = null
+    private var packKey = ""
 
     /** Phone preview: called when the rider swipes sideways. */
     var onSwipe: ((Int) -> Unit)? = null
@@ -269,6 +286,8 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         dim = MyDashPrefs.dim(context)
         obd = MyDashPrefs.obdMac(context) != null
         speedK = MyDashPrefs.speedFactor(context)
+        pack = if (style == MyDashPrefs.STYLE_PACK) MyDashPrefs.pack(context) else null
+        if (pack == null) { packStill = null; packKey = "" }
         if (reloadBg) {
             bg = try {
                 val f = MyDashPrefs.bgFile(context)
@@ -343,12 +362,6 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         val s = min(width / W, height / H)
         if (s <= 0f) return
         c.drawColor(Color.BLACK)
-        c.save()
-        c.translate((width - W * s) / 2f, (height - H * s) / 2f)
-        c.scale(s, s)
-        val pal = palette(isNight())
-        drawBackground(c, pal)
-
         val k = if (mph) KMH_TO_MPH else 1f
         val v = MyDashGps.liveSpeedKmh() * k * speedK
         shown += (v - shown) * 0.35f
@@ -359,6 +372,13 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             while (d < -180) d += 360
             compass = (compass + d * 0.3f + 360f) % 360f
         }
+        pack?.let { drawPack(c, it, s, k); return }
+
+        c.save()
+        c.translate((width - W * s) / 2f, (height - H * s) / 2f)
+        c.scale(s, s)
+        val pal = palette(isNight())
+        drawBackground(c, pal)
 
         drawStatus(c, pal)
         when (style) {
@@ -367,6 +387,56 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             "cockpit" -> drawCockpit(c, pal, k)
             else -> drawVfd(c, pal, k)
         }
+        if (!onBike) drawSafeStrip(c)
+        c.restore()
+    }
+
+    // ── imported design (PLAN 8.1) ─────────────────────────────────────────────────────────────
+
+    /**
+     * Draws [inst] with [DashPackRenderer]: pictures, fixed text and gauge tracks once into [packStill]
+     * (redone when the pack, day/night or size changes), the live values on top every frame.
+     * Readings the app doesn't have (no OBD adapter, outside temperature, next turn) show the pack's "--".
+     */
+    private fun drawPack(c: Canvas, inst: DashPackStore.Installed, s: Float, k: Float) {
+        val day = !isNight()
+        if (SystemClock.elapsedRealtime() % 30_000L < FRAME_MS * 2 || batteryPct < 0) readBattery()
+        val d = DashPackRenderer.Data(
+            speedKmh = (shown / k).toDouble(),          // km/h whatever the units setting: packs label their own units
+            rpm = ObdLink.rpmNow()?.toDouble(),
+            coolant = ObdLink.coolantNow()?.toDouble(),
+            volt = ObdLink.voltsNow()?.toDouble(),
+            clockMs = System.currentTimeMillis(),
+            tripKm = MyDashGps.distM / 1000.0,
+            avgKmh = (MyDashGps.avgKmh() * speedK).toDouble(),
+            maxKmh = (MyDashGps.maxKmh * speedK).toDouble(),
+            phoneBatteryPct = batteryPct.takeIf { it >= 0 },
+            altitudeM = MyDashGps.altitude,
+            headingDeg = MyDashGps.heading?.let { compass.toDouble() },
+        )
+        val ox = (width - W * s) / 2f
+        val oy = (height - H * s) / 2f
+        val key = "${inst.stamp}|$day|$width|$height"
+        if (packKey != key) {
+            packKey = key
+            packStill = try {
+                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { b ->
+                    val bc = Canvas(b)
+                    bc.drawColor(Color.BLACK)
+                    DashPackRenderer.bleed(bc, inst, width, height, day)
+                    bc.translate(ox, oy)
+                    bc.scale(s, s)
+                    DashPackRenderer.draw(context, bc, inst, d, day, still = true, speedMax = PACK_SPEED_MAX, rpmMax = PACK_RPM_MAX)
+                }
+            } catch (_: Throwable) { null }
+        }
+        val still = packStill
+        if (still != null) c.drawBitmap(still, 0f, 0f, null) else DashPackRenderer.bleed(c, inst, width, height, day)
+        c.save()
+        c.translate(ox, oy)
+        c.scale(s, s)
+        if (still == null) DashPackRenderer.draw(context, c, inst, d, day, still = true, speedMax = PACK_SPEED_MAX, rpmMax = PACK_RPM_MAX)
+        DashPackRenderer.draw(context, c, inst, d, day, still = false, speedMax = PACK_SPEED_MAX, rpmMax = PACK_RPM_MAX)
         if (!onBike) drawSafeStrip(c)
         c.restore()
     }
@@ -652,6 +722,9 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         const val SAFE_RIGHT_X = 676f
         const val SAFE_RIGHT_BOTTOM = 284f
         private const val FRAME_MS = 66L
+        /** Full scale for pack gauges that follow the bike ("scale": "speed" / "rpm"): our analog dial's 200 km/h, 12 000 rpm. */
+        private const val PACK_SPEED_MAX = 200
+        private const val PACK_RPM_MAX = 12_000
         private const val KMH_TO_MPH = 0.621371f
         private const val RED = 0xFFFF4D5E.toInt()
     }
