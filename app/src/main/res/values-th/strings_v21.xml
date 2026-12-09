@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/strings_v21.xml (PLAN 8.4). -->
+<resources>
+    <string name="trips_logging_off">ปิดการบันทึกทริปอยู่: ทริปใหม่จะไม่ถูกบันทึก (และไม่นับในสถิติ ถ้วยรางวัล หรือการบำรุงรักษา)</string>
+    <string name="trips_logging_enable">เปิด</string>
+    <string name="trips_logging_enabled">เปิดการบันทึกทริปแล้ว — ทริปถัดไปจะถูกบันทึก</string>
+    <string name="conn_detail_need_nearby">อนุญาตอุปกรณ์ใกล้เคียง — Android Auto ต้องใช้เพื่อเริ่มบนหน้าปัด</string>
+    <string name="conn_detail_need_bt_on">เปิด Bluetooth — Android Auto ต้องใช้เพื่อเริ่มบนหน้าปัด</string>
+    <string name="conn_detail_wifi_off">Wi‑Fi ของมือถือปิดอยู่ — เปิดก่อนเชื่อมต่อ</string>
+    <string name="conn_detail_bike_wifi_not_found">หา Wi‑Fi ของรถไม่เจอ: เปิดรถ แล้วให้หน้าปัดอยู่ที่หน้าสะท้อนจอ (หน้าที่ 3 บน 125X) จากนั้นกดเชื่อมต่อ</string>
+    <string name="wifi_picker_hint">ถ้า Android ถามว่าจะต่อ %1$s ไหม ให้กดเชื่อมต่อ: นั่นคือ Wi‑Fi ของรถคุณ</string>
+    <string name="wifi_off_title">เปิด Wi‑Fi</string>
+    <string name="wifi_off_message">MotoDash ต่อกับรถผ่าน Wi‑Fi แต่ Wi‑Fi ของมือถือปิดอยู่ เปิดก่อน (ไม่ต้องต่อเครือข่ายไหน) แล้วการเชื่อมต่อจะทำต่อเอง</string>
+    <string name="wifi_off_turn_on">เปิด Wi‑Fi</string>
+    <string name="fuel_pill">⛽ ปั๊มใกล้ ๆ (ราคา 95)</string>
+    <string name="fuel_sort_price">ถูกที่สุด</string>
+    <string name="fuel_sort_distance">ใกล้ที่สุด</string>
+    <string name="fuel_loading">กำลังดึงราคา…</string>
+    <string name="fuel_offline">ดึงราคาไม่ได้ เช็กการเชื่อมต่อแล้วลองใหม่</string>
+    <string name="fuel_only_spain">ตอนนี้ราคาน้ำมันมีเฉพาะในสเปน</string>
+    <string name="fuel_none">ไม่มีปั๊มที่ขาย 95 ในระยะ %1$d กม.</string>
+    <string name="fuel_subtitle">เบนซิน 95 · ในระยะ %1$d กม. · ราคาจากกระทรวง ณ %2$s · แตะเพื่อนำทาง</string>
+    <string name="fuel_cheapest">ถูกที่สุด</string>
+    <string name="help_pill">❓ ช่วยเหลือ</string>
+    <string name="help_title">ช่วยเหลือ</string>
+    <string name="help_guide">📖 คู่มือติดตั้ง</string>
+    <string name="help_share_logs">📤 แชร์ log</string>
+    <string name="help_whats_new">✨ มีอะไรใหม่</string>
+    <string name="help_report">🐞 แจ้งปัญหา</string>
+    <string name="park_photo_button">📸 จอดพร้อมถ่ายรูป</string>
+    <string name="park_photo_no_camera">ไม่มีแอปกล้อง</string>
+    <string name="park_photo_saved">บันทึกที่จอดรถพร้อมรูปแล้ว</string>
+    <string name="parked_options_title">รถของคุณ</string>
+    <string name="parked_view_photo">📷 ดูรูป</string>
+    <string name="parked_add_photo">📸 เพิ่มรูป</string>
+    <string name="parked_retake_photo">📸 ถ่ายรูปใหม่</string>
+    <string name="parked_delete">🗑️ ลบจุดนี้</string>
+    <string name="whats_new_title">มีอะไรใหม่ใน v2.3</string>
+    <string name="whats_new_ok">เข้าใจแล้ว</string>
+    <string name="whats_new_body">📲 วิดเจ็ต “เชื่อมต่อ” ขนาด 1×1 พร้อมรูปรถและวงแหวนสถานะ (ไอเดียจาก Luis Gil) แตะครั้งเดียวก็เชื่อมต่อ\n\n🛡️ ปุ่มเชื่อมต่อ/หยุดจะล็อก 3 วินาทีตอนเริ่มและค่อย ๆ จางลง กันกดยกเลิกโดยไม่ตั้งใจ\n\n🔋 การ์ด “แบตเตอรี่รถ”: แรงดันไฟและสถานะล็อก/ปลดล็อก อ่านอย่างเดียว เปิดด้วยรหัส PKE ที่ ช่วยเหลือ → แบตเตอรี่ บอก “เครื่องติด” หรือ “เครื่องดับ” จากแรงดันไฟ\n\n👥 โหมดคนซ้อน: คนซ้อนคุม Android Auto เลือกปลายทาง และเปลี่ยนเพลงจากมือถือของเขาเอง\n\n🏠 บ้าน ที่ทำงาน และนัดถัดไปในปฏิทิน แตะครั้งเดียวขณะเชื่อมต่อ “อีก X นาทีถึง” ส่งเวลาถึงให้คนอื่น\n\n🧭 เลือก Waze หรือ Google Maps และมี “➤ ไป” ในทุกผลการค้นหาและสถานที่ที่บันทึก\n\n🏍️ “รถรุ่นไหน?”: เลือก Zontes ของคุณ (125X, 125V, 368 G/K/E) แล้วแอปจะใช้การตั้งค่าจอที่รู้ว่าใช้ได้ รองรับรุ่น 368 ทั้งหมดแล้ว\n\n⚡ ความเร็วสดที่หน้าแรกระหว่างขี่ และมีเสียงตอนต่อรถได้หรือหลุด\n\n🎮 รีโมตแฮนด์เฉพาะสำหรับ Android Auto ขณะที่อินเตอร์คอมยังคุมเพลง (ปุ่มควบคุม)\n\n🎬 วิดีโอทริป: ส่งออกเบื้องหลัง “ไฮไลต์ของทริป” แนวตั้ง ใส่เพลง และ ×4 แบบตรงจังหวะ\n\n📊 สรุปวันอาทิตย์ จำนวนวันขี่ติดกัน และเทียบเส้นทาง: “ช้ากว่าปกติ 4 นาที”\n\n📦 กล่องดำ (ทดลอง) พร้อมตัวตรวจจับอุบัติเหตุ และสำรองข้อมูลโดยไม่มีรหัสผ่านหรือรายชื่อติดต่อ\n\n❤️ ขอบคุณผู้สนับสนุนกลุ่มแรกบน Ko-fi: Francisco Javier S., José Antonio R., Raul และผู้ไม่ประสงค์ออกนามอีกสามท่าน คุณทำให้สิ่งนี้เกิดขึ้นได้</string>
+    <string name="park_photo_need_camera">อนุญาตกล้องเพื่อถ่ายรูปที่จอดรถ</string>
+    <string name="fit_open">🎯 ปรับภาพให้พอดีหน้าปัด (เห็นผลทันที)</string>
+    <string name="fit_open_hint">กดลูกศรบนมือถือ เห็นผลบนรถทันที เชื่อมต่อก่อนเพื่อดูบนหน้าปัด</string>
+    <string name="fit_title">ปรับให้พอดีหน้าปัด</string>
+    <string name="fit_status_live">● สด: ดูที่หน้าปัดรถ</string>
+    <string name="fit_status_offline">ยังไม่ได้เชื่อมต่อ: ปรับได้ แต่ต้องต่อรถถึงจะเห็นผลสด</string>
+    <string name="fit_how">หน้าปัดจะแสดงกรอบสีเหลือง: นั่นคือพื้นที่ที่ Android Auto วาด เลื่อนขอบแต่ละด้านด้วยลูกศรจนเส้นเหลืองชิดขอบจอที่มองเห็นพอดีทั้งสี่ด้าน กดลูกศรค้างเพื่อเลื่อนเร็วขึ้น</string>
+    <string name="fit_margins_now">บน %1$d · ล่าง %2$d · ซ้าย %3$d · ขวา %4$d px\nพื้นที่ Android Auto: %5$d × %6$d</string>
+    <string name="fit_step_fine">ละเอียด (2 px)</string>
+    <string name="fit_step_coarse">เร็ว (10 px)</string>
+    <string name="fit_mode_title">วิธีเติมภาพในกรอบ</string>
+    <string name="fit_mode_fill">เต็มกรอบ</string>
+    <string name="fit_mode_fit">ทั้งภาพ</string>
+    <string name="fit_mode_stretch">ยืด</string>
+    <string name="fit_mode_hint">เต็มกรอบ: ไม่มีแถบดำ อาจตัดขอบเล็กน้อย ทั้งภาพ: ไม่ตัดอะไร มีแถบดำ ยืด: เต็มทั้งหมด ภาพบิดเล็กน้อย เปลี่ยนแล้วเห็นผลทันที</string>
+    <string name="fit_shape_title">รูปทรงจอสำหรับ Android Auto</string>
+    <string name="fit_shape_manual">กำหนดเอง: %1$d × %2$d Android Auto จะจัดหน้าจอตามรูปทรงนี้</string>
+    <string name="fit_shape_off">ปิด: Android Auto ใช้รูปทรงมาตรฐาน</string>
+    <string name="fit_shape_auto_is">อัตโนมัติ: %1$d × %2$d (จากรถของคุณ)</string>
+    <string name="fit_shape_auto_unknown">อัตโนมัติ: ยังไม่รู้ (เชื่อมต่อหนึ่งครั้ง)</string>
+    <string name="fit_shape_from_frame">= กรอบเหลือง</string>
+    <string name="fit_shape_save">บันทึกขนาด</string>
+    <string name="fit_shape_auto">อัตโนมัติ</string>
+    <string name="fit_shape_hint">ถ้าจัดกรอบแล้วแผนที่ดูถูกตัดหรือแบน ให้แตะ \"= กรอบเหลือง\" เพื่อให้ Android Auto วาดตามขนาดนั้นพอดี ใช้กับจอแนวตั้งได้ด้วย ตัวเลือกนี้ต้องเริ่ม Android Auto ใหม่</string>
+    <string name="fit_shape_invalid">ใส่ความกว้างและความสูง (16 ขึ้นไป)</string>
+    <string name="fit_shape_reconnect">รูปทรงใหม่จะมีผลเมื่อเริ่ม Android Auto ใหม่ เริ่มใหม่ตอนนี้เลยไหม? หน้าปัดจะดำไปสองสามวินาที</string>
+    <string name="fit_shape_reconnect_now">เริ่มใหม่ตอนนี้</string>
+    <string name="fit_shape_reconnect_later">ไว้ทีหลัง</string>
+    <string name="fit_shape_saved_next">บันทึกแล้ว: มีผลตอนเชื่อมต่อครั้งถัดไป</string>
+    <string name="fit_undo">ย้อนกลับ</string>
+    <string name="fit_reset">ค่าตามรุ่นรถ</string>
+    <string name="fit_done">เสร็จ</string>
+    <string name="fit_more_options">ความละเอียด แนวจอ และหน้าตั้งขอบแบบเก่า: อยู่ที่ ตั้งค่า → หน้าจอ &amp; การแสดงผล ←</string>
+    <string name="bt_trigger_channel">พบรถ</string>
+    <string name="bt_trigger_title">%1$s เปิดอยู่</string>
+    <string name="bt_trigger_text">แตะเพื่อเชื่อมต่อหน้าปัด</string>
+    <string name="mic_perm_title">ไมโครโฟนสำหรับสั่งงานด้วยเสียง</string>
+    <string name="mic_perm_message">ถ้าจะใช้ \"Ok Google\" ปุ่มเสียงของอินเตอร์คอม หรือนาฬิกาขณะเชื่อมต่อ MotoDash ต้องใช้ไมโครโฟน\n\nเลือก \"ขณะใช้แอป\" ถ้าเลือก \"ครั้งนี้เท่านั้น\" หรือ \"ถามทุกครั้ง\" เสียงสั่งงานอาจหยุดทำงานกลางทาง</string>
+    <string name="mic_perm_allow">อนุญาต</string>
+    <string name="mic_perm_settings">เปิดการตั้งค่า</string>
+    <string name="mic_perm_not_now">ไว้ทีหลัง</string>
+</resources>

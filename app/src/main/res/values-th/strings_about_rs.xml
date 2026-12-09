@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/strings_about_rs.xml (PLAN 8.4). -->
+<resources>
+    <string name="rs_about_tagline">หน้าปัดของคุณเองและ Android Auto ไร้สายบนหน้าปัดรถ (หน้าปัด Carbit/EasyConnect ใช้กับ Zontes 150X ได้) ต่อยอดจาก RideScreen AA ของ mgb1982 และ OpenCfMoto ของ zanderp (AGPL-3.0)</string>
+    <string name="rs_about_community">มีคำถาม มี log หรือมีรถรุ่นใหม่? เปิด issue บน GitHub</string>
+    <string name="rs_about_issues">GitHub</string>
+    <string name="rs_about_copyright">© 2026 Alexandru (zanderp), OpenCfMoto\n© 2026 Manel (mgb1982), RideScreen AA\n© 2026 nayasitpr-glitch, ส่วนที่ MotoDash แก้ไข</string>
+    <string name="rs_about_copyright_body">MotoDash เป็นฉบับแก้ไขของ RideScreen AA ซึ่งดูแลโดย Manel (mgb1982) และต่อยอดมาจาก OpenCfMoto © 2026 Alexandru (zanderp) MotoDash เป็นซอฟต์แวร์เสรีภายใต้ GNU AGPL v3 ขึ้นไปเช่นเดียวกัน ดูไฟล์ LICENSE และ NOTICE ใน repository ซึ่งมีซอร์สโค้ดครบทุกเวอร์ชัน</string>
+    <string name="rs_about_original">โปรเจกต์ต้นฉบับ: OpenCfMoto (zanderp)</string>
+    <string name="rs_about_source">ซอร์สโค้ด MotoDash</string>
+    <string name="rs_about_credits">MotoDash ต่อยอดจาก RideScreen AA ของ mgb1982 และ OpenCfMoto ของ zanderp (AGPL-3.0)\n\n• Alexandru (zanderp) — ผู้สร้าง OpenCfMoto แอปที่ RideScreen AA ต่อยอดมา ขอบคุณครับ!\n• Manel (mgb1982) — RideScreen AA: แก้นาฬิกาหน้าปัด, แอป Wear OS, ดีไซน์ใหม่, ฟีเจอร์เสริมการขี่\n\nOpenCfMoto เองต่อยอดจากชุมชน open-cfmoto:\n• dcoletto / coletz — งาน QR &amp; EasyConn ต้นฉบับ\n• BojanJ — เชื่อมตัวรับ Android Auto\n• richardbizik — รองรับ 1000 MT‑X\n• ionutradu252 / open-cflink — ปุ่มแฮนด์ ขอบจอ การต่อใหม่ &amp; เก็บรายละเอียด\n• eugen0309 — Wi‑Fi Direct / เส้นทาง CL‑C450\n• Martin Escudero (martinescudero) — head unit server สำหรับ Android Auto 17.4+\n• Glifaus — Wi‑Fi Direct keep-alive\n• sashop2001 — AA DPI, ตัวเริ่มผ่าน Bluetooth, ภาษาบัลแกเรีย\n• Authoritt — บันทึกข้อมูลรถ\n• headunit-revived — ชุด Android Auto projection (AGPL)\n\nและทุกคนที่ช่วยทดสอบกับรถ ส่ง log และแจ้งปัญหา\n\nผู้สนับสนุนบน Ko-fi — ขอบคุณครับ!\n• Francisco Javier S.\n• José Antonio R.\n• Raul\n• ผู้สนับสนุนไม่ประสงค์ออกนามอีกสามท่าน</string>
+    <string name="rs_thanks_title">ขอบคุณ Alexandru</string>
+    <string name="rs_thanks_body">MotoDash สร้างต่อจาก RideScreen AA ของ Manel (mgb1982) ซึ่งเกิดขึ้นได้เพราะ OpenCfMoto ที่ Alexandru (zanderp) สร้างไว้ การเชื่อมต่อหน้าปัด Android Auto ไร้สาย แผนที่ ปุ่มควบคุม และแทบทุกอย่างที่แอปนี้ทำได้ เป็นผลงานของเขาและชุมชน open-cfmoto ที่เขารวบรวมขึ้นมา RideScreen AA และ MotoDash แค่เพิ่มบางอย่างต่อยอด ถ้าแอปนี้มีประโยชน์กับคุณ ช่วยสนับสนุนเขาด้วยนะครับ</string>
+    <string name="rs_thanks_kofi">❤ สนับสนุน Alexandru (Ko-fi)</string>
+    <string name="rs_thanks_github">OpenCfMoto บน GitHub</string>
+    <string name="rs_thanks_discord">Discord ของ OpenCfMoto</string>
+    <string name="rs_bikes_tested_title">ทดสอบกับ RideScreen AA แล้ว</string>
+    <string name="rs_bikes_tested">Zontes 125X (ZT125T-X) · 125V: ใช้ได้ทุกอย่าง รวมถึงนาฬิกาหน้าปัดตรงเวลาเสมอ แอป Wear OS และฟีเจอร์เสริมการขี่ หน้าปัดเดียวกัน ต่างกันที่แฟริ่ง\nZontes 368 G / 368 K / 368 E: ยืนยันว่าใช้ได้ ภาพพอดีจอใหญ่ตั้งแต่เชื่อมต่อครั้งแรก\nกำลังทดสอบ: Zontes 125M (ต่อผ่านฮอตสปอตมือถือ) และ Zontes 350D (QR แบบ Wi‑Fi Direct) ถ้ามีรถรุ่นนี้ log ของคุณช่วยได้มาก</string>
+</resources>

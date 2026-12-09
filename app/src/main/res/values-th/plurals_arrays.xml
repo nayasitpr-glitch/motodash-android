@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of the plural in values/strings.xml and the array in values/strings_v22.xml (PLAN 8.4). -->
+<resources>
+    <plurals name="trips_day_summary">
+        <item quantity="other">%1$d ทริป · %2$.1f กม.</item>
+    </plurals>
+    <string-array name="tl_dirs">
+        <item>เหนือ</item>
+        <item>ตะวันออก</item>
+        <item>ใต้</item>
+        <item>ตะวันตก</item>
+    </string-array>
+</resources>

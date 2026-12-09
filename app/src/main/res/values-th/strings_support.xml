@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/strings_support.xml (PLAN 8.4). -->
+<resources>
+    <string name="support_button">❤ สนับสนุนโปรเจกต์</string>
+    <string name="support_title">สนับสนุน MotoDash</string>
+    <string name="support_title_play">เลี้ยง…</string>
+    <string name="support_body">MotoDash ฟรีและไม่มีโฆษณา ถ้าแอปทำให้การขี่ของคุณดีขึ้น เลี้ยงกาแฟสักแก้วเพื่อช่วยค่าใช้จ่ายได้ (เช่น ค่าบัญชีนักพัฒนา Google Play) ขอบคุณครับ!</string>
+    <string name="support_kofi">เลี้ยงกาแฟ (Ko-fi)</string>
+    <string name="support_original">สนับสนุนผู้สร้าง OpenCfMoto</string>
+    <string name="support_later">ไว้ทีหลัง</string>
+    <string name="support_coffee">☕ กาแฟหนึ่งแก้ว</string>
+    <string name="support_sandwich">🥪 แซนด์วิชหนึ่งชิ้น</string>
+    <string name="support_tank">⛽ น้ำมันเต็มถัง</string>
+    <string name="support_thanks">ขอบคุณมากครับ! 🙌</string>
+    <string name="support_unavailable">ตอนนี้ยังสนับสนุนไม่ได้ ลองใหม่ภายหลัง</string>
+</resources>

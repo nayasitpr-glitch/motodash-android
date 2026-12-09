@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/strings_speed_volume.xml (PLAN 8.4). -->
+<resources>
+    <string name="speed_volume_title">เสียงตามความเร็ว</string>
+    <string name="speed_volume_desc">เพิ่มเสียงสื่อของมือถือ (เสียงนำทางและเพลง) เมื่อขี่เร็วขึ้น ให้ได้ยินแข่งกับเสียงลม ระดับเสียงที่คุณตั้งเองเป็นฐาน ปรับได้ตลอดแล้วการเพิ่มจะตามไป หยุดชั่วคราวเมื่อใช้ปุ่มแฮนด์คุม Android Auto</string>
+    <string name="speed_volume_off">ปิด</string>
+    <string name="speed_volume_low">น้อย</string>
+    <string name="speed_volume_medium">กลาง</string>
+    <string name="speed_volume_high">มาก</string>
+    <string name="speed_volume_status_off">ปิด</string>
+    <string name="speed_volume_status_waiting">รอการเชื่อมต่อรถ…</string>
+    <string name="speed_volume_status_paused">หยุดชั่วคราว: ปุ่มแฮนด์ล็อกระดับเสียงอยู่</string>
+    <string name="speed_volume_status_no_gps">ทำงาน: รอความเร็วจาก GPS…</string>
+    <string name="speed_volume_status_live">ทำงาน: %1$d กม./ชม. · เพิ่ม +%2$d</string>
+    <string name="speed_volume_advanced_show">ขั้นสูง ▾</string>
+    <string name="speed_volume_advanced_hide">ขั้นสูง ▴</string>
+    <string name="speed_volume_custom">ตั้งเส้นโค้งเอง (แทนเส้นของระดับที่เลือก)</string>
+    <string name="speed_volume_start_label">เริ่มเพิ่มเสียงที่: %1$d กม./ชม.</string>
+    <string name="speed_volume_step_label">เพิ่มอีกหนึ่งขั้นทุก: %1$d กม./ชม.</string>
+    <string name="speed_volume_max_label">เพิ่มสูงสุด: +%1$d ขั้น</string>
+    <string name="speed_volume_custom_hint">ขั้นเสียงนับจากสเกล 15 ขั้น ต้องเลือกระดับอื่นที่ไม่ใช่ปิดไว้ด้วย เส้นโค้งที่ตั้งเองถึงจะทำงาน</string>
+</resources>

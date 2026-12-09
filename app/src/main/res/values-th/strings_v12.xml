@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/strings_v12.xml (PLAN 8.4). -->
+<resources>
+    <string name="extras_section">ฟีเจอร์เสริมการขี่</string>
+    <string name="extras_parking">จอดรถไว้ตรงไหน?</string>
+    <string name="extras_parking_desc">จำตำแหน่งที่จอดรถไว้ตอนตัดการเชื่อมต่อจากหน้าปัด แสดงที่หน้าหลัก วิดเจ็ตหน้าจอ และนาฬิกา พร้อมเส้นทางเดินไปที่รถ</string>
+    <string name="extras_rain">เตือนฝน</string>
+    <string name="extras_rain_desc">ตอนเชื่อมต่อ แอปจะเช็กพยากรณ์ 3 ชั่วโมงข้างหน้ารอบตัวคุณ (Open-Meteo ใช้ตำแหน่งคร่าว ๆ เท่านั้น) แล้วเตือนบนมือถือและนาฬิกาถ้ามีแนวโน้มฝนตก</string>
+    <string name="extras_turns">สั่นบอกทางเลี้ยวบนนาฬิกา</string>
+    <string name="extras_turns_desc">การนำทางใน Android Auto จะสั่นนาฬิกาก่อนถึงทางเลี้ยวแต่ละจุด: 2 ครั้ง = ซ้าย, 3 ครั้ง = ขวา, ยาว + สั้น N ครั้ง = ออกทางที่ N ของวงเวียน, ยาว 2 ครั้ง = กลับรถ (ทดลอง)</string>
+    <string name="extras_turns_toast">มีผลตั้งแต่การเชื่อมต่อหน้าปัดครั้งถัดไป</string>
+    <string name="rain_channel">การแจ้งเตือนระหว่างขี่</string>
+    <string name="rain_title">🌧️ ฝนน่าจะตก</string>
+    <string name="rain_title_heavy">🌧️ ฝนน่าจะตกหนัก</string>
+    <string name="rain_now">ฝนกำลังตกหรือใกล้จะตกในบริเวณที่คุณอยู่</string>
+    <string name="rain_in_minutes">ฝนน่าจะตกในอีกประมาณ %1$d นาทีในบริเวณที่คุณอยู่</string>
+    <string name="rain_source">ข้อมูลอากาศ: Open-Meteo.com</string>
+    <string name="parked_pill">🅿️ รถของคุณ · %1$s</string>
+    <string name="parked_pill_dist">🅿️ รถของคุณ · %1$s · %2$s</string>
+    <string name="parked_cleared">ลบจุดจอดรถแล้ว</string>
+    <string name="open_failed">เปิดไม่ได้</string>
+    <string name="widget_label">MotoDash · ที่จอดรถ</string>
+    <string name="widget_description">ตำแหน่งที่จอดรถ และทริปล่าสุด</string>
+    <string name="widget_parked">🅿️ รถของคุณ</string>
+    <string name="widget_last_ride">ทริปล่าสุด</string>
+    <string name="widget_last_ride_sub">เฉลี่ย %1$d · สูงสุด %2$d กม./ชม.</string>
+    <string name="widget_no_rides">ยังไม่มีทริป</string>
+    <string name="share_button">แชร์</string>
+    <string name="share_preparing">กำลังเตรียมรูป…</string>
+    <string name="share_km">กม.</string>
+    <string name="share_time">เวลา</string>
+    <string name="share_avg">เฉลี่ย กม./ชม.</string>
+    <string name="share_max">สูงสุด กม./ชม.</string>
+    <string name="share_rides">ทริป</string>
+    <string name="share_hours">ชั่วโมงที่ขี่</string>
+    <string name="share_all_title">ทุกเส้นทางที่ขี่ตั้งแต่ %1$s</string>
+    <string name="share_footer">Android Auto บนหน้าปัด · MotoDash</string>
+    <string name="share_text">ขี่กับ MotoDash 🏍️</string>
+    <string name="share_chooser">แชร์ทริป</string>
+    <string name="all_rides_button">🗺 ทั้งหมด</string>
+    <string name="all_rides_title">ทุกเส้นทางที่ขี่</string>
+    <string name="trips_loading_all">กำลังโหลดทริปทั้งหมด…</string>
+    <string name="all_rides_stats">%1$d ทริป · %2$s กม.</string>
+    <string name="live_pill_start">📍 แชร์การขี่แบบสด</string>
+    <string name="live_pill_active">📍 กำลังแชร์สด · แตะเพื่อหยุด</string>
+    <string name="live_title">แชร์การขี่แบบสด</string>
+    <string name="live_explain">สร้างลิงก์ส่วนตัวที่แสดงตำแหน่งของคุณบนแผนที่ระหว่างขี่ จะหยุดเองไม่กี่นาทีหลังจบทริป (หรือหลัง 12 ชม.) และลบตำแหน่งทิ้งหลังจากนั้นหนึ่งวัน ชื่อที่จะให้คนที่ได้รับลิงก์เห็น:</string>
+    <string name="live_name_hint">ชื่อของคุณ (ไม่บังคับ)</string>
+    <string name="live_start">สร้างลิงก์</string>
+    <string name="live_failed">สร้างลิงก์ไม่ได้ ต่ออินเทอร์เน็ตอยู่หรือเปล่า?</string>
+    <string name="live_share_text">ติดตามการขี่ของฉันแบบสด 🏍️ %1$s</string>
+    <string name="live_stopped">หยุดแชร์ตำแหน่งแล้ว</string>
+</resources>
