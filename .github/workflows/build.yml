@@ -129,6 +129,7 @@ jobs:
           --tests 'dev.zanderp.opencfmoto.TripCompareTest'
           --tests 'dev.zanderp.opencfmoto.MaintenanceScheduleTest'
           --tests 'dev.zanderp.opencfmoto.ObdParseTest'
+          --tests 'dev.zanderp.opencfmoto.AccelRunTest'
 
       - name: Collect APKs
         shell: bash

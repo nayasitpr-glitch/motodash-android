@@ -54,4 +54,6 @@
     <string name="mydash_obd_status_off">ยังไม่ได้เชื่อม เปิด Bluetooth อยู่ไหม</string>
     <string name="mydash_obd_status_connecting">กำลังเชื่อมอแดปเตอร์…</string>
     <string name="mydash_obd_status_on">เชื่อมแล้ว: %1$s รอบ · %2$s °C · %3$s V</string>
+    <string name="mydash_speed_adjust">ชดเชยให้ตรงเข็มไมล์รถ</string>
+    <string name="mydash_speed_adjust_hint" formatted="false">GPS บอกความเร็วจริง ส่วนเข็มไมล์รถมักอ่านเกินไปไม่กี่ % ให้ขี่ความเร็วคงที่ (เช่น เข็มไมล์รถ 60) แล้วเทียบกับแอป ถ้าแอปขึ้น 56 ให้ตั้ง +7% (60 ÷ 56) กดปุ่มตรงกลางเพื่อกลับเป็น 0% มีผลเฉพาะความเร็ว ไม่เปลี่ยนระยะทาง</string>
 </resources>

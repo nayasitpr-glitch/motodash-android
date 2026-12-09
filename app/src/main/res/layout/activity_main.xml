@@ -602,6 +602,7 @@
                     android:orientation="horizontal">
 
                     <LinearLayout android:id="@+id/btn_traffic_lights" style="@style/HomeTile" android:layout_marginEnd="5dp" />
+                    <LinearLayout android:id="@+id/btn_accel" style="@style/HomeTile" android:layout_marginHorizontal="5dp" />
                     <LinearLayout android:id="@+id/btn_live" style="@style/HomeTile" android:layout_marginHorizontal="5dp" />
                     <LinearLayout android:id="@+id/btn_help" style="@style/HomeTile" android:layout_marginStart="5dp" />
                 </LinearLayout>

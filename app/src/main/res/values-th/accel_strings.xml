@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <string name="accel_tile">จับเวลา 0–100</string>
+    <string name="accel_title">จับเวลา 0–100</string>
+    <string name="accel_warning">⚠️ ทดสอบในพื้นที่ปิดที่ปลอดภัยเท่านั้น ห้ามทดสอบบนถนนสาธารณะ ใส่อุปกรณ์ป้องกันให้ครบ ติดมือถือให้แน่นก่อนเริ่ม และอย่ามองมือถือขณะเร่ง มีเสียงบอกตอนให้ออกตัวและตอนจบ</string>
+    <string name="accel_warning_ok">เข้าใจแล้ว</string>
+    <string name="accel_target">0–%1$d</string>
+    <string name="accel_idle">หยุดรถให้นิ่ง แล้วกดเริ่ม</string>
+    <string name="accel_get_ready">เตรียมตัว…</string>
+    <string name="accel_go">ไปได้! เริ่มจับเวลาเมื่อรถออกตัว</string>
+    <string name="accel_running">กำลังจับเวลา…</string>
+    <string name="accel_done">0–%1$d km/h เสร็จแล้ว ระยะ %2$d ม.</string>
+    <string name="accel_new_best">สถิติใหม่ 0–%1$d km/h! 🏆</string>
+    <string name="accel_fail_slowed">หยุดจับ: ความเร็วลดลงก่อนถึงเป้า</string>
+    <string name="accel_fail_gps">หยุดจับ: สัญญาณ GPS หาย</string>
+    <string name="accel_fail_long">หยุดจับ: นานเกิน 40 วินาที</string>
+    <string name="accel_moved_early">ออกตัวก่อนนับจบ หยุดรถแล้วลองใหม่</string>
+    <string name="accel_need_gps">ยังไม่มีสัญญาณ GPS ออกไปที่โล่งที่เห็นท้องฟ้า</string>
+    <string name="accel_need_still">หยุดรถให้นิ่งก่อน</string>
+    <string name="accel_start">เริ่ม</string>
+    <string name="accel_again">จับใหม่</string>
+    <string name="accel_cancel">ยกเลิก</string>
+    <string name="accel_speed">%1$d km/h</string>
+    <string name="accel_gps_wait">รอสัญญาณ GPS…</string>
+    <string name="accel_gps">GPS %1$d Hz · ±%2$s ม.</string>
+    <string name="accel_adjusted">ชดเชยเข็มไมล์ %1$s</string>
+    <string name="accel_best">ดีที่สุด</string>
+    <string name="accel_history">รอบล่าสุด</string>
+    <string name="accel_no_history">ยังไม่มีการจับเวลา</string>
+    <string name="accel_accuracy_hint">เวลามาจาก GPS ของมือถือ: มือถือที่ GPS 10 Hz คลาดเคลื่อนราว ±0.1 วินาที ถ้า 1 Hz อาจถึง ±0.5 วินาที ความเร็วรวมค่าชดเชยเข็มไมล์ที่ตั้งไว้ในหน้าปัดแล้ว</string>
+</resources>

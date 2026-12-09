@@ -43,6 +43,7 @@ class MyDashActivity : AppCompatActivity() {
     private val modeButtons = mutableMapOf<String, Button>()
     private lateinit var kmhBtn: Button
     private lateinit var mphBtn: Button
+    private lateinit var adjustBtn: Button
     private lateinit var demoBtn: Button
     private lateinit var autoBtn: Button
     private lateinit var obdBtn: Button
@@ -144,6 +145,15 @@ class MyDashActivity : AppCompatActivity() {
         kmhBtn = chip("km/h") { MyDashPrefs.setMph(this, false); refreshButtons() }
         mphBtn = chip("mph") { MyDashPrefs.setMph(this, true); refreshButtons() }
         col.addView(row(listOf(kmhBtn, mphBtn)))
+
+        section(col, R.string.mydash_speed_adjust)
+        adjustBtn = chip("") { MyDashPrefs.setSpeedAdjustPct(this, 0f); refreshButtons() }
+        col.addView(row(listOf(
+            chip("−1%") { MyDashPrefs.setSpeedAdjustPct(this, MyDashPrefs.speedAdjustPct(this) - 1f); refreshButtons() },
+            adjustBtn,
+            chip("+1%") { MyDashPrefs.setSpeedAdjustPct(this, MyDashPrefs.speedAdjustPct(this) + 1f); refreshButtons() },
+        )))
+        col.addView(hint(getString(R.string.mydash_speed_adjust_hint)))
 
         section(col, R.string.mydash_background)
         col.addView(row(listOf(
@@ -313,6 +323,9 @@ class MyDashActivity : AppCompatActivity() {
         modeButtons.forEach { (id, b) -> mark(b, id == mode) }
         val mph = MyDashPrefs.mph(this)
         mark(kmhBtn, !mph); mark(mphBtn, mph)
+        val adj = MyDashPrefs.speedAdjustPct(this)
+        adjustBtn.text = MyDashPrefs.fmtPct(adj)
+        mark(adjustBtn, adj != 0f)
         demoBtn.text = getString(if (MyDashGps.demo) R.string.mydash_demo_on else R.string.mydash_demo_off)
         mark(demoBtn, MyDashGps.demo)
         val auto = MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this)

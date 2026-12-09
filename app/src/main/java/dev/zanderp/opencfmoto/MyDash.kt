@@ -65,6 +65,15 @@ object MyDashPrefs {
     fun dashOnConnect(ctx: Context): Boolean = sp(ctx).getBoolean("dash_on_connect", true)
     fun setDashOnConnect(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean("dash_on_connect", on).apply()
     fun bgFile(ctx: Context): File = File(ctx.applicationContext.filesDir, "my_dash_bg.jpg")
+    /**
+     * Speedometer correction in % (−10…+15): GPS gives true speed, a bike's speedometer reads a
+     * little high, so riders can make our numbers match theirs. Speeds only, not distance.
+     */
+    fun speedAdjustPct(ctx: Context): Float = sp(ctx).getFloat("speed_adjust_pct", 0f)
+    fun setSpeedAdjustPct(ctx: Context, pct: Float) =
+        sp(ctx).edit().putFloat("speed_adjust_pct", pct.coerceIn(-10f, 15f)).apply()
+    fun speedFactor(ctx: Context): Float = 1f + speedAdjustPct(ctx) / 100f
+    fun fmtPct(pct: Float): String = (if (pct > 0) "+" else "") + pct.roundToInt() + "%"
     /** Paired ELM327 adapter (PLAN 8.2), or null = no OBD. */
     fun obdMac(ctx: Context): String? = sp(ctx).getString("obd_mac", null)?.takeIf { it.isNotBlank() }
     fun obdName(ctx: Context): String? = sp(ctx).getString("obd_name", null)
@@ -217,6 +226,8 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var batteryPct = -1
     /** An OBD adapter is set: engine readings take the place of some GPS ones. */
     private var obd = false
+    /** [MyDashPrefs.speedFactor]: applied to speeds (live, max, average), not to distance. */
+    private var speedK = 1f
 
     /** Phone preview: called when the rider swipes sideways. */
     var onSwipe: ((Int) -> Unit)? = null
@@ -257,6 +268,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         mph = MyDashPrefs.mph(context)
         dim = MyDashPrefs.dim(context)
         obd = MyDashPrefs.obdMac(context) != null
+        speedK = MyDashPrefs.speedFactor(context)
         if (reloadBg) {
             bg = try {
                 val f = MyDashPrefs.bgFile(context)
@@ -338,7 +350,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         drawBackground(c, pal)
 
         val k = if (mph) KMH_TO_MPH else 1f
-        val v = MyDashGps.liveSpeedKmh() * k
+        val v = MyDashGps.liveSpeedKmh() * k * speedK
         shown += (v - shown) * 0.35f
         if (abs(v - shown) < 0.05f) shown = v
         MyDashGps.heading?.let { h ->
@@ -413,8 +425,8 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private fun topSpeed() = if (mph) 120f else 200f
 
     private fun trip(k: Float) = "%.1f".format(MyDashGps.distM / 1000.0 * k)
-    private fun maxS(k: Float) = (MyDashGps.maxKmh * k).roundToInt().toString()
-    private fun avg(k: Float) = (MyDashGps.avgKmh() * k).roundToInt().toString()
+    private fun maxS(k: Float) = (MyDashGps.maxKmh * k * speedK).roundToInt().toString()
+    private fun avg(k: Float) = (MyDashGps.avgKmh() * k * speedK).roundToInt().toString()
     private fun rideTime(): String {
         val s = MyDashGps.movingSec.toLong()
         val h = s / 3600; val m = s % 3600 / 60

@@ -56,4 +56,6 @@
     <string name="mydash_obd_status_off">Not connected. Is Bluetooth on?</string>
     <string name="mydash_obd_status_connecting">Connecting to the adapter…</string>
     <string name="mydash_obd_status_on">Connected: %1$s rpm · %2$s °C · %3$s V</string>
+    <string name="mydash_speed_adjust">Match the bike speedometer</string>
+    <string name="mydash_speed_adjust_hint" formatted="false">GPS shows your true speed; a bike speedometer usually reads a few % higher. Ride steadily (for example the speedometer on 60) and compare with this app: if it shows 56, set +7% (60 ÷ 56). Tap the middle button to go back to 0%. Changes speeds only, not trip distance.</string>
 </resources>

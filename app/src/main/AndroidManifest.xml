@@ -145,6 +145,10 @@
             android:name=".ButtonMappingActivity"
             android:exported="false" />
         <activity
+            android:name=".AccelTimerActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".MyDashActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />

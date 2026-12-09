@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- 0–60 / 0–100 timer (MotoDash, PLAN 10.2). English default; Thai in values-th. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="accel_tile">0–100 timer</string>
+    <string name="accel_title">0–100 timer</string>
+    <string name="accel_warning">⚠️ Only test on a closed, safe area. Never on public roads. Wear full protective gear, mount the phone before you start, and don\'t look at it while you accelerate: the beeps tell you when to go and when you\'re done.</string>
+    <string name="accel_warning_ok">I understand</string>
+    <string name="accel_target">0–%1$d</string>
+    <string name="accel_idle">Stop the bike, then press Start.</string>
+    <string name="accel_get_ready">Get ready…</string>
+    <string name="accel_go">GO! The timer starts when you move off.</string>
+    <string name="accel_running">Timing…</string>
+    <string name="accel_done">0–%1$d km/h done, %2$d m</string>
+    <string name="accel_new_best">New best 0–%1$d km/h! 🏆</string>
+    <string name="accel_fail_slowed">Stopped: speed dropped before the target.</string>
+    <string name="accel_fail_gps">Stopped: GPS signal lost.</string>
+    <string name="accel_fail_long">Stopped: took longer than 40 s.</string>
+    <string name="accel_moved_early">You moved before GO. Stop and try again.</string>
+    <string name="accel_need_gps">Waiting for GPS. Go outside with a clear view of the sky.</string>
+    <string name="accel_need_still">Stop the bike first.</string>
+    <string name="accel_start">Start</string>
+    <string name="accel_again">Again</string>
+    <string name="accel_cancel">Cancel</string>
+    <string name="accel_speed">%1$d km/h</string>
+    <string name="accel_gps_wait">Waiting for GPS…</string>
+    <string name="accel_gps">GPS %1$d Hz · ±%2$s m</string>
+    <string name="accel_adjusted">speedometer %1$s</string>
+    <string name="accel_best">Best</string>
+    <string name="accel_history">Last runs</string>
+    <string name="accel_no_history">No runs yet.</string>
+    <string name="accel_accuracy_hint">Timing comes from the phone GPS: about ±0.1 s on phones with 10 Hz GPS, up to ±0.5 s at 1 Hz. Speeds include the speedometer correction set in My dashboard.</string>
+</resources>

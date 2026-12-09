@@ -34,6 +34,12 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     rpm, coolant temperature and battery voltage shown on every My dashboard
     style; adapter picked in My dashboard; reconnects by itself. Talks only to
     the paired adapter, not to the bike's dash link.
+  * 0–60 / 0–100 km/h timer (AccelRun.kt, AccelTimerActivity.kt, accel_strings.xml,
+    AccelRunTest; home tile btn_accel): 3-2-1 countdown, starts when the bike
+    moves, GPS Doppler speed at the phone's fastest rate with interpolated start
+    and finish, history and best times, closed-area safety warning.
+  * Speedometer correction (My dashboard, −10…+15 %) so GPS speeds match the
+    bike's speedometer, used by every dash style and the timer.
   * Branding: app name MotoDash, applicationId com.nayasitpr.motodash (phone and
     Wear module), new launcher icon, user-visible "RideScreen AA" texts renamed
     in all languages; credit and copyright texts kept, About screen credits
