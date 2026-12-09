@@ -13,6 +13,12 @@
     <string name="mydash_style_vfd">VFD</string>
     <string name="mydash_style_minimal">Minimal</string>
     <string name="mydash_style_cockpit">Cockpit</string>
+    <string name="mydash_style_led">LED</string>
+    <string name="mydash_style_pit">Pit</string>
+    <string name="mydash_style_classic">Classic</string>
+    <string name="mydash_style_focus">Focus</string>
+    <string name="mydash_style_sport">Sport</string>
+    <string name="mydash_style_touring">Touring</string>
     <string name="mydash_light">Light</string>
     <string name="mydash_mode_auto">Auto</string>
     <string name="mydash_mode_day">Day</string>

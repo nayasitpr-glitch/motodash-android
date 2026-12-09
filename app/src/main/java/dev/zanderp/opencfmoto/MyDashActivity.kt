@@ -143,14 +143,13 @@ class MyDashActivity : AppCompatActivity() {
         col.addView(hint(getString(R.string.mydash_obd_hint)))
 
         section(col, R.string.mydash_style)
-        val styleNames = mapOf(
-            "analog" to R.string.mydash_style_analog, "vfd" to R.string.mydash_style_vfd,
-            "minimal" to R.string.mydash_style_minimal, "cockpit" to R.string.mydash_style_cockpit,
-        )
-        col.addView(row(MyDashPrefs.STYLES.map { id ->
-            chip(getString(styleNames.getValue(id))) { MyDashPrefs.setStyle(this, id); refreshButtons() }
-                .also { styleButtons[id] = it }
-        }))
+        // 10 styles (PLAN 8.3) in rows of four; empty slots keep the last row's buttons the same width
+        MyDashPrefs.STYLES.chunked(4).forEach { ids ->
+            col.addView(row(ids.map { id ->
+                chip(getString(MyDashPrefs.styleName(id))) { MyDashPrefs.setStyle(this, id); refreshButtons() }
+                    .also { styleButtons[id] = it }
+            } + List(4 - ids.size) { View(this) }).apply { setPadding(0, 0, 0, dp(8)) })
+        }
 
         // PLAN 8.1: imported designs (.rsdash) are the fifth style; each installed one gets its own button.
         section(col, R.string.mydash_packs)

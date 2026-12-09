@@ -42,7 +42,7 @@ import kotlin.math.sin
  * [VideoPipeline.setupMyDashPresentation] and [GpxSession.prepareMyDash].
  */
 object MyDashPrefs {
-    val STYLES = listOf("analog", "vfd", "minimal", "cockpit")
+    val STYLES = listOf("analog", "vfd", "minimal", "cockpit", "led", "pit", "classic", "focus", "sport", "touring")
     /** PLAN 8.1: the imported design ([packId], a .rsdash file) instead of a built-in style. */
     const val STYLE_PACK = "pack"
     const val MODE_AUTO = "auto"
@@ -94,6 +94,20 @@ object MyDashPrefs {
 
     /** Tell every open dash view the background picture changed. */
     fun bumpBackground(ctx: Context) = sp(ctx).edit().putLong("bg_rev", SystemClock.elapsedRealtime()).apply()
+
+    /** Button / label text of a built-in style (PLAN 8.3: ten of them). */
+    fun styleName(id: String): Int = when (id) {
+        "analog" -> R.string.mydash_style_analog
+        "minimal" -> R.string.mydash_style_minimal
+        "cockpit" -> R.string.mydash_style_cockpit
+        "led" -> R.string.mydash_style_led
+        "pit" -> R.string.mydash_style_pit
+        "classic" -> R.string.mydash_style_classic
+        "focus" -> R.string.mydash_style_focus
+        "sport" -> R.string.mydash_style_sport
+        "touring" -> R.string.mydash_style_touring
+        else -> R.string.mydash_style_vfd
+    }
 
     fun cycleStyle(ctx: Context, step: Int) {
         val all = if (pack(ctx) != null) STYLES + STYLE_PACK else STYLES
@@ -349,6 +363,12 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             "analog" -> if (night) 0xFFFF8A1F else 0xFFB94F00
             "vfd" -> if (night) 0xFF38F2C8 else 0xFF00806A
             "cockpit" -> if (night) 0xFF7CC4FF else 0xFF0B5FA8
+            "led" -> if (night) 0xFFFF3B30 else 0xFFD0201A
+            "pit" -> if (night) 0xFFFFD60A else 0xFF8F6F00
+            "classic" -> if (night) 0xFFF2C46D else 0xFF7A1F12
+            "focus" -> if (night) 0xFF9BE15D else 0xFF2F6B00
+            "sport" -> if (night) 0xFFFF2E63 else 0xFFC4002F
+            "touring" -> if (night) 0xFFA7B4FF else 0xFF3A47B5
             else -> if (night) 0xFFEAF2EE else 0xFF0B0F0D
         }.toInt()
         return if (night) Pal(0xFF05080A.toInt(), 0xFFEAF2EE.toInt(), 0xFF8B9892.toInt(), 0x2EFFFFFF, acc)
@@ -385,6 +405,12 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             "analog" -> drawAnalog(c, pal, k)
             "minimal" -> drawMinimal(c, pal, k)
             "cockpit" -> drawCockpit(c, pal, k)
+            "led" -> drawLed(c, pal, k)
+            "pit" -> drawPit(c, pal, k)
+            "classic" -> drawClassic(c, pal, k)
+            "focus" -> drawFocus(c, pal)
+            "sport" -> drawSport(c, pal, k)
+            "touring" -> drawTouring(c, pal, k)
             else -> drawVfd(c, pal, k)
         }
         if (!onBike) drawSafeStrip(c)
@@ -687,6 +713,396 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         stat(c, pal, 590f, 190f, l.getString(R.string.mydash_time), rideTime(), "")
     }
 
+    // ── PLAN 8.3: LED, Pit, Classic, Focus, Sport, Touring ───────────────────────────────────────
+
+    /** Engine revs as 0..1 of [RPM_TOP] when the OBD adapter has them, else speed as 0..1 of [topSpeed]. */
+    private fun revOrSpeed(): Float {
+        val r = if (obd) ObdLink.rpmNow() else null
+        return if (r != null) min(r / RPM_TOP, 1f) else min(shown / topSpeed(), 1f)
+    }
+
+    private fun revMode(): Boolean = obd && ObdLink.rpmNow() != null
+
+    /** A small label over a value, left-aligned at [x]; [y] is the top. */
+    private fun cell(c: Canvas, pal: Pal, x: Float, y: Float, label: String, value: String, unit: String, labelColor: Int = pal.dim, size: Float = 26f) {
+        text(c, label, x, y + 14f, 13f, labelColor, labels)
+        val w = text(c, value, x, y + 16f + size, size, pal.ink, digits)
+        if (unit.isNotEmpty()) text(c, unit, x + w + 5f, y + 16f + size, 13f, pal.dim, labels)
+    }
+
+    /**
+     * Seven-segment readout: digits, '-', ' ', '.' and ':' with the unlit segments faintly visible, leaning a little
+     * like a real LED display. [y] is the bottom of the digits. Returns its width.
+     */
+    private fun seg7(c: Canvas, s: String, x: Float, y: Float, h: Float, on: Int, off: Int, glow: Boolean): Float {
+        val w = h * 0.5f; val t = h * 0.13f; val gap = h * 0.22f; val i = t * 0.9f; val hw = h / 2f
+        c.save()
+        c.translate(x, y)
+        c.skew(-0.08f, 0f)
+        p.reset(); p.isAntiAlias = true; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = t
+        fun seg(lit: Boolean, x0: Float, y0: Float, x1: Float, y1: Float) {
+            p.style = Paint.Style.STROKE
+            p.color = if (lit) on else off
+            if (lit && glow) p.setShadowLayer(t, 0f, 0f, on) else p.clearShadowLayer()
+            c.drawLine(x0, y0, x1, y1, p)
+        }
+        fun dot(dx: Float, dy: Float) {
+            p.style = Paint.Style.FILL; p.color = on
+            if (glow) p.setShadowLayer(t, 0f, 0f, on) else p.clearShadowLayer()
+            c.drawCircle(dx, dy, t * 0.62f, p)
+        }
+        var ox = 0f
+        for (ch in s) {
+            when (ch) {
+                '.' -> dot(ox - gap / 2f, 0f)
+                ':' -> { dot(ox + t, -h * 0.28f); dot(ox + t, -h * 0.72f); ox += 2f * t + gap }
+                else -> {
+                    val m = when (ch) { in '0'..'9' -> SEG7[ch - '0']; '-' -> 0x40; else -> 0 }
+                    seg((m and 0x01) != 0, ox + i, -h, ox + w - i, -h)          // a
+                    seg((m and 0x02) != 0, ox + w, -h + i, ox + w, -hw - i)     // b
+                    seg((m and 0x04) != 0, ox + w, -hw + i, ox + w, -i)         // c
+                    seg((m and 0x08) != 0, ox + i, 0f, ox + w - i, 0f)          // d
+                    seg((m and 0x10) != 0, ox, -hw + i, ox, -i)                 // e
+                    seg((m and 0x20) != 0, ox, -h + i, ox, -hw - i)             // f
+                    seg((m and 0x40) != 0, ox + i, -hw, ox + w - i, -hw)        // g
+                    ox += w + gap
+                }
+            }
+        }
+        p.clearShadowLayer()
+        c.restore()
+        return ox - gap
+    }
+
+    private fun seg7Width(s: String, h: Float): Float {
+        val w = h * 0.5f; val t = h * 0.13f; val gap = h * 0.22f
+        var ox = 0f
+        for (ch in s) ox += when (ch) { '.' -> 0f; ':' -> 2f * t + gap; else -> w + gap }
+        return ox - gap
+    }
+
+    /** LED: red seven-segment speed with its unlit "8"s, a green/amber/red lamp ladder, small segment readouts. */
+    private fun drawLed(c: Canvas, pal: Pal, k: Float) {
+        val night = isNight()
+        val on = pal.acc
+        val off = (pal.acc and 0x00FFFFFF) or (if (night) 0x22000000 else 0x2A000000)
+        val n = 24
+        val lit = (revOrSpeed() * n).roundToInt()
+        p.reset(); p.isAntiAlias = true
+        for (i in 0 until n) {
+            val col = when { i < 14 -> 0xFF2BD96B.toInt(); i < 19 -> 0xFFFFB020.toInt(); else -> 0xFFFF3B30.toInt() }
+            p.color = col
+            p.alpha = if (i < lit) 255 else if (night) 38 else 60
+            if (i < lit && night) p.setShadowLayer(9f, 0f, 0f, col) else p.clearShadowLayer()
+            c.drawCircle(44f + i * (712f / (n - 1)), 70f, 10f, p)
+        }
+        p.clearShadowLayer()
+
+        val v = shown.roundToInt().coerceIn(0, 999).toString().padStart(3, ' ')
+        seg7(c, v, 40f, 290f, 176f, on, off, night)
+        text(c, unitSpeed(), 40f, 318f, 18f, pal.dim, labels)
+
+        val l = context
+        val rows = if (obd) listOf(
+            l.getString(R.string.mydash_trip) + "  " + unitDist() to trip(k),
+            l.getString(R.string.mydash_rpm) to rpm(),
+            l.getString(R.string.mydash_temp) + "  °C" to coolant(),
+        ) else listOf(
+            l.getString(R.string.mydash_trip) + "  " + unitDist() to trip(k),
+            l.getString(R.string.mydash_time) to rideTime(),
+            l.getString(R.string.mydash_max) + "  " + unitSpeed() to maxS(k),
+        )
+        rows.forEachIndexed { r, (lab, value) ->
+            val base = 148f + r * 64f
+            text(c, lab, 450f, base, 15f, pal.dim, labels)
+            seg7(c, value, 766f - seg7Width(value, 40f), base, 40f, on, off, night)
+            if (r < rows.size - 1) {
+                p.reset(); p.color = pal.line; p.strokeWidth = 1f
+                c.drawLine(450f, base + 18f, 770f, base + 18f, p)
+            }
+        }
+    }
+
+    /** Pit: race-wheel shift lights over a framed speed, readings either side. */
+    private fun drawPit(c: Canvas, pal: Pal, k: Float) {
+        val night = isNight()
+        val n = 15
+        val f = revOrSpeed()
+        val lit = (f * n).roundToInt()
+        val top = f >= 0.95f
+        val flash = (SystemClock.elapsedRealtime() / 120L) % 2L == 0L
+        p.reset(); p.isAntiAlias = true
+        for (i in 0 until n) {
+            val col = when { i < 5 -> 0xFF22D36B.toInt(); i < 10 -> 0xFFFF3B30.toInt(); else -> 0xFF3D7BFF.toInt() }
+            val on = if (top) flash else i < lit
+            p.color = col
+            p.alpha = if (on) 255 else if (night) 40 else 64
+            if (on && night) p.setShadowLayer(10f, 0f, 0f, col) else p.clearShadowLayer()
+            c.drawCircle(400f + (i - (n - 1) / 2f) * 46f, 68f, 14f, p)
+        }
+        p.clearShadowLayer()
+
+        p.style = Paint.Style.STROKE; p.strokeWidth = 3f; p.color = pal.acc
+        c.drawRoundRect(250f, 100f, 550f, 300f, 12f, 12f, p)
+        text(c, shown.roundToInt().toString(), 400f, 248f, 132f, pal.ink, digits, Paint.Align.CENTER)
+        text(c, unitSpeed(), 400f, 284f, 17f, pal.dim, labels, Paint.Align.CENTER)
+
+        val l = context
+        val left: List<Triple<String, String, String>>
+        val right: List<Triple<String, String, String>>
+        if (obd) {
+            left = listOf(Triple(l.getString(R.string.mydash_rpm), rpm(), ""), Triple(l.getString(R.string.mydash_temp), coolant(), "°C"))
+            right = listOf(Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()), Triple(l.getString(R.string.mydash_volt), volts(), "V"))
+        } else {
+            left = listOf(Triple(l.getString(R.string.mydash_max), maxS(k), unitSpeed()), Triple(l.getString(R.string.mydash_avg), avg(k), unitSpeed()))
+            right = listOf(Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()), Triple(l.getString(R.string.mydash_time), rideTime(), ""))
+        }
+        for ((col, items) in listOf(36f to left, 572f to right)) {
+            items.forEachIndexed { r, (lab, value, unit) ->
+                val y = 106f + r * 96f
+                text(c, lab, col, y + 16f, 15f, pal.acc, labels)
+                p.reset(); p.color = pal.acc; p.strokeWidth = 2f
+                c.drawLine(col, y + 24f, col + 26f, y + 24f, p)
+                val w = text(c, value, col, y + 68f, 40f, pal.ink, digits)
+                if (unit.isNotEmpty()) text(c, unit, col + w + 6f, y + 68f, 14f, pal.dim, labels)
+            }
+        }
+    }
+
+    /** Classic: two round instruments with a bezel, cream faces by day and warm-lit ones at night. */
+    private fun drawClassic(c: Canvas, pal: Pal, k: Float) {
+        val night = isNight()
+        val face = if (night) 0xFF15120E.toInt() else 0xFFF4ECDA.toInt()
+        val ink = if (night) 0xFFF2DDB0.toInt() else 0xFF1A1611.toInt()
+        val needle = 0xFFE0482B.toInt()
+
+        // speedometer, with a mechanical-looking trip counter
+        val sx = 196f; val sy = 184f; val r = 132f
+        bezel(c, sx, sy, r, face, night)
+        val top = topSpeed()
+        val major = if (mph) 10f else 20f
+        dialScale(c, sx, sy, r, top, major / 4f, major, Float.MAX_VALUE, ink) { it.roundToInt().toString() }
+        text(c, unitSpeed(), sx, sy - 42f, 15f, ink, labels, Paint.Align.CENTER)
+        val km = MyDashGps.distM / 1000.0 * (if (mph) KMH_TO_MPH else 1f)
+        val drum = "%06.1f".format(km.coerceIn(0.0, 99999.9))
+        p.reset(); p.isAntiAlias = true; p.color = 0xFF0B0B0B.toInt()
+        c.drawRoundRect(sx - 54f, sy + 40f, sx + 54f, sy + 70f, 4f, 4f, p)
+        text(c, drum, sx, sy + 63f, 20f, 0xFFF1EDE4.toInt(), digits, Paint.Align.CENTER)
+        dialNeedle(c, sx, sy, r - 14f, min(shown / top, 1f), needle, night)
+
+        // right: revs with an OBD adapter, otherwise a clock
+        val tx = 520f
+        bezel(c, tx, sy, r, face, night)
+        val rpmNow = if (obd) ObdLink.rpmNow() else null
+        if (obd) {
+            dialScale(c, tx, sy, r, 12f, 0.5f, 1f, 10f, ink) { it.roundToInt().toString() }
+            text(c, "×1000 rpm", tx, sy - 42f, 14f, ink, labels, Paint.Align.CENTER)
+            text(c, coolant() + " °C", tx, sy + 62f, 18f, ink, digits, Paint.Align.CENTER)
+            dialNeedle(c, tx, sy, r - 14f, min((rpmNow ?: 0) / RPM_TOP, 1f), needle, night)
+        } else {
+            clockFace(c, tx, sy, r, ink, needle)
+        }
+
+        val l = context
+        val items = listOf(
+            l.getString(R.string.mydash_time) to rideTime(),
+            l.getString(R.string.mydash_max) + " " + unitSpeed() to maxS(k),
+            if (obd) l.getString(R.string.mydash_volt) + " V" to volts() else l.getString(R.string.mydash_alt) + " m" to alt(),
+        )
+        items.forEachIndexed { i, (lab, value) -> cell(c, pal, 684f, 70f + i * 70f, lab, value, "", size = 24f) }
+    }
+
+    private fun bezel(c: Canvas, cx: Float, cy: Float, r: Float, face: Int, night: Boolean) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = face
+        c.drawCircle(cx, cy, r, p)
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = 7f; p.color = if (night) 0xFF4A4339.toInt() else 0xFF9C958A.toInt()
+        c.drawCircle(cx, cy, r + 3.5f, p)
+        p.strokeWidth = 2f; p.color = if (night) 0xFF8C826F.toInt() else 0xFFD9D2C4.toInt()
+        c.drawCircle(cx, cy, r + 8f, p)
+    }
+
+    /** Ticks and numbers over 240° starting at the lower left; ticks from [red] on are red. */
+    private fun dialScale(c: Canvas, cx: Float, cy: Float, r: Float, max: Float, minor: Float, major: Float, red: Float, ink: Int, label: (Float) -> String) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.BUTT
+        val steps = (max / minor).roundToInt()
+        for (s in 0..steps) {
+            val v = s * minor
+            val isMajor = abs(v / major - (v / major).roundToInt()) < 1e-3
+            val a = Math.toRadians((150 + 240 * v / max).toDouble())
+            val ca = cos(a).toFloat(); val sa = sin(a).toFloat()
+            val r1 = r - 6f; val r0 = if (isMajor) r - 22f else r - 14f
+            p.color = if (v >= red) RED else ink
+            p.strokeWidth = if (isMajor) 3.5f else 1.6f
+            c.drawLine(cx + r1 * ca, cy + r1 * sa, cx + r0 * ca, cy + r0 * sa, p)
+            if (isMajor) text(c, label(v), cx + (r - 40f) * ca, cy + (r - 40f) * sa + 6f, 17f, if (v >= red) RED else ink, labels, Paint.Align.CENTER)
+        }
+    }
+
+    private fun dialNeedle(c: Canvas, cx: Float, cy: Float, len: Float, frac: Float, color: Int, night: Boolean) {
+        val a = Math.toRadians((150 + 240 * frac).toDouble())
+        val ca = cos(a).toFloat(); val sa = sin(a).toFloat()
+        val bx = cx - 24f * ca; val by = cy - 24f * sa
+        path.reset()
+        path.moveTo(cx + len * ca, cy + len * sa)
+        path.lineTo(bx - 5f * sa, by + 5f * ca)
+        path.lineTo(bx + 5f * sa, by - 5f * ca)
+        path.close()
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = color
+        if (night) p.setShadowLayer(6f, 0f, 0f, color)
+        c.drawPath(path, p)
+        p.clearShadowLayer()
+        p.color = 0xFF26221D.toInt(); c.drawCircle(cx, cy, 13f, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = 0xFF8C826F.toInt(); c.drawCircle(cx, cy, 13f, p)
+    }
+
+    private fun clockFace(c: Canvas, cx: Float, cy: Float, r: Float, ink: Int, hand: Int) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE
+        for (m in 0 until 60) {
+            val a = Math.toRadians(m * 6.0 - 90)
+            val big = m % 5 == 0
+            p.color = ink; p.strokeWidth = if (big) 3.5f else 1.4f
+            val r1 = r - 6f; val r0 = if (big) r - 20f else r - 12f
+            c.drawLine(cx + r1 * cos(a).toFloat(), cy + r1 * sin(a).toFloat(), cx + r0 * cos(a).toFloat(), cy + r0 * sin(a).toFloat(), p)
+        }
+        for ((n, deg) in listOf("12" to -90.0, "3" to 0.0, "6" to 90.0, "9" to 180.0)) {
+            val a = Math.toRadians(deg)
+            text(c, n, cx + (r - 40f) * cos(a).toFloat(), cy + (r - 40f) * sin(a).toFloat() + 8f, 22f, ink, labels, Paint.Align.CENTER)
+        }
+        val cal = Calendar.getInstance()
+        val sec = cal.get(Calendar.SECOND) + cal.get(Calendar.MILLISECOND) / 1000f
+        val mins = cal.get(Calendar.MINUTE) + sec / 60f
+        val hr = cal.get(Calendar.HOUR) + mins / 60f
+        fun handAt(deg: Float, len: Float, width: Float, color: Int) {
+            val a = Math.toRadians(deg - 90.0)
+            p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
+            p.strokeWidth = width; p.color = color
+            c.drawLine(cx - 14f * cos(a).toFloat(), cy - 14f * sin(a).toFloat(), cx + len * cos(a).toFloat(), cy + len * sin(a).toFloat(), p)
+        }
+        handAt(hr * 30f, r * 0.5f, 7f, ink)
+        handAt(mins * 6f, r * 0.78f, 4.5f, ink)
+        handAt(sec * 6f, r * 0.84f, 2f, hand)
+        p.reset(); p.isAntiAlias = true; p.color = hand
+        c.drawCircle(cx, cy, 6f, p)
+    }
+
+    /** Focus: the speed, as big as the panel allows, and a thin fill bar. Nothing else to read. */
+    private fun drawFocus(c: Canvas, pal: Pal) {
+        text(c, shown.roundToInt().toString(), 350f, 304f, 300f, pal.ink, digits, Paint.Align.CENTER)
+        text(c, unitSpeed(), 712f, 90f, 20f, pal.dim, labels, Paint.Align.CENTER)
+        val f = min(shown / topSpeed(), 1f)
+        p.reset(); p.isAntiAlias = true; p.color = pal.line
+        c.drawRoundRect(704f, 108f, 720f, 270f, 8f, 8f, p)
+        if (f > 0f) {
+            p.color = pal.acc
+            c.drawRoundRect(704f, 270f - 162f * f, 720f, 270f, 8f, 8f, p)
+        }
+    }
+
+    /** Sport: a tach band that rises to the right like a sport bike's TFT, leaning speed digits, four readings. */
+    private fun drawSport(c: Canvas, pal: Pal, k: Float) {
+        val rev = revMode()
+        val n = 36
+        val lit = (revOrSpeed() * n).roundToInt()
+        val x0 = 30f; val segW = 740f / n
+        fun topAt(t: Float) = 166f - 92f * Math.pow(t.toDouble(), 0.8).toFloat()   // its labels stay below the status row
+        fun thick(t: Float) = 22f + 18f * t
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL
+        for (i in 0 until n) {
+            val t0 = i / n.toFloat(); val t1 = (i + 1) / n.toFloat()
+            val xa = x0 + i * segW + 1.5f; val xb = x0 + (i + 1) * segW - 1.5f
+            path.reset()
+            path.moveTo(xa, topAt(t0)); path.lineTo(xb, topAt(t1)); path.lineTo(xb, topAt(t1) + thick(t1)); path.lineTo(xa, topAt(t0) + thick(t0)); path.close()
+            p.color = if (i < lit) (if (i >= n * 0.8f) RED else pal.acc) else pal.line
+            c.drawPath(path, p)
+        }
+        val marks = if (rev) 6 else if (mph) 6 else 5
+        val topV = if (rev) 12f else topSpeed()
+        for (m in 0..marks) {
+            val t = m / marks.toFloat()
+            text(c, (topV * t).roundToInt().toString(), x0 + 740f * t, topAt(t) - 10f, 15f, pal.dim, labels, Paint.Align.CENTER)
+        }
+        text(c, if (rev) "×1000 rpm" else unitSpeed(), 36f, 214f, 14f, pal.dim, labels)
+
+        c.save()
+        c.translate(452f, 300f)
+        c.skew(-0.12f, 0f)
+        text(c, shown.roundToInt().toString(), 0f, 0f, 150f, pal.ink, digits, Paint.Align.RIGHT)
+        c.restore()
+        text(c, unitSpeed(), 462f, 300f, 18f, pal.acc, digits)
+
+        val l = context
+        val cells = if (obd) listOf(
+            Triple(l.getString(R.string.mydash_rpm), rpm(), ""), Triple(l.getString(R.string.mydash_temp), coolant(), "°C"),
+            Triple(l.getString(R.string.mydash_volt), volts(), "V"), Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()),
+        ) else listOf(
+            Triple(l.getString(R.string.mydash_max), maxS(k), unitSpeed()), Triple(l.getString(R.string.mydash_avg), avg(k), unitSpeed()),
+            Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()), Triple(l.getString(R.string.mydash_time), rideTime(), ""),
+        )
+        cells.forEachIndexed { i, (lab, value, unit) ->
+            cell(c, pal, 548f + (i % 2) * 120f, 176f + (i / 2) * 56f, lab, value, unit, pal.acc, 24f)
+        }
+    }
+
+    /** Touring: a compass tape across the top, the speed, and a trip computer. */
+    private fun drawTouring(c: Canvas, pal: Pal, k: Float) {
+        val x0 = 40f; val x1 = 760f; val y0 = 50f; val y1 = 106f; val mid = 400f; val ppd = 6f
+        p.reset(); p.isAntiAlias = true; p.color = pal.line
+        c.drawRoundRect(x0, y0, x1, y1, 10f, 10f, p)
+        val h = MyDashGps.heading?.let { compass }
+        if (h != null) {
+            c.save()
+            c.clipRect(x0, y0, x1, y1)
+            var d = (kotlin.math.floor((h - 64f) / 5f) * 5f)
+            while (d <= h + 64f) {
+                val x = mid + (d - h) * ppd
+                val dn = ((d.roundToInt() % 360) + 360) % 360
+                p.reset(); p.isAntiAlias = true; p.color = pal.ink; p.style = Paint.Style.STROKE
+                when {
+                    dn % 45 == 0 -> {
+                        p.strokeWidth = 3f; c.drawLine(x, y0, x, y0 + 14f, p)
+                        val name = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")[dn / 45]
+                        text(c, name, x, y1 - 10f, 20f, if (dn == 0) RED else pal.ink, digits, Paint.Align.CENTER)
+                    }
+                    dn % 15 == 0 -> {
+                        p.strokeWidth = 2f; c.drawLine(x, y0, x, y0 + 10f, p)
+                        text(c, dn.toString(), x, y1 - 12f, 13f, pal.dim, labels, Paint.Align.CENTER)
+                    }
+                    else -> { p.strokeWidth = 1.2f; c.drawLine(x, y0, x, y0 + 7f, p) }
+                }
+                d += 5f
+            }
+            c.restore()
+        } else {
+            text(c, "--", mid, y1 - 16f, 20f, pal.dim, digits, Paint.Align.CENTER)
+        }
+        p.reset(); p.isAntiAlias = true; p.color = pal.acc
+        path.reset(); path.moveTo(mid, y1 - 2f); path.lineTo(mid - 8f, y1 + 10f); path.lineTo(mid + 8f, y1 + 10f); path.close()
+        c.drawPath(path, p)
+        if (h != null) text(c, "${h.roundToInt()}°", mid, y1 + 34f, 20f, pal.acc, digits, Paint.Align.CENTER)
+
+        val w = text(c, shown.roundToInt().toString(), 40f, 280f, 124f, pal.ink, digits)
+        text(c, unitSpeed(), 40f + w + 10f, 280f, 18f, pal.dim, labels)
+
+        val l = context
+        val cells = if (obd) listOf(
+            Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()), Triple(l.getString(R.string.mydash_time), rideTime(), ""),
+            Triple(l.getString(R.string.mydash_rpm), rpm(), ""), Triple(l.getString(R.string.mydash_avg), avg(k), unitSpeed()),
+            Triple(l.getString(R.string.mydash_temp), coolant(), "°C"), Triple(l.getString(R.string.mydash_volt), volts(), "V"),
+        ) else listOf(
+            Triple(l.getString(R.string.mydash_trip), trip(k), unitDist()), Triple(l.getString(R.string.mydash_time), rideTime(), ""),
+            Triple(l.getString(R.string.mydash_avg), avg(k), unitSpeed()), Triple(l.getString(R.string.mydash_max), maxS(k), unitSpeed()),
+            Triple(l.getString(R.string.mydash_alt), alt(), "m"),
+        )
+        p.reset(); p.color = pal.line; p.strokeWidth = 1f
+        c.drawLine(604f, 156f, 604f, 284f, p)
+        c.drawLine(450f, 198f, 770f, 198f, p)
+        c.drawLine(450f, 242f, 770f, 242f, p)
+        cells.forEachIndexed { i, (lab, value, unit) ->
+            cell(c, pal, 456f + (i % 2) * 160f, 154f + (i / 2) * 44f, lab, value, unit, size = 22f)
+        }
+    }
+
     /** Phone preview only: shade where the bike draws its own status strip. */
     private fun drawSafeStrip(c: Canvas) {
         p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = 0x55FF3355
@@ -725,6 +1141,10 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         /** Full scale for pack gauges that follow the bike ("scale": "speed" / "rpm"): our analog dial's 200 km/h, 12 000 rpm. */
         private const val PACK_SPEED_MAX = 200
         private const val PACK_RPM_MAX = 12_000
+        /** Full scale of the rev gauges (LED, Pit, Classic, Sport): the same 12 000 rpm. */
+        private const val RPM_TOP = 12_000f
+        /** Lit segments (bit 0 = a … bit 6 = g) of 0–9 on a seven-segment display. */
+        private val SEG7 = intArrayOf(0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F)
         private const val KMH_TO_MPH = 0.621371f
         private const val RED = 0xFFFF4D5E.toInt()
     }

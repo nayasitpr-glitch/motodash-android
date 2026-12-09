@@ -1622,15 +1622,9 @@ class MainActivity : AppCompatActivity() {
     private fun renderDashStyle() {
         val style = MyDashPrefs.style(this)
         val pack = if (style == MyDashPrefs.STYLE_PACK) MyDashPrefs.pack(this) else null   // PLAN 8.1
-        val res = when (if (style == MyDashPrefs.STYLE_PACK && pack == null) "vfd" else style) {
-            "analog" -> R.string.mydash_style_analog
-            "vfd" -> R.string.mydash_style_vfd
-            "minimal" -> R.string.mydash_style_minimal
-            "cockpit" -> R.string.mydash_style_cockpit
-            else -> 0
-        }
+        // a pack that is gone or out of its dates is drawn as the default style, which styleName gives for "pack"
         findViewById<TextView?>(R.id.dash_style_name)?.text =
-            pack?.let { DashPackUi.name(this, it) } ?: if (res != 0) getString(res) else ""
+            pack?.let { DashPackUi.name(this, it) } ?: getString(MyDashPrefs.styleName(style))
     }
 
     /** Rides tab: the best 0–100 under the timer row, once there is one. */

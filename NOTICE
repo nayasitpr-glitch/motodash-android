@@ -84,6 +84,10 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
   * Light status and navigation bar icons in every system theme
     (EdgeToEdgeDark.kt, called by the 19 screens that used enableEdgeToEdge());
     the default made them dark on our dark screens when the phone was in light mode.
+  * Six more My dash styles (8.3), drawn in MyDashView like the first four:
+    LED (seven-segment speed and lamp ladder), Pit (shift lights), Classic (two
+    round dials, revs with OBD or a clock), Focus (speed only), Sport (rising
+    tach band) and Touring (compass tape and trip computer).
 
 ================================================================================
 
