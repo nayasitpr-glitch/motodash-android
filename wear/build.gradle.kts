@@ -13,7 +13,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.zanderp.opencfmoto"
+        applicationId = "com.nayasitpr.motodash"   // MotoDash: same as the phone app
         minSdk = 30          // Wear OS 3 (Galaxy Watch 4 and newer)
         targetSdk = 36
         versionCode = 1
@@ -30,7 +30,6 @@ android {
         }
         create("play") {
             dimension = "store"
-            applicationId = "io.github.mgb1982.ridescreen"
         }
     }
 

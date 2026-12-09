@@ -125,7 +125,7 @@ object RideShare {
                 try {
                     val card = compose(activity, map, tracks, project, bounds, title, stats, heat)
                     val dir = File(app.cacheDir, "share").apply { mkdirs() }
-                    val file = File(dir, "RideScreen-$fileStem.jpg")
+                    val file = File(dir, "MotoDash-$fileStem.jpg")
                     file.outputStream().use { card.compress(Bitmap.CompressFormat.JPEG, 92, it) }
                     main.post { send(activity, file) }
                 } catch (e: Exception) {
@@ -204,10 +204,10 @@ object RideShare {
         // Header: wordmark + title.
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.typeface = black; p.textSize = 40f; p.color = TEXT
-        c.drawText("RideScreen", 60f, 80f, p)
-        val wm = p.measureText("RideScreen ")
+        c.drawText("Moto", 60f, 80f, p)
+        val wm = p.measureText("Moto")
         p.color = GOLD
-        c.drawText("AA", 60f + wm, 80f, p)
+        c.drawText("Dash", 60f + wm, 80f, p)
         p.typeface = regular; p.textSize = 30f; p.color = MUTED
         c.drawText(fit(p, title, W - 120f), 60f, 124f, p)
 
@@ -271,7 +271,7 @@ object RideShare {
             nameX = cx + r + 30f
         }
         p.typeface = black; p.textSize = 52f; p.color = GOLD
-        c.drawText(fit(p, bike?.name ?: "RideScreen AA", W - nameX - 60f), nameX, rowY + 18f, p)
+        c.drawText(fit(p, bike?.name ?: "MotoDash", W - nameX - 60f), nameX, rowY + 18f, p)
 
         // Stats 2×2.
         val top = MAP_TOP + MAP_H + 70f

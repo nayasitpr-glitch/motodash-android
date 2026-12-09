@@ -64,7 +64,7 @@ object TripVideo {
     // ── v2.3: videos already made for a trip. They're found by their file name, which carries the
     // trip's start (RideScreen_yyyyMMdd_HHmm.mp4, Android adds " (1)" to repeats), so the ones made
     // before this existed show up too. Our own files are visible without any permission.
-    const val MADE_PREFIX = "RideScreen_"
+    const val MADE_PREFIX = "MotoDash_"
 
     data class Made(val uri: Uri, val name: String, val durationMs: Long, val sizeBytes: Long, val addedMs: Long)
 
@@ -115,7 +115,7 @@ object TripVideo {
                     val name = c.getString(1).orEmpty()
                     // Our own finished videos ("RideScreen_20261015_1410.mp4", or a copy saved back
                     // from WhatsApp as "… (1).mp4") are not raw clips: never feed them back in.
-                    if (name.startsWith("RideScreen_", ignoreCase = true) || name.startsWith("ridescreen-trip", ignoreCase = true)) continue
+                    if (name.startsWith(MADE_PREFIX, ignoreCase = true) || name.startsWith("RideScreen_", ignoreCase = true) || name.startsWith("ridescreen-trip", ignoreCase = true)) continue
                     val taken = c.getLong(2)
                     val dur = c.getLong(4)
                     val meta = metadata(ctx, uri)
@@ -301,7 +301,7 @@ object TripVideo {
         val values = ContentValues().apply {
             put(MediaStore.Video.Media.DISPLAY_NAME, name)
             put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
-            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/RideScreen AA")
+            put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/MotoDash")
             put(MediaStore.Video.Media.IS_PENDING, 1)
         }
         val uri = ctx.contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)

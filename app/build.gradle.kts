@@ -16,7 +16,9 @@ android {
     val abiFilter = (project.findProperty("abi") as String?)?.trim().orEmpty()
 
     defaultConfig {
-        applicationId = "dev.zanderp.opencfmoto"
+        // MotoDash: own applicationId, so it installs next to RideScreen AA / OpenCfMoto. The Kotlin
+        // package (namespace) stays dev.zanderp.opencfmoto so upstream merges keep working.
+        applicationId = "com.nayasitpr.motodash"
         minSdk = 29
         targetSdk = 36
         versionCode = 77
@@ -69,12 +71,10 @@ android {
         create("github") {
             dimension = "store"
             isDefault = true
-            // Fork ("My dashboard"): own app id so it installs next to the official RideScreen,
-            // and no self-update (it would offer the official release over this fork).
-            applicationIdSuffix = ".mydash"
+            // MotoDash: self-update from our own GitHub Releases (UpdateChecker.REPO), no donation links.
             buildConfigField("String", "STORE", "\"github\"")
-            buildConfigField("boolean", "SELF_UPDATE", "false")
-            buildConfigField("boolean", "EXTERNAL_DONATIONS", "true")
+            buildConfigField("boolean", "SELF_UPDATE", "true")
+            buildConfigField("boolean", "EXTERNAL_DONATIONS", "false")
             if (slimApk || abiFilter.isNotEmpty()) {
                 ndk {
                     abiFilters += listOf(abiFilter.ifEmpty { "arm64-v8a" })
@@ -83,7 +83,8 @@ android {
         }
         create("play") {
             dimension = "store"
-            applicationId = "io.github.mgb1982.ridescreen"
+            // MotoDash: not on Google Play; uses the same applicationId as the GitHub build instead
+            // of RideScreen AA's Play id (io.github.mgb1982.ridescreen).
             buildConfigField("String", "STORE", "\"play\"")
             buildConfigField("boolean", "SELF_UPDATE", "false")
             buildConfigField("boolean", "EXTERNAL_DONATIONS", "false")

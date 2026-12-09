@@ -83,7 +83,7 @@ object PaxLink {
     }
 
     fun myName(ctx: Context): String =
-        CrashDetector.riderName(ctx).ifBlank { android.os.Build.MODEL ?: "RideScreen" }.take(24).replace("|", " ")
+        CrashDetector.riderName(ctx).ifBlank { android.os.Build.MODEL ?: "MotoDash" }.take(24).replace("|", " ")
 
     private fun peers(ctx: Context, key: String): List<Peer> = try {
         val a = JSONArray(prefs(ctx).getString(key, "[]"))

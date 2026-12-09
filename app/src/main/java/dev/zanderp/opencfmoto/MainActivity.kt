@@ -510,7 +510,7 @@ class MainActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT < 37) return true
         if (ContextCompat.checkSelfPermission(this, PERM_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED) return true
         if (localNetAsked) {
-            log("→ local network access NOT allowed — the dash will not answer (Settings → Apps → RideScreen AA → Permissions → Nearby devices)")
+            log("→ local network access NOT allowed — the dash will not answer (Settings → Apps → MotoDash → Permissions → Nearby devices)")
             return true
         }
         localNetAsked = true
@@ -1004,8 +1004,14 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btn_about_page).setOnClickListener { AboutActivity.start(this) }
         findViewById<View>(R.id.btn_check_update).setOnClickListener { checkUpdateManual() }
         findViewById<View>(R.id.btn_problem_report).setOnClickListener { reportProblem() }
-        findViewById<View>(R.id.btn_donate).setOnClickListener { Support.open(this) }
-        findViewById<View>(R.id.btn_fuel)?.setOnClickListener { FuelActivity.start(this) }
+        // MotoDash: no donation links on our build.
+        findViewById<View>(R.id.btn_donate).apply {
+            if (BuildConfig.EXTERNAL_DONATIONS) setOnClickListener { Support.open(this@MainActivity) }
+            else visibility = View.GONE
+        }
+        // MotoDash: fuel prices came from ridescreen.app (Spain only); hidden until they come from
+        // OpenStreetMap (PLAN step 10.3).
+        findViewById<View>(R.id.btn_fuel)?.visibility = View.GONE
         findViewById<View>(R.id.btn_help)?.setOnClickListener {
             HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = helpExtras())
         }
@@ -1324,8 +1330,8 @@ class MainActivity : AppCompatActivity() {
         // Wordmark: the last word in gold.
         findViewById<TextView>(R.id.brand_title).apply {
             val t = getString(R.string.brand_wordmark)
-            // "RideScreen" + " AA" in gold.
-            val split = t.lastIndexOf(' ').takeIf { it > 0 } ?: t.length
+            // MotoDash: "Moto" + "Dash" in gold (upstream split at the last space: "RideScreen" + " AA").
+            val split = t.lastIndexOf(' ').takeIf { it > 0 } ?: t.indexOf("Dash").takeIf { it > 0 } ?: t.length
             text = android.text.SpannableString(t).apply {
                 setSpan(
                     android.text.style.ForegroundColorSpan(ContextCompat.getColor(this@MainActivity, R.color.brand_gold)),
@@ -1515,7 +1521,8 @@ class MainActivity : AppCompatActivity() {
         add(getString(if (logPanel.visibility == View.VISIBLE) R.string.main_hide_logs else R.string.help_view_logs) to { toggleLogBtn.performClick(); Unit })
         add(getString(R.string.help_about) to { AboutActivity.start(this@MainActivity); Unit })
         if (BuildConfig.SELF_UPDATE) add(getString(R.string.help_check_update) to { checkUpdateManual(); Unit })
-        if (BuildConfig.SELF_UPDATE) add(getString(R.string.help_update_watch) to {
+        // MotoDash ships no Wear OS app (yet), so there is no watch update to offer.
+        if (BuildConfig.SELF_UPDATE && HAS_WATCH_APP) add(getString(R.string.help_update_watch) to {
             WearUpdater.showDialog(this@MainActivity) {
                 try { wearApkLauncher.launch(arrayOf("application/vnd.android.package-archive", "application/octet-stream", "*/*")) }
                 catch (_: Exception) { Toast.makeText(this@MainActivity, R.string.open_failed, Toast.LENGTH_SHORT).show() }
@@ -1523,7 +1530,7 @@ class MainActivity : AppCompatActivity() {
         })
         add(getString(R.string.pax_entry) to { CompanionActivity.start(this@MainActivity); Unit })
         add(getString(R.string.pke_entry) to { PkeBatteryUi.show(this@MainActivity); Unit })
-        add(getString(R.string.help_support) to { Support.open(this@MainActivity); Unit })
+        if (BuildConfig.EXTERNAL_DONATIONS) add(getString(R.string.help_support) to { Support.open(this@MainActivity); Unit })
     }
 
     /**
@@ -2633,7 +2640,7 @@ class MainActivity : AppCompatActivity() {
 
             val send = Intent(if (uris.size > 1) Intent.ACTION_SEND_MULTIPLE else Intent.ACTION_SEND).apply {
                 type = if (uris.size > 1) "*/*" else "text/plain"
-                putExtra(Intent.EXTRA_SUBJECT, "RideScreen AA log $stamp")
+                putExtra(Intent.EXTRA_SUBJECT, "MotoDash log $stamp")
                 if (uris.size > 1) putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                 else putExtra(Intent.EXTRA_STREAM, uris[0])
                 // Some apps (Claude among them) only read the shared file through ClipData; without it
@@ -2848,6 +2855,8 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_START_GPX = "start_gpx"
         const val EXTRA_BT_TRIGGER = "bt_trigger"
         const val EXTRA_WIDGET_CONNECT = "widget_connect"
+        /** MotoDash: releases carry no Wear OS APK, so the watch-update entry stays hidden. */
+        private const val HAS_WATCH_APP = false
         private const val ENGINE_ON_V = 13.2f
         private const val ENGINE_OFF_V = 12.8f
         private const val CANCEL_LOCK_MS = 3_000L

@@ -31,9 +31,9 @@ import java.util.concurrent.TimeUnit
  * pinned to a validated internet network — preferably cellular — via [internetNetwork].
  */
 object AppHttp {
-    /** Identifying UA required by the OSM/Nominatim/Overpass usage policies. */
+    /** Identifying UA required by the OSM/Nominatim/Overpass usage policies (MotoDash: our app and repo). */
     val USER_AGENT: String =
-        "OpenCfMoto/${BuildConfig.VERSION_NAME} (moto dash map; +https://github.com/zanderp/open-cfmoto)"
+        "MotoDash/${BuildConfig.VERSION_NAME} (moto dash map; +https://github.com/nayasitpr-glitch/motodash-android)"
 
     private const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 // guard against runaway responses
     /** Long road routes (steps + full geometry) routinely exceed 8 MB on public demos. */

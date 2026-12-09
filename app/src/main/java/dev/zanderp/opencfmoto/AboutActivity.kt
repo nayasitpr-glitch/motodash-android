@@ -47,8 +47,11 @@ class AboutActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btn_about_discord).setOnClickListener {
             openUrl(URL_ISSUES)
         }
-        // RideScreen AA donations (Ko-fi on GitHub builds, Google Play Billing on the Play build).
-        findViewById<MaterialButton>(R.id.btn_about_kofi).setOnClickListener { Support.open(this) }
+        // MotoDash takes no donations: the support button (Ko-fi) is hidden on our GitHub build.
+        findViewById<MaterialButton>(R.id.btn_about_kofi).apply {
+            if (BuildConfig.EXTERNAL_DONATIONS) setOnClickListener { Support.open(this@AboutActivity) }
+            else visibility = android.view.View.GONE
+        }
         findViewById<MaterialButton>(R.id.btn_about_license).setOnClickListener {
             openUrl(URL_NOTICE)
         }
@@ -65,14 +68,14 @@ class AboutActivity : AppCompatActivity() {
 
     companion object {
         private const val URL_WEBSITE = "https://alexandru.rocks"
-        // RideScreen AA (this fork) and the original OpenCfMoto it's based on.
-        private const val URL_GITHUB = "https://github.com/mgb1982/ridescreen-aa"
-        private const val URL_ISSUES = "https://github.com/mgb1982/ridescreen-aa/issues"
+        // MotoDash (this fork); it is based on RideScreen AA (mgb1982) and the original OpenCfMoto.
+        private const val URL_GITHUB = "https://github.com/nayasitpr-glitch/motodash-android"
+        private const val URL_ISSUES = "https://github.com/nayasitpr-glitch/motodash-android/issues"
         private const val URL_UPSTREAM = "https://github.com/zanderp/open-cfmoto"
         private const val URL_DISCORD = "https://discord.gg/KNTjJhmFZ6"
         const val URL_KOFI = "https://ko-fi.com/alexandrupopa"
         private const val URL_NOTICE =
-            "https://github.com/mgb1982/ridescreen-aa/blob/main/NOTICE"
+            "https://github.com/nayasitpr-glitch/motodash-android/blob/main-motodash/NOTICE"
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, AboutActivity::class.java))

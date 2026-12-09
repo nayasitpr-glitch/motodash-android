@@ -16,7 +16,9 @@ import kotlin.math.floor
  * around it instead of the 10 MB national list.
  */
 object FuelStations {
-    const val BASE = "https://ridescreen.app/fuel/"
+    // MotoDash: RideScreen AA's tiles (ridescreen.app/fuel/, Spanish prices) aren't ours to call.
+    // Empty = off; PLAN step 10.3 brings Thai stations from OpenStreetMap instead.
+    const val BASE = ""
     private const val CACHE_MS = 30 * 60_000L
 
     data class Station(
@@ -77,6 +79,8 @@ object FuelStations {
         synchronized(cache) {
             cache[key]?.let { if (System.currentTimeMillis() - it.at < CACHE_MS) return it }
         }
+        // MotoDash: no fuel server yet (BASE is empty) — never call anyone else's server.
+        if (BASE.isEmpty()) return Tile(System.currentTimeMillis(), "", null)
         val t = try {
             val conn = AppHttp.openUrl("$BASE$key.json") as HttpURLConnection
             conn.connectTimeout = 10_000

@@ -16,10 +16,11 @@ import java.net.URL
 object UpdateChecker {
 
     /**
-     * RideScreen AA: releases are published as vN on this repo and signed with the fork's key, so an
-     * upstream (zanderp) APK can't install over it — never offer one. See [isNewerFork].
+     * MotoDash: releases are published as vX.Y.Z on our own repo with the asset MotoDash.apk, signed
+     * with our key, so a RideScreen AA / OpenCfMoto APK can't install over it — never offer one.
+     * See [isNewerFork].
      */
-    const val REPO = "mgb1982/ridescreen-aa"
+    const val REPO = "nayasitpr-glitch/motodash-android"
 
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
     private const val PREF = "updates"
@@ -53,7 +54,7 @@ object UpdateChecker {
             connectTimeout = 8000
             readTimeout = 8000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "OpenCfMoto")
+            setRequestProperty("User-Agent", "MotoDash")
         }
         try {
             if (conn.responseCode != 200) null else {

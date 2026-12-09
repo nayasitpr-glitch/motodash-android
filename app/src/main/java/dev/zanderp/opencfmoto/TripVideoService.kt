@@ -101,7 +101,7 @@ class TripVideoService : Service() {
             finish(TripVideoJob.Stage.FAILED, null, e.javaClass.simpleName); return START_NOT_STICKY
         }
         wake = (getSystemService(Context.POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "RideScreen:tripVideo").apply { acquire(90 * 60_000L) }
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MotoDash:tripVideo").apply { acquire(90 * 60_000L) }
         io.execute { prepare(req) }
         return START_NOT_STICKY
     }

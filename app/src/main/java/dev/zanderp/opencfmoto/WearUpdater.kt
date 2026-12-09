@@ -76,7 +76,7 @@ object WearUpdater {
         val conn = (URL("https://api.github.com/repos/${UpdateChecker.REPO}/releases/latest").openConnection() as HttpURLConnection).apply {
             connectTimeout = 8000; readTimeout = 8000
             setRequestProperty("Accept", "application/vnd.github+json")
-            setRequestProperty("User-Agent", "RideScreenAA")
+            setRequestProperty("User-Agent", "MotoDash")
         }
         try {
             if (conn.responseCode != 200) null else {
@@ -104,7 +104,7 @@ object WearUpdater {
                 val conn = (URL(url).openConnection() as HttpURLConnection).apply {
                     instanceFollowRedirects = false
                     connectTimeout = 10000; readTimeout = 30000
-                    setRequestProperty("User-Agent", "RideScreenAA")
+                    setRequestProperty("User-Agent", "MotoDash")
                 }
                 try {
                     val code = conn.responseCode

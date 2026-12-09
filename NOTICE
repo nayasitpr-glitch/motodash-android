@@ -1,3 +1,47 @@
+MotoDash
+========
+
+MotoDash is a modified version of RideScreen AA, which is itself a modified
+version of OpenCfMoto. All three are free software under the GNU Affero General
+Public License v3 or later (see LICENSE). Nothing below this section was removed:
+the original OpenCfMoto notice follows unchanged.
+
+  * OpenCfMoto ..... Copyright (C) 2026 Alexandru (zanderp) <https://alexandru.rocks>
+                     and the OpenCfMoto contributors.
+                     https://github.com/zanderp/open-cfmoto
+  * RideScreen AA .. Copyright (C) 2026 Manel (mgb1982).
+                     https://github.com/mgb1982/ridescreen-aa
+  * MotoDash ....... Copyright (C) 2026 nayasitpr-glitch, for the changes listed below.
+                     https://github.com/nayasitpr-glitch/motodash-android
+
+MotoDash is not affiliated with RideScreen AA, OpenCfMoto, Zontes or any bike
+maker; it works with the Zontes 150X dash. "RideScreen" and "Zontes" are not
+used as MotoDash branding.
+
+--------------------------------------------------------------------------------
+MotoDash modifications
+--------------------------------------------------------------------------------
+
+Every release's complete source code is in the repository above (tag vX.Y.Z).
+
+  * My dashboard: our own speedometer drawn on the bike's dash instead of Android
+    Auto (MyDash.kt, MyDashActivity.kt; small hooks in GpxSession, MainActivity,
+    VideoPipeline Presentation, activity_main.xml, values/ and values-th/
+    mydash_strings.xml). Four styles (analog, VFD, minimal, cockpit), day/night,
+    km/h or mph, background picture, demo ride, and every connect path (button,
+    widget, Bluetooth trigger, auto-connect, bike back on) can open it directly.
+  * Branding: app name MotoDash, applicationId com.nayasitpr.motodash (phone and
+    Wear module), new launcher icon, user-visible "RideScreen AA" texts renamed
+    in all languages; credit and copyright texts kept, About screen credits
+    RideScreen AA (mgb1982) and OpenCfMoto (zanderp).
+  * Updates come from our own GitHub Releases (UpdateChecker.REPO).
+  * Services of the RideScreen AA project are not used: no telemetry / live-share
+    server URL in our builds, fuel prices (ridescreen.app) hidden, help guide
+    links point to our own page, donation (Ko-fi) and watch-update entries hidden.
+    Online map requests identify themselves as MotoDash (AppHttp.USER_AGENT).
+
+================================================================================
+
 OpenCfMoto
 ==========
 

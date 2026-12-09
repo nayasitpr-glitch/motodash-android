@@ -658,7 +658,7 @@ class TripLook(
     private fun brand(c: Canvas, w: Int, h: Int, u: Float, portrait: Boolean, x0: Float) {
         val icon = 9 * u
         val nameSize = 4.6f * u
-        val name = "RideScreen AA"
+        val name = "MotoDash"
         p.reset(); p.isAntiAlias = true; p.typeface = tfArchivoBlack; p.textSize = nameSize
         val nameW = p.measureText(name)
         val blockW = icon + 2.2f * u + nameW
@@ -702,9 +702,10 @@ class TripLook(
 
 /** 5×7 dot-matrix letters for the Retro VHS look (camcorder-style), drawn as little squares. */
 /** Shown under the logo at the end of trip videos (web / Instagram); empty = nothing. */
-const val BRAND_LINK = "ridescreen.app"
+// MotoDash: our download page (PLAN step 6); no Instagram account.
+const val BRAND_LINK = "nayasitpr-glitch.github.io/motodash-android"
 /** Instagram handle shown next to [BRAND_LINK]; empty = web only. */
-const val BRAND_SOCIAL = "@ridescreen.app"
+const val BRAND_SOCIAL = ""
 
 object PixelFont {
     private val G: Map<Char, Array<String>> = mapOf(

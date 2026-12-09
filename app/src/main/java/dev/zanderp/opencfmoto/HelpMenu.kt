@@ -11,14 +11,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** ❓ Help pill on the main screen: install guide, share logs, what's new, report a problem. */
 object HelpMenu {
-    const val GUIDE_URL = "https://ridescreen.app/guia/"
-    const val WATCH_GUIDE_URL = "https://ridescreen.app/reloj/"
+    // MotoDash: our own install guide on GitHub Pages (PLAN step 6), not ridescreen.app.
+    const val GUIDE_URL = "https://nayasitpr-glitch.github.io/motodash-android/"
 
     fun show(activity: Activity, shareLogs: () -> Unit, reportProblem: () -> Unit, extras: List<Pair<String, () -> Unit>> = emptyList()) {
         val items = listOf(
             activity.getString(R.string.help_guide) to { openGuide(activity) },
             activity.getString(R.string.help_interfaces) to { showInterfacesTip(activity) },
-            activity.getString(R.string.help_watch_guide) to { openUrl(activity, WATCH_GUIDE_URL) },
             activity.getString(R.string.help_share_logs) to shareLogs,
             activity.getString(R.string.help_whats_new) to { WhatsNew.show(activity) },
             activity.getString(R.string.help_report) to reportProblem,
