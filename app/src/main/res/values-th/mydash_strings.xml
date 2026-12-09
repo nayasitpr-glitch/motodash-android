@@ -38,4 +38,20 @@
     <string name="mydash_auto_on">เปิดหน้าปัดอัตโนมัติเมื่อติดรถ: เปิด</string>
     <string name="mydash_auto_off">เปิดหน้าปัดอัตโนมัติเมื่อติดรถ: ปิด</string>
     <string name="mydash_auto_hint">แอปจะรอ Wi-Fi ของรถแล้วเชื่อมเองเมื่อดับรถแล้วติดใหม่ ไม่ต้องกดเชื่อมต่อ ให้เปิด Wi-Fi และตำแหน่งไว้ และตั้งการใช้แบตเตอรี่ของแอปนี้เป็น ไม่จำกัด</string>
+    <string name="mydash_rpm">รอบเครื่อง</string>
+    <string name="mydash_temp">อุณหภูมิ</string>
+    <string name="mydash_volt">แรงดันไฟ</string>
+    <string name="mydash_obd_section">ข้อมูลเครื่องยนต์ (OBD)</string>
+    <string name="mydash_obd_pick">เลือกอแดปเตอร์ OBD</string>
+    <string name="mydash_obd_device">อแดปเตอร์ OBD: %1$s</string>
+    <string name="mydash_obd_pick_title">อแดปเตอร์ OBD แบบ Bluetooth (ELM327)</string>
+    <string name="mydash_obd_none">ไม่ใช้ (ไม่แสดงข้อมูลเครื่องยนต์)</string>
+    <string name="mydash_obd_no_paired">ยังไม่มีอุปกรณ์ที่จับคู่ไว้ ให้จับคู่อแดปเตอร์ ELM327 ในตั้งค่า Bluetooth ของมือถือก่อน (รหัสมักเป็น 1234 หรือ 0000) แล้วกลับมาที่หน้านี้</string>
+    <string name="mydash_obd_open_bt">ตั้งค่า Bluetooth</string>
+    <string name="mydash_obd_need_bt">อนุญาต อุปกรณ์ที่อยู่ใกล้เคียง เพื่อให้แอปคุยกับอแดปเตอร์ได้</string>
+    <string name="mydash_obd_hint">เสียบอแดปเตอร์ ELM327 แบบ Bluetooth ที่ช่องตรวจเช็กของรถ (รถส่วนใหญ่ต้องใช้สายแปลง) เพื่อแสดงรอบเครื่อง อุณหภูมิน้ำหล่อเย็น และแรงดันไฟแบตบนหน้าปัด ใช้ได้เฉพาะ Bluetooth แบบปกติ ไม่ใช่ BLE หรือ Wi-Fi ถ้ารถไม่ตอบ ค่าจะขึ้นเป็น "--"</string>
+    <string name="mydash_obd_status_unset">ยังไม่ได้เลือกอแดปเตอร์</string>
+    <string name="mydash_obd_status_off">ยังไม่ได้เชื่อม เปิด Bluetooth อยู่ไหม</string>
+    <string name="mydash_obd_status_connecting">กำลังเชื่อมอแดปเตอร์…</string>
+    <string name="mydash_obd_status_on">เชื่อมแล้ว: %1$s รอบ · %2$s °C · %3$s V</string>
 </resources>

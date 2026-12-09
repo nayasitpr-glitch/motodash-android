@@ -24,6 +24,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import java.io.FileOutputStream
@@ -44,6 +45,14 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var mphBtn: Button
     private lateinit var demoBtn: Button
     private lateinit var autoBtn: Button
+    private lateinit var obdBtn: Button
+    private lateinit var obdStatus: TextView
+    private val obdTick = object : Runnable {
+        override fun run() {
+            showObdStatus()
+            obdStatus.postDelayed(this, 1_000)
+        }
+    }
 
     private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) saveBackground(uri)
@@ -105,6 +114,13 @@ class MyDashActivity : AppCompatActivity() {
         col.addView(row(listOf(autoBtn)))
         col.addView(hint(getString(R.string.mydash_auto_hint)))
 
+        section(col, R.string.mydash_obd_section)
+        obdBtn = chip("") { pickObd() }
+        col.addView(row(listOf(obdBtn)))
+        obdStatus = hint("")
+        col.addView(obdStatus)
+        col.addView(hint(getString(R.string.mydash_obd_hint)))
+
         section(col, R.string.mydash_style)
         val styleNames = mapOf(
             "analog" to R.string.mydash_style_analog, "vfd" to R.string.mydash_style_vfd,
@@ -165,6 +181,16 @@ class MyDashActivity : AppCompatActivity() {
         askLocation()
     }
 
+    override fun onResume() {
+        super.onResume()
+        obdStatus.post(obdTick)
+    }
+
+    override fun onPause() {
+        obdStatus.removeCallbacks(obdTick)
+        super.onPause()
+    }
+
     override fun onDestroy() {
         // never leave a fake ride running on the bike
         if (isFinishing && MyDashGps.demo && !GpxSession.dashOnly) MyDashGps.demo = false
@@ -196,9 +222,57 @@ class MyDashActivity : AppCompatActivity() {
         }
     }
 
+    /** Pick the paired ELM327 adapter (or none). The dash preview on this screen connects to it at once. */
+    private fun pickObd() {
+        if (!BluetoothHelper.hasConnectPermission(this)) {
+            Toast.makeText(this, getString(R.string.mydash_obd_need_bt), Toast.LENGTH_LONG).show()
+            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
+            return
+        }
+        val devices = BluetoothHelper.bondedDevices(this)
+        val b = AlertDialog.Builder(this).setTitle(R.string.mydash_obd_pick_title)
+        if (devices.isEmpty() && MyDashPrefs.obdMac(this) == null) {
+            b.setMessage(R.string.mydash_obd_no_paired)
+                .setPositiveButton(R.string.mydash_obd_open_bt) { _, _ -> BluetoothHelper.openBluetoothSettings(this) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+            return
+        }
+        val names = devices.map { it.second } + getString(R.string.mydash_obd_none)
+        b.setItems(names.toTypedArray()) { _, i ->
+            val d = devices.getOrNull(i)
+            MyDashPrefs.setObd(this, d?.first, d?.second)
+            LogBus.log("[OBD] adapter ${if (d == null) "cleared" else "chosen"}")
+            ObdLink.refresh()
+            refreshButtons()
+            showObdStatus()
+        }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showObdStatus() {
+        obdStatus.text = if (MyDashPrefs.obdMac(this) == null) getString(R.string.mydash_obd_status_unset)
+        else when (ObdLink.state) {
+            ObdLink.State.ON -> getString(
+                R.string.mydash_obd_status_on,
+                ObdLink.rpmNow()?.toString() ?: "--",
+                ObdLink.coolantNow()?.toString() ?: "--",
+                ObdLink.voltsNow()?.let { "%.1f".format(it) } ?: "--",
+            )
+            ObdLink.State.CONNECTING -> getString(R.string.mydash_obd_status_connecting)
+            ObdLink.State.OFF -> getString(R.string.mydash_obd_status_off)
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_BT && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            ObdLink.refresh()
+            pickObd()
+            return
+        }
         if (requestCode == REQ_LOC && grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             // re-attach so the preview starts listening to GPS now that it's allowed
             MyDashGps.release(); MyDashGps.acquire(this)
@@ -244,6 +318,10 @@ class MyDashActivity : AppCompatActivity() {
         val auto = MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this)
         autoBtn.text = getString(if (auto) R.string.mydash_auto_on else R.string.mydash_auto_off)
         mark(autoBtn, auto)
+        val obdName = MyDashPrefs.obdName(this)
+        obdBtn.text = if (MyDashPrefs.obdMac(this) == null) getString(R.string.mydash_obd_pick)
+        else getString(R.string.mydash_obd_device, obdName ?: "?")
+        mark(obdBtn, MyDashPrefs.obdMac(this) != null)
     }
 
     // ── tiny view helpers (built in code: no new layouts to keep in sync with upstream) ─────────
@@ -300,6 +378,7 @@ class MyDashActivity : AppCompatActivity() {
 
     companion object {
         private const val REQ_LOC = 7351
+        private const val REQ_BT = 7352
 
         fun start(ctx: Context) {
             ctx.startActivity(Intent(ctx, MyDashActivity::class.java))

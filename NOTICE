@@ -30,6 +30,10 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     mydash_strings.xml). Four styles (analog, VFD, minimal, cockpit), day/night,
     km/h or mph, background picture, demo ride, and every connect path (button,
     widget, Bluetooth trigger, auto-connect, bike back on) can open it directly.
+  * Engine data from a Bluetooth ELM327 OBD adapter (ObdLink.kt, ObdParseTest):
+    rpm, coolant temperature and battery voltage shown on every My dashboard
+    style; adapter picked in My dashboard; reconnects by itself. Talks only to
+    the paired adapter, not to the bike's dash link.
   * Branding: app name MotoDash, applicationId com.nayasitpr.motodash (phone and
     Wear module), new launcher icon, user-visible "RideScreen AA" texts renamed
     in all languages; credit and copyright texts kept, About screen credits

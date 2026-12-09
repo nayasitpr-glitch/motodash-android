@@ -65,6 +65,11 @@ object MyDashPrefs {
     fun dashOnConnect(ctx: Context): Boolean = sp(ctx).getBoolean("dash_on_connect", true)
     fun setDashOnConnect(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean("dash_on_connect", on).apply()
     fun bgFile(ctx: Context): File = File(ctx.applicationContext.filesDir, "my_dash_bg.jpg")
+    /** Paired ELM327 adapter (PLAN 8.2), or null = no OBD. */
+    fun obdMac(ctx: Context): String? = sp(ctx).getString("obd_mac", null)?.takeIf { it.isNotBlank() }
+    fun obdName(ctx: Context): String? = sp(ctx).getString("obd_name", null)
+    fun setObd(ctx: Context, mac: String?, name: String?) =
+        sp(ctx).edit().putString("obd_mac", mac).putString("obd_name", name).apply()
 
     /** Tell every open dash view the background picture changed. */
     fun bumpBackground(ctx: Context) = sp(ctx).edit().putLong("bg_rev", SystemClock.elapsedRealtime()).apply()
@@ -117,6 +122,7 @@ object MyDashGps : LocationListener {
     fun acquire(ctx: Context) {
         users++
         if (users > 1) return
+        ObdLink.attach(ctx)
         val m = ctx.applicationContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         lm = m
         try {
@@ -133,6 +139,7 @@ object MyDashGps : LocationListener {
     fun release() {
         users = max(0, users - 1)
         if (users > 0) return
+        ObdLink.detach()
         try { lm?.removeUpdates(this) } catch (_: Exception) {}
         lm = null
         last = null
@@ -208,6 +215,8 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var shown = 0f
     private var compass = 0f
     private var batteryPct = -1
+    /** An OBD adapter is set: engine readings take the place of some GPS ones. */
+    private var obd = false
 
     /** Phone preview: called when the rider swipes sideways. */
     var onSwipe: ((Int) -> Unit)? = null
@@ -247,6 +256,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         mode = MyDashPrefs.mode(context)
         mph = MyDashPrefs.mph(context)
         dim = MyDashPrefs.dim(context)
+        obd = MyDashPrefs.obdMac(context) != null
         if (reloadBg) {
             bg = try {
                 val f = MyDashPrefs.bgFile(context)
@@ -377,6 +387,16 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         text(c, gps, 134f, 32f, 17f, pal.dim, labels)
         if (SystemClock.elapsedRealtime() % 30_000L < FRAME_MS * 2 || batteryPct < 0) readBattery()
         if (batteryPct >= 0) text(c, "$batteryPct%", 780f, 32f, 17f, pal.dim, labels, Paint.Align.RIGHT)
+        if (obd) {
+            p.reset(); p.isAntiAlias = true
+            p.color = when (ObdLink.state) {
+                ObdLink.State.ON -> 0xFF30C46C.toInt()
+                ObdLink.State.CONNECTING -> 0xFFF5B72E.toInt()
+                ObdLink.State.OFF -> 0xFFE5484D.toInt()
+            }
+            c.drawCircle(668f, 26f, 6f, p)
+            text(c, "OBD", 680f, 32f, 17f, pal.dim, labels)
+        }
     }
 
     private fun readBattery() {
@@ -406,6 +426,9 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         return "${h.roundToInt()}° $n"
     }
     private fun alt(): String = MyDashGps.altitude?.roundToInt()?.toString() ?: "--"
+    private fun rpm(): String = ObdLink.rpmNow()?.toString() ?: "--"
+    private fun coolant(): String = ObdLink.coolantNow()?.toString() ?: "--"
+    private fun volts(): String = ObdLink.voltsNow()?.let { "%.1f".format(it) } ?: "--"
 
     /** One labelled reading: small label, big value, small unit. */
     private fun stat(c: Canvas, pal: Pal, x: Float, y: Float, label: String, value: String, unit: String, vColor: Int = pal.ink) {
@@ -447,10 +470,16 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         val x1 = 380f; val x2 = 580f
         stat(c, pal, x1, 56f, l.getString(R.string.mydash_trip), trip(k), unitDist())
         stat(c, pal, x2, 56f, l.getString(R.string.mydash_max), maxS(k), unitSpeed())
-        stat(c, pal, x1, 134f, l.getString(R.string.mydash_avg), avg(k), unitSpeed())
+        if (obd) stat(c, pal, x1, 134f, l.getString(R.string.mydash_rpm), rpm(), "rpm")
+        else stat(c, pal, x1, 134f, l.getString(R.string.mydash_avg), avg(k), unitSpeed())
         stat(c, pal, x2, 134f, l.getString(R.string.mydash_time), rideTime(), "")
-        stat(c, pal, x1, 212f, l.getString(R.string.mydash_heading), headingText(), "")
-        stat(c, pal, x2, 212f, l.getString(R.string.mydash_alt), alt(), "m")
+        if (obd) {
+            stat(c, pal, x1, 212f, l.getString(R.string.mydash_temp), coolant(), "°C")
+            stat(c, pal, x2, 212f, l.getString(R.string.mydash_volt), volts(), "V")
+        } else {
+            stat(c, pal, x1, 212f, l.getString(R.string.mydash_heading), headingText(), "")
+            stat(c, pal, x2, 212f, l.getString(R.string.mydash_alt), alt(), "m")
+        }
         p.reset(); p.color = pal.line; p.strokeWidth = 1f
         for (y in floatArrayOf(56f, 134f, 212f)) c.drawLine(x1, y, 780f, y, p)
     }
@@ -477,7 +506,14 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
 
         // 2 × 3 readings on the right, kept clear of the dash's bottom-right corner
         val l = context
-        val cells = listOf(
+        val cells = if (obd) listOf(
+            l.getString(R.string.mydash_trip) to (trip(k) + " " + unitDist()),
+            l.getString(R.string.mydash_max) to (maxS(k) + " " + unitSpeed()),
+            l.getString(R.string.mydash_rpm) to (rpm() + " rpm"),
+            l.getString(R.string.mydash_time) to rideTime(),
+            l.getString(R.string.mydash_temp) to (coolant() + " °C"),
+            l.getString(R.string.mydash_volt) to (volts() + " V"),
+        ) else listOf(
             l.getString(R.string.mydash_trip) to (trip(k) + " " + unitDist()),
             l.getString(R.string.mydash_max) to (maxS(k) + " " + unitSpeed()),
             l.getString(R.string.mydash_avg) to (avg(k) + " " + unitSpeed()),
@@ -501,13 +537,20 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         text(c, shown.roundToInt().toString(), 400f, 238f, 190f, pal.ink, digits, Paint.Align.CENTER)
         text(c, unitSpeed(), 400f, 266f, 18f, pal.dim, labels, Paint.Align.CENTER)
         val l = context
-        val row = listOf(
+        val row = if (obd) listOf(
+            l.getString(R.string.mydash_trip) to (trip(k) + " " + unitDist()),
+            l.getString(R.string.mydash_rpm) to rpm(),
+            l.getString(R.string.mydash_temp) to (coolant() + " °C"),
+            l.getString(R.string.mydash_volt) to (volts() + " V"),
+        ) else listOf(
             l.getString(R.string.mydash_trip) to (trip(k) + " " + unitDist()),
             l.getString(R.string.mydash_time) to rideTime(),
             l.getString(R.string.mydash_heading) to headingText(),
         )
+        // centred on x = 400 whether there are 3 or 4 readings
+        val x0 = 400f - (row.size - 1) * 85f
         row.forEachIndexed { i, (lab, value) ->
-            val x = 230f + i * 170f
+            val x = x0 + i * 170f
             text(c, lab, x, 290f, 13f, pal.dim, labels, Paint.Align.CENTER)
             text(c, value, x, 316f, 22f, pal.ink, digits, Paint.Align.CENTER)
         }
@@ -549,6 +592,14 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         if (frac > 0f) c.drawRoundRect(290f, 264f, 290f + 240f * frac, 278f, 7f, 7f, p)
 
         val l = context
+        if (obd) {
+            // four rows, the last ending at y = 284, above the dash's bottom-right corner
+            stat(c, pal, 590f, 44f, l.getString(R.string.mydash_trip), trip(k), unitDist())
+            stat(c, pal, 590f, 106f, l.getString(R.string.mydash_rpm), rpm(), "rpm")
+            stat(c, pal, 590f, 168f, l.getString(R.string.mydash_temp), coolant(), "°C")
+            stat(c, pal, 590f, 230f, l.getString(R.string.mydash_volt), volts(), "V")
+            return
+        }
         stat(c, pal, 590f, 50f, l.getString(R.string.mydash_trip), trip(k), unitDist())
         stat(c, pal, 590f, 120f, l.getString(R.string.mydash_max), maxS(k), unitSpeed())
         stat(c, pal, 590f, 190f, l.getString(R.string.mydash_time), rideTime(), "")
