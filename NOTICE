@@ -40,6 +40,11 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     and finish, history and best times, closed-area safety warning.
   * Speedometer correction (My dashboard, −10…+15 %) so GPS speeds match the
     bike's speedometer, used by every dash style and the timer.
+  * Auto-connect without opening the app: BikeWaitStarter starts BikeWatchService's
+    low-power wait after a phone restart / app update and when the app is opened
+    before the bike is on (upstream only started it after a ride); My dashboard
+    asks for "display over other apps" so the app may open itself; the My
+    dashboard connect path stops the wait so it can't connect twice.
   * Branding: app name MotoDash, applicationId com.nayasitpr.motodash (phone and
     Wear module), new launcher icon, user-visible "RideScreen AA" texts renamed
     in all languages; credit and copyright texts kept, About screen credits

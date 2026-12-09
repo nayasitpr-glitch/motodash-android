@@ -188,6 +188,8 @@ class MainActivity : AppCompatActivity() {
         // switched back on after BikeWatchService) lands here — open My dashboard if the rider chose it.
         if (MyDashPrefs.dashOnConnect(this) && !GpxSession.active) {
             log("→ Connect: My dashboard (${BikeMemory.lastBikeName(this) ?: qr.ssid})")
+            // connected: the background wait must not see the bike's Wi-Fi and connect a second time
+            BikeWatchService.stop(this)
             connectStartedAt = android.os.SystemClock.elapsedRealtime()
             GpxSession.prepareMyDash()
             intent?.putExtra(EXTRA_GPX_TO_BIKE, true)
@@ -1218,6 +1220,8 @@ class MainActivity : AppCompatActivity() {
         val inRange = BikeWifi.isSsidInRange(this, saved.ssid)
         if (inRange == false) {
             logAutoConnectSkipOnce("'${BikeMemory.lastBikeName(this)}' not in range — will retry when its Wi-Fi appears")
+            // MotoDash: keep waiting after the rider leaves the app, so switching the bike on is enough
+            BikeWaitStarter.startLongWait(this, "app opened before the bike")
             return
         }
 

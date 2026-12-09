@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -46,6 +47,7 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var adjustBtn: Button
     private lateinit var demoBtn: Button
     private lateinit var autoBtn: Button
+    private lateinit var overlayWarn: TextView
     private lateinit var obdBtn: Button
     private lateinit var obdStatus: TextView
     private val obdTick = object : Runnable {
@@ -109,10 +111,21 @@ class MyDashActivity : AppCompatActivity() {
         autoBtn = chip("") {
             val on = !(MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this))
             MyDashPrefs.setDashOnConnect(this, on)
-            if (on) AppSettings.setAutoConnect(this, true)
+            if (on) {
+                AppSettings.setAutoConnect(this, true)
+                BikeWaitStarter.startLongWait(this, "auto-connect switched on")
+                if (!Settings.canDrawOverlays(this)) askOverlay()
+            }
             refreshButtons()
         }
         col.addView(row(listOf(autoBtn)))
+        // Without "display over other apps" Android won't let us open ourselves when the bike turns
+        // on: the rider only gets a "tap to connect" notification.
+        overlayWarn = hint(getString(R.string.mydash_overlay_missing)).apply {
+            setTextColor(getColor(R.color.brand_gold))
+            setOnClickListener { askOverlay() }
+        }
+        col.addView(overlayWarn)
         col.addView(hint(getString(R.string.mydash_auto_hint)))
 
         section(col, R.string.mydash_obd_section)
@@ -193,6 +206,7 @@ class MyDashActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshButtons() // the rider may be back from the overlay permission screen
         obdStatus.post(obdTick)
     }
 
@@ -230,6 +244,21 @@ class MyDashActivity : AppCompatActivity() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOC)
         }
+    }
+
+    private fun askOverlay() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.mydash_overlay_title)
+            .setMessage(R.string.mydash_overlay_text)
+            .setPositiveButton(R.string.mydash_overlay_open) { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                } catch (_: Exception) {
+                    try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)) } catch (_: Exception) {}
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Pick the paired ELM327 adapter (or none). The dash preview on this screen connects to it at once. */
@@ -331,6 +360,7 @@ class MyDashActivity : AppCompatActivity() {
         val auto = MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this)
         autoBtn.text = getString(if (auto) R.string.mydash_auto_on else R.string.mydash_auto_off)
         mark(autoBtn, auto)
+        overlayWarn.visibility = if (auto && !Settings.canDrawOverlays(this)) View.VISIBLE else View.GONE
         val obdName = MyDashPrefs.obdName(this)
         obdBtn.text = if (MyDashPrefs.obdMac(this) == null) getString(R.string.mydash_obd_pick)
         else getString(R.string.mydash_obd_device, obdName ?: "?")

@@ -56,4 +56,8 @@
     <string name="mydash_obd_status_on">เชื่อมแล้ว: %1$s รอบ · %2$s °C · %3$s V</string>
     <string name="mydash_speed_adjust">ชดเชยให้ตรงเข็มไมล์รถ</string>
     <string name="mydash_speed_adjust_hint" formatted="false">GPS บอกความเร็วจริง ส่วนเข็มไมล์รถมักอ่านเกินไปไม่กี่ % ให้ขี่ความเร็วคงที่ (เช่น เข็มไมล์รถ 60) แล้วเทียบกับแอป ถ้าแอปขึ้น 56 ให้ตั้ง +7% (60 ÷ 56) กดปุ่มตรงกลางเพื่อกลับเป็น 0% มีผลเฉพาะความเร็ว ไม่เปลี่ยนระยะทาง</string>
+    <string name="mydash_overlay_missing">⚠️ อนุญาต \"แสดงทับแอปอื่น\" เพื่อให้แอปเปิดเองได้เมื่อติดรถ แตะที่นี่</string>
+    <string name="mydash_overlay_title">ให้แอปเปิดเองได้</string>
+    <string name="mydash_overlay_text">Android ให้แอปเปิดตัวเองจากเบื้องหลังได้ เฉพาะแอปที่อนุญาตให้แสดงทับแอปอื่น ถ้าไม่อนุญาต ตอนติดรถจะมีแค่การแจ้งเตือนให้แตะเพื่อเชื่อมต่อ ในหน้าถัดไปให้หา MotoDash แล้วเปิดสวิตช์</string>
+    <string name="mydash_overlay_open">เปิดตั้งค่า</string>
 </resources>

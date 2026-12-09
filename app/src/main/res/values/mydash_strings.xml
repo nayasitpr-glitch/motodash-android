@@ -58,4 +58,8 @@
     <string name="mydash_obd_status_on">Connected: %1$s rpm · %2$s °C · %3$s V</string>
     <string name="mydash_speed_adjust">Match the bike speedometer</string>
     <string name="mydash_speed_adjust_hint" formatted="false">GPS shows your true speed; a bike speedometer usually reads a few % higher. Ride steadily (for example the speedometer on 60) and compare with this app: if it shows 56, set +7% (60 ÷ 56). Tap the middle button to go back to 0%. Changes speeds only, not trip distance.</string>
+    <string name="mydash_overlay_missing">⚠️ Allow \"Display over other apps\" so the app can open by itself when the bike turns on. Tap here.</string>
+    <string name="mydash_overlay_title">Let the app open by itself</string>
+    <string name="mydash_overlay_text">Android only lets an app open itself in the background if it may display over other apps. Without it, switching the bike on only shows a \"tap to connect\" notification. On the next screen, find MotoDash and switch it on.</string>
+    <string name="mydash_overlay_open">Open settings</string>
 </resources>

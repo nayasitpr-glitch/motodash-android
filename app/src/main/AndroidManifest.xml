@@ -240,6 +240,15 @@
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode" />
+        <!-- MotoDash: wait for the bike after a phone restart / app update too. -->
+        <receiver
+            android:name=".BikeWaitStarter"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name=".BtConnectTrigger"
             android:exported="true">
