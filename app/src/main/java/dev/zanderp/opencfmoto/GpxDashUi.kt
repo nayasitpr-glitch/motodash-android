@@ -1018,7 +1018,7 @@ class GpxDashUi(
                 if (searchInput.text.isNullOrBlank()) showIdle()
             }
         }
-        fun runDashSearch(query: String) {
+        fun runDashSearch(query: String, typing: Boolean = false) {
             val q = query.trim()
             if (q.isEmpty()) {
                 showIdle()
@@ -1032,7 +1032,7 @@ class GpxDashUi(
             // rank above offline pack hits / tiny name collisions. Offline is fallback only.
             val offline = OfflinePoiIndex.search(context, q, nearLat, nearLon)
             NominatimSearch.searchAsync(
-                q, nearLat, nearLon,
+                q, nearLat, nearLon, typing,
                 onResult = { list -> main.post {
                     if (!isAlive() || released) return@post
                     showSearchResults(if (list.isNotEmpty()) list else offline)
@@ -1362,7 +1362,7 @@ class GpxDashUi(
             if (!isAlive() || released) return@Runnable
             if (searchPanel.visibility != View.VISIBLE) return@Runnable
             val q = searchInput.text?.toString()?.trim().orEmpty()
-            if (q.length >= 2) runDashSearch(q)
+            if (q.length >= 2) runDashSearch(q, typing = true)
         }
         searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}

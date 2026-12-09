@@ -36,8 +36,15 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     RideScreen AA (mgb1982) and OpenCfMoto (zanderp).
   * Updates come from our own GitHub Releases (UpdateChecker.REPO).
   * Services of the RideScreen AA project are not used: no telemetry / live-share
-    server URL in our builds, fuel prices (ridescreen.app) hidden, help guide
-    links point to our own page, donation (Ko-fi) and watch-update entries hidden.
+    server URL in our builds (the telemetry switch in Setup and the live-share
+    home tile are hidden, and nothing is queued), help guide links point to our
+    own page, donation (Ko-fi) and watch-update entries hidden. Nearby petrol
+    stations come from OpenStreetMap through Overpass (FuelStations, FuelActivity,
+    fuel_osm_strings.xml) instead of ridescreen.app's Spanish price tiles.
+  * Public OpenStreetMap services follow their usage policies: place suggestions
+    while typing use Photon only; Nominatim is asked only on an explicit search.
+    OverpassClient falls back to the second public Overpass instance (already used
+    by the traffic-light layer) when the main one is busy.
   * Thai download page, install guide and privacy policy (docs-site/; the policy is
     adapted from PRIVACY.md to what MotoDash sends), published to GitHub Pages by
     our own .github/workflows/pages.yml, which replaces the upstream workflow that

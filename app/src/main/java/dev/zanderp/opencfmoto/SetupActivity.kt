@@ -673,6 +673,13 @@ class SetupActivity : AppCompatActivity() {
             if (secrets) getString(R.string.setup_secrets_on_desc)
             else getString(R.string.setup_off_passwords_and_serials_are_redacted_recommend)
         highlight(secrets, R.id.secrets_on to true, R.id.secrets_off to false)
+        // MotoDash: our builds have no report server, so the switch would do nothing; hide it.
+        if (!AnonymousTelemetry.enabledInBuild) {
+            for (id in intArrayOf(R.id.telemetry_title, R.id.telemetry_desc, R.id.telemetry_buttons, R.id.telemetry_id)) {
+                findViewById<android.view.View>(id).visibility = android.view.View.GONE
+            }
+            return
+        }
         val telemetry = AppSettings.anonymousTelemetry(this)
         findViewById<android.widget.TextView>(R.id.telemetry_desc).text =
             getString(R.string.setup_anonymous_telemetry_desc)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
+// MotoDash: stations from OpenStreetMap (no prices) instead of RideScreen AA's Spanish price server.
 package dev.zanderp.opencfmoto
 
 import android.Manifest
@@ -26,21 +27,17 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import java.util.Locale
 import java.util.concurrent.Executors
 
-/** ⛽ Nearby petrol stations with their SP95 price (Spain). Tap one → navigation, shown on the dash. */
+/** ⛽ Nearby petrol stations from OpenStreetMap, nearest first. Tap one → navigation, shown on the dash. */
 class FuelActivity : AppCompatActivity() {
 
     private lateinit var list: LinearLayout
     private lateinit var sub: TextView
     private lateinit var progress: ProgressBar
-    private lateinit var btnCheap: MaterialButton
-    private lateinit var btnNear: MaterialButton
     private var result: FuelStations.Result? = null
-    private var byDistance = false
     private val io = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,12 +58,6 @@ class FuelActivity : AppCompatActivity() {
             setPadding(0, dp(4), 0, dp(10))
         }
         root.addView(sub)
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        btnCheap = pill(getString(R.string.fuel_sort_price)) { byDistance = false; render() }
-        btnNear = pill(getString(R.string.fuel_sort_distance)) { byDistance = true; render() }
-        bar.addView(btnCheap, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        bar.addView(btnNear, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        root.addView(bar)
         progress = ProgressBar(this)
         root.addView(progress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(30)
@@ -112,14 +103,14 @@ class FuelActivity : AppCompatActivity() {
     private fun fetch(here: Location) {
         // The location answer can arrive after the screen was closed (io already shut down).
         if (isFinishing || isDestroyed || io.isShutdown) return
-        sub.setText(R.string.fuel_loading)
+        sub.setText(R.string.fuel_osm_loading)
         try { io.execute {
             val r = try { FuelStations.near(here) } catch (e: Exception) { null }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                if (r == null) { fail(getString(R.string.fuel_offline)); return@runOnUiThread }
+                if (r == null) { fail(getString(R.string.fuel_osm_offline)); return@runOnUiThread }
                 result = r
-                LogBus.log("[FUEL] ${r.stations.size} stations within ${r.radiusKm} km (source ${r.sourceTime})")
+                LogBus.log("[FUEL] ${r.stations.size} stations within ${r.radiusKm} km (OpenStreetMap)")
                 render()
             }
         } } catch (_: java.util.concurrent.RejectedExecutionException) {}
@@ -133,60 +124,44 @@ class FuelActivity : AppCompatActivity() {
     private fun render() {
         val r = result ?: return
         progress.visibility = View.GONE
-        btnCheap.alpha = if (byDistance) 0.55f else 1f
-        btnNear.alpha = if (byDistance) 1f else 0.55f
         list.removeAllViews()
-        if (r.outsideSpain) { sub.setText(R.string.fuel_only_spain); return }
-        if (r.stations.isEmpty()) { sub.text = getString(R.string.fuel_none, r.radiusKm); return }
-        sub.text = getString(R.string.fuel_subtitle, r.radiusKm, r.sourceTime.substringAfter(' ').substringBeforeLast(':').ifBlank { r.sourceTime })
-        val cheapest = r.stations.minOf { it.price }
-        val shown = (if (byDistance) r.stations.sortedBy { it.distanceM } else r.stations).take(15)
-        shown.forEach { list.addView(card(it, it.price == cheapest)) }
+        if (r.stations.isEmpty()) { sub.text = getString(R.string.fuel_osm_none, r.radiusKm); return }
+        val shown = r.stations.take(15)
+        val shownKm = kotlin.math.ceil(shown.last().distanceM / 1000f).toInt().coerceAtLeast(1)
+        sub.text = getString(R.string.fuel_osm_subtitle, shown.size, shownKm)
+        shown.forEach { list.addView(card(it)) }
     }
 
-    private fun card(s: FuelStations.Station, cheapest: Boolean): View {
+    private fun card(s: FuelStations.Station): View {
         val gold = ContextCompat.getColor(this, R.color.brand_gold)
         val card = MaterialCardView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) }
             radius = dp(18).toFloat()
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.surface))
             setContentPadding(dp(14), dp(12), dp(14), dp(12))
-            if (cheapest) { strokeColor = gold; strokeWidth = dp(1) }
             setOnClickListener { navigate(s) }
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(TextView(this).apply {
-            text = if (cheapest) "${s.brand.ifBlank { "—" }}  · ${getString(R.string.fuel_cheapest)}" else s.brand.ifBlank { "—" }
+            text = s.name.ifBlank { "—" }
             textSize = 16f
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             typeface = android.graphics.Typeface.DEFAULT_BOLD
         })
-        col.addView(TextView(this).apply {
-            text = listOf(s.address, s.town).filter { it.isNotBlank() }.joinToString(" · ")
+        if (s.details.isNotBlank()) col.addView(TextView(this).apply {
+            text = s.details
             textSize = 13f
-            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-        })
-        if (s.hours.isNotBlank()) col.addView(TextView(this).apply {
-            text = s.hours
-            textSize = 12f
             setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
         })
         row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
-        right.addView(TextView(this).apply {
-            text = String.format(Locale.getDefault(), "%.3f €", s.price)
-            textSize = 20f
+        row.addView(TextView(this).apply {
+            text = if (s.distanceM < 1000) "${(s.distanceM / 10).toInt() * 10} m" else String.format(Locale.getDefault(), "%.1f km", s.distanceM / 1000f)
+            textSize = 18f
+            gravity = Gravity.END
             setTextColor(gold)
             typeface = ResourcesCompat.getFont(context, R.font.archivo_black)
         })
-        right.addView(TextView(this).apply {
-            text = if (s.distanceM < 1000) "${(s.distanceM / 10).toInt() * 10} m" else String.format(Locale.getDefault(), "%.1f km", s.distanceM / 1000f)
-            textSize = 13f
-            gravity = Gravity.END
-            setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
-        })
-        row.addView(right)
         card.addView(row)
         return card
     }
@@ -195,18 +170,12 @@ class FuelActivity : AppCompatActivity() {
     private fun navigate(s: FuelStations.Station) {
         val intents = listOf(
             Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${s.lat},${s.lon}")).setPackage("com.google.android.apps.maps"),
-            Intent(Intent.ACTION_VIEW, Uri.parse("geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}(${Uri.encode(s.brand)})")),
+            Intent(Intent.ACTION_VIEW, Uri.parse("geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}(${Uri.encode(s.name)})")),
         )
         for (i in intents) {
             try { startActivity(i); return } catch (_: Exception) {}
         }
         Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun pill(label: String, onClick: () -> Unit) = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-        text = label
-        isAllCaps = false
-        setOnClickListener { onClick() }
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()

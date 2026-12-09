@@ -36,21 +36,27 @@ object NominatimSearch {
         query: String,
         nearLat: Double? = null,
         nearLon: Double? = null,
+        typing: Boolean = false,
         onResult: (List<MapPlace>) -> Unit,
         onError: (String) -> Unit,
     ) {
         thread(name = "place-search") {
             try {
-                onResult(search(query, nearLat, nearLon))
+                onResult(search(query, nearLat, nearLon, typing))
             } catch (e: Exception) {
                 onError(e.message ?: "Search failed")
             }
         }
     }
 
-    fun search(query: String, nearLat: Double? = null, nearLon: Double? = null): List<MapPlace> {
+    /**
+     * [typing] = suggestions while the rider types: Photon only. MotoDash: Nominatim's usage policy
+     * forbids client-side autocomplete on its public server, so it is only asked on a real search.
+     */
+    fun search(query: String, nearLat: Double? = null, nearLon: Double? = null, typing: Boolean = false): List<MapPlace> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
+        if (typing && (nearLat == null || nearLon == null)) return emptyList()
 
         val cacheKey = cacheKey(q, nearLat, nearLon)
         cacheGet(cacheKey)?.let { return it }
@@ -60,7 +66,7 @@ object NominatimSearch {
                 LogBus.log("[search] Photon failed: $err")
                 emptyList()
             }
-            if (photon.isNotEmpty()) photon
+            if (photon.isNotEmpty() || typing) photon
             else rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon)
         } else {
             rankScored(searchNominatim(q, nearLat, nearLon), q, nearLat, nearLon)

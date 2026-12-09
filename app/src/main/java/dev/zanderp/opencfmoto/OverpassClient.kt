@@ -15,7 +15,12 @@ import kotlin.math.min
  * Phone internet required; results can be cached for the ride.
  */
 object OverpassClient {
-    private const val ENDPOINT = "https://overpass-api.de/api/interpreter"
+    // MotoDash: the main public instance is often "at capacity" (502); fall back to the second
+    // public instance the traffic-light layer already uses (TrafficLights.OVERPASS).
+    private val ENDPOINTS = listOf(
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+    )
 
     data class SpeedLimit(val kmh: Int?, val label: String)
 
@@ -254,9 +259,20 @@ object OverpassClient {
 
     private fun post(query: String): JSONObject {
         val body = "data=" + AppHttp.encode(query)
-        // Overpass fair-use: keep the request rate modest from a single client.
-        AppHttp.throttle("overpass-api.de", 1_000)
-        return JSONObject(AppHttp.postForm(ENDPOINT, body))
+        var last: Exception? = null
+        for (url in ENDPOINTS) {
+            val host = url.substringAfter("://").substringBefore('/')
+            // Overpass fair-use: keep the request rate modest from a single client.
+            AppHttp.throttle(host, 1_000)
+            try {
+                // A busy or broken instance can answer 200 with an HTML error page: that fails to parse too.
+                return JSONObject(AppHttp.postForm(url, body))
+            } catch (e: Exception) {
+                LogBus.log("[OVERPASS] $host failed: ${e.message?.take(120)}")
+                last = e
+            }
+        }
+        throw last ?: java.io.IOException("Overpass unavailable")
     }
 
     /** Rough metres between two lat/lon — used by tests / callers. */

@@ -40,8 +40,14 @@ object AnonymousTelemetry {
     private val flushRunning = AtomicBoolean(false)
     @Volatile private var lastErrorEnqueueMs = 0L
 
+    /**
+     * MotoDash: false in our builds (no TELEMETRY_URL; we run no report server and don't use
+     * anyone else's), so nothing is queued, no UUID is made and Setup hides the switch.
+     */
+    val enabledInBuild: Boolean get() = BuildConfig.TELEMETRY_URL.isNotBlank()
+
     fun onAppStart(ctx: Context) {
-        if (!AppSettings.anonymousTelemetry(ctx)) return
+        if (!enabledInBuild || !AppSettings.anonymousTelemetry(ctx)) return
         io.execute {
             try {
                 ensureUuid(ctx)
@@ -55,7 +61,7 @@ object AnonymousTelemetry {
 
     /** Queue a non-fatal connection/UI error (rate-limited). No-op when telemetry is off. */
     fun reportError(ctx: Context, detail: String) {
-        if (!AppSettings.anonymousTelemetry(ctx)) return
+        if (!enabledInBuild || !AppSettings.anonymousTelemetry(ctx)) return
         val now = System.currentTimeMillis()
         if (now - lastErrorEnqueueMs < ERROR_COOLDOWN_MS) return
         lastErrorEnqueueMs = now
@@ -69,7 +75,7 @@ object AnonymousTelemetry {
     }
 
     fun flushSoon(ctx: Context) {
-        if (!AppSettings.anonymousTelemetry(ctx)) return
+        if (!enabledInBuild || !AppSettings.anonymousTelemetry(ctx)) return
         io.execute {
             try {
                 flush(ctx)

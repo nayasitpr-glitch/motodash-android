@@ -3,113 +3,59 @@
 package dev.zanderp.opencfmoto
 
 import android.location.Location
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import kotlin.math.cos
-import kotlin.math.floor
+import kotlin.math.ceil
 
 /**
- * Petrol stations near the rider with their Gasolina 95 (SP95, E5) price, Spain only.
+ * Petrol stations near the rider, from OpenStreetMap.
  *
- * Prices are the Ministerio's open data, cut into 0.25° tiles (~25 km) every hour by the Pages
- * workflow (scripts/fuel_tiles.py) and served from GitHub Pages, so the phone downloads a few KB
- * around it instead of the 10 MB national list.
+ * MotoDash: RideScreen AA read Spanish SP95 prices from its own server (ridescreen.app/fuel/),
+ * which isn't ours to call. Instead this asks the public Overpass API for `amenity=fuel` around
+ * the rider, through the same [OverpassClient] the map's "Fuel" chip already uses (MotoDash
+ * User-Agent, one request per screen open, results cached for a few minutes). OSM has no
+ * prices and Thailand has no free price feed, so there are none.
  */
 object FuelStations {
-    // MotoDash: RideScreen AA's tiles (ridescreen.app/fuel/, Spanish prices) aren't ours to call.
-    // Empty = off; PLAN step 10.3 brings Thai stations from OpenStreetMap instead.
-    const val BASE = ""
-    private const val CACHE_MS = 30 * 60_000L
+    private const val START_RADIUS_M = 5_000
+    private const val MAX_RESULTS = 25
+    private const val CACHE_MS = 10 * 60_000L
+    private const val CACHE_MOVE_M = 500f
 
     data class Station(
-        val lat: Double, val lon: Double, val price: Double,
-        val brand: String, val address: String, val town: String, val hours: String,
+        val lat: Double, val lon: Double,
+        /** Name, or the brand / operator when the station has no name in OSM. */
+        val name: String,
+        /** Brand (when different from the name) and street, " · "-joined; may be empty. */
+        val details: String,
         val distanceM: Float,
     )
 
-    class Result(val stations: List<Station>, val radiusKm: Int, val sourceTime: String, val outsideSpain: Boolean)
+    /** Nearest first. [radiusKm] is how far the search had to go (it widens when nothing is close). */
+    class Result(val stations: List<Station>, val radiusKm: Int)
 
-    private class Tile(val at: Long, val time: String, val rows: List<DoubleArrayWithText>?)
-    private class DoubleArrayWithText(val lat: Double, val lon: Double, val price: Double, val text: Array<String>)
+    private class Cached(val at: Long, val lat: Double, val lon: Double, val result: Result)
 
-    private val cache = HashMap<String, Tile>()
+    @Volatile private var last: Cached? = null
 
-    /** Tile keys covering a circle of [radiusKm] around ([lat], [lon]). */
-    fun tilesAround(lat: Double, lon: Double, radiusKm: Double): List<String> {
-        val dLat = radiusKm / 111.0
-        val dLon = radiusKm / (111.0 * cos(Math.toRadians(lat)).coerceAtLeast(0.2))
-        val keys = ArrayList<String>()
-        for (y in floor((lat - dLat) * 4).toInt()..floor((lat + dLat) * 4).toInt()) {
-            for (x in floor((lon - dLon) * 4).toInt()..floor((lon + dLon) * 4).toInt()) keys += "${y}_$x"
-        }
-        return keys
-    }
-
-    /**
-     * Blocking (network): stations within 5 km, widening to 10 / 20 km when fewer than 3 are found.
-     * Sorted cheapest first; the caller re-sorts by distance if the rider wants that.
-     */
+    /** Blocking (network). Throws when Overpass can't be reached. */
     fun near(here: Location): Result {
-        var time = ""
-        var anyTile = false
-        for (radius in intArrayOf(5, 10, 20)) {
-            val found = ArrayList<Station>()
-            for (key in tilesAround(here.latitude, here.longitude, radius.toDouble())) {
-                val tile = tile(key)
-                if (tile.rows != null) {
-                    anyTile = true
-                    if (tile.time.isNotEmpty()) time = tile.time
-                }
-                for (r in tile.rows.orEmpty()) {
-                    val out = FloatArray(1)
-                    Location.distanceBetween(here.latitude, here.longitude, r.lat, r.lon, out)
-                    if (out[0] <= radius * 1000f) {
-                        found += Station(r.lat, r.lon, r.price, r.text[0], r.text[1], r.text[2], r.text[3], out[0])
-                    }
-                }
-            }
-            if (found.size >= 3 || radius == 20) {
-                return Result(found.sortedWith(compareBy({ it.price }, { it.distanceM })), radius, time, !anyTile)
-            }
+        last?.let { c ->
+            val moved = FloatArray(1)
+            Location.distanceBetween(c.lat, c.lon, here.latitude, here.longitude, moved)
+            if (System.currentTimeMillis() - c.at < CACHE_MS && moved[0] < CACHE_MOVE_M) return c.result
         }
-        return Result(emptyList(), 20, time, !anyTile)
-    }
-
-    private fun tile(key: String): Tile {
-        synchronized(cache) {
-            cache[key]?.let { if (System.currentTimeMillis() - it.at < CACHE_MS) return it }
-        }
-        // MotoDash: no fuel server yet (BASE is empty) — never call anyone else's server.
-        if (BASE.isEmpty()) return Tile(System.currentTimeMillis(), "", null)
-        val t = try {
-            val conn = AppHttp.openUrl("$BASE$key.json") as HttpURLConnection
-            conn.connectTimeout = 10_000
-            conn.readTimeout = 15_000
-            conn.setRequestProperty("User-Agent", AppHttp.USER_AGENT)
-            val code = conn.responseCode
-            if (code == 404) {
-                runCatching { conn.errorStream?.close() }
-                Tile(System.currentTimeMillis(), "", null) // no stations here (sea, or outside Spain)
-            } else if (code !in 200..299) {
-                throw java.io.IOException("HTTP $code")
-            } else {
-                val o = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                val arr = o.getJSONArray("s")
-                val rows = ArrayList<DoubleArrayWithText>(arr.length())
-                for (i in 0 until arr.length()) {
-                    val a = arr.getJSONArray(i)
-                    rows += DoubleArrayWithText(
-                        a.getDouble(0), a.getDouble(1), a.getDouble(2),
-                        arrayOf(a.optString(3), a.optString(4), a.optString(5), a.optString(6)),
-                    )
-                }
-                Tile(System.currentTimeMillis(), o.optString("t"), rows)
-            }
-        } catch (e: Exception) {
-            LogBus.log("[FUEL] tile $key failed: ${e.message}")
-            throw e
-        }
-        synchronized(cache) { cache[key] = t }
-        return t
+        val places = OverpassClient.nearbyByTag(
+            "amenity=fuel", here.latitude, here.longitude, START_RADIUS_M, MAX_RESULTS,
+        )
+        val stations = places.map { p ->
+            val d = FloatArray(1)
+            Location.distanceBetween(here.latitude, here.longitude, p.lat, p.lon, d)
+            Station(p.lat, p.lon, p.name, p.subtitle, d[0])
+        }.sortedBy { it.distanceM }
+        // OverpassClient widens 5 → 15 → 40 km before giving up, so "none" means none within 40 km.
+        val radiusKm = if (stations.isEmpty()) START_RADIUS_M * 8 / 1000
+        else ceil(stations.last().distanceM / 1000f).toInt().coerceAtLeast(START_RADIUS_M / 1000)
+        val result = Result(stations, radiusKm)
+        last = Cached(System.currentTimeMillis(), here.latitude, here.longitude, result)
+        return result
     }
 }

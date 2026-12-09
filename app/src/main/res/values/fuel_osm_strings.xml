@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: nearby petrol stations from OpenStreetMap (no prices). English default; Thai in values-th.
+     The older fuel_* price strings stay untouched (and unused) so upstream merges stay easy. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="home_tile_fuel_osm_sub">Stations nearby</string>
+    <string name="fuel_osm_loading">Looking for petrol stations…</string>
+    <string name="fuel_osm_offline">Couldn\'t load the stations. Check your connection and try again.</string>
+    <string name="fuel_osm_none">No petrol stations found within %1$d km.</string>
+    <string name="fuel_osm_subtitle">%1$d stations within %2$d km · nearest first · tap to navigate\nData © OpenStreetMap contributors</string>
+</resources>

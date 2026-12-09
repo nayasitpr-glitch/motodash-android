@@ -1009,9 +1009,8 @@ class MainActivity : AppCompatActivity() {
             if (BuildConfig.EXTERNAL_DONATIONS) setOnClickListener { Support.open(this@MainActivity) }
             else visibility = View.GONE
         }
-        // MotoDash: fuel prices came from ridescreen.app (Spain only); hidden until they come from
-        // OpenStreetMap (PLAN step 10.3).
-        findViewById<View>(R.id.btn_fuel)?.visibility = View.GONE
+        // MotoDash: stations now come from OpenStreetMap (FuelStations), not ridescreen.app prices.
+        findViewById<View>(R.id.btn_fuel)?.setOnClickListener { FuelActivity.start(this) }
         findViewById<View>(R.id.btn_help)?.setOnClickListener {
             HelpMenu.show(this, shareLogs = { shareLog() }, reportProblem = { reportProblem() }, extras = helpExtras())
         }
@@ -1495,7 +1494,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupHomeTiles() {
         buildTile(R.id.btn_trips_list, "🏍️", 0xFF5B8DEF.toInt(), getString(R.string.home_tile_trips))
-        buildTile(R.id.btn_fuel, "⛽", 0xFFE5774E.toInt(), getString(R.string.home_tile_fuel), getString(R.string.home_tile_fuel_sub))
+        buildTile(R.id.btn_fuel, "⛽", 0xFFE5774E.toInt(), getString(R.string.home_tile_fuel), getString(R.string.home_tile_fuel_osm_sub))
         buildTile(R.id.btn_maint, "🔧", 0xFF4FB6A6.toInt(), getString(R.string.home_tile_maint))
         buildTile(R.id.btn_traffic_lights, "🚦", 0xFFE05A5A.toInt(), getString(R.string.home_tile_tl))
         buildTile(R.id.btn_live, "📍", 0xFF5FD07A.toInt(), getString(R.string.home_tile_live))
@@ -1555,6 +1554,7 @@ class MainActivity : AppCompatActivity() {
      * "Controles" can drop into the grid. Swap the two views (and their layout params) in place.
      */
     private fun placeLiveShare(big: Boolean) {
+        if (!LiveShare.available) return  // MotoDash: tile hidden (see renderLive); Controls stays big
         val liveTile = findViewById<android.widget.LinearLayout?>(R.id.btn_live) ?: return
         val controls = findViewById<android.widget.LinearLayout?>(R.id.btn_controls) ?: return
         val liveIsBig = liveTile.parent === (findViewById<View>(R.id.btn_park_photo)?.parent)
@@ -1706,12 +1706,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderLive() {
         val box = findViewById<View?>(R.id.btn_live) ?: return
+        // MotoDash: live share needs a server (RideScreen AA's Worker isn't ours to use and we run
+        // none yet), so without TELEMETRY_URL the tile is hidden instead of greyed out.
         if (!LiveShare.available) {
-            box.alpha = 0.4f
+            box.visibility = View.GONE
             box.setOnClickListener(null)
             setTileSub(R.id.btn_live, null)
             return
         }
+        box.visibility = View.VISIBLE
         box.alpha = 1f
         if (LiveShare.active) {
             setTileSub(R.id.btn_live, getString(R.string.home_tile_live_on))
