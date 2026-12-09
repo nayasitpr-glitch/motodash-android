@@ -260,8 +260,8 @@ class GpxActivity : AppCompatActivity() {
         refreshSettingsUi()
         refreshLists()
         intent.getStringExtra(EXTRA_SEARCH)?.takeIf { it.isNotBlank() }?.let { q ->
-            searchEdit.setText(q)
-            searchEdit.post { runSearch() }
+            searchEdit.setText(if (MapsLink.looksLike(q)) MapsLink.label(q) else q)
+            searchEdit.post { runSearch(q) }
         }
     }
 
@@ -943,10 +943,40 @@ class GpxActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    private fun runSearch() {
-        val q = searchEdit.text?.toString().orEmpty()
+    /** [raw]: text handed over from elsewhere (a shared maps link keeps its lines); else the box. */
+    private fun runSearch(raw: String? = null) {
+        val q = raw ?: searchEdit.text?.toString().orEmpty()
         if (q.isBlank()) {
             Toast.makeText(this, getString(R.string.gpx_type_place_name), Toast.LENGTH_SHORT).show()
+            return
+        }
+        // MotoDash (PLAN 10.x): a Google / Apple Maps link or "lat, lon" → that one place, ready for Go.
+        if (MapsLink.looksLike(q)) {
+            resultsBox.removeAllViews()
+            resultsBox.addView(TextView(this).apply {
+                text = getString(R.string.maps_link_reading)
+                setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
+            })
+            MapsLink.resolveAsync(q, log = { LogBus.log(it) }) { r ->
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    val place = r.place
+                    when {
+                        place != null -> {
+                            searchEdit.setText(place.name)
+                            showResults(listOf(place))
+                        }
+                        r.query.isNotBlank() && !MapsLink.looksLike(r.query) -> {
+                            searchEdit.setText(r.query)
+                            runSearch(r.query)
+                        }
+                        else -> {
+                            resultsBox.removeAllViews()
+                            Toast.makeText(this, R.string.maps_link_failed, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
             return
         }
         resultsBox.removeAllViews()

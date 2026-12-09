@@ -91,6 +91,11 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
   * Handlebar buttons change the My dash style on the bike (8.4): MyDashView,
     when shown on the bike, takes MapInputBridge's key/scroll sinks (the same
     path the map screen uses) and shows the new style's name for 1.5 s.
+  * Places shared from Google Maps / Apple Maps (10.x): new MapsShareActivity
+    ("Navigate with MotoDash" in the share sheet) and MapsLink, which reads
+    coordinates from maps links (following short-link redirects) or falls back
+    to the place name and address. MainActivity, GpxActivity and GpxDashUi
+    accept these links in their search boxes as well.
 
 ================================================================================
 

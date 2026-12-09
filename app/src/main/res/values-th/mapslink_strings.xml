@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<resources>
+    <string name="maps_share_label">นำทางด้วย MotoDash</string>
+    <string name="maps_share_empty">ไม่มีสถานที่ในสิ่งที่แชร์มา</string>
+    <string name="maps_link_reading">กำลังอ่านลิงก์แผนที่…</string>
+    <string name="maps_link_failed">หาตำแหน่งจากลิงก์นี้ไม่เจอ</string>
+</resources>

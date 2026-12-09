@@ -1018,10 +1018,36 @@ class GpxDashUi(
                 if (searchInput.text.isNullOrBlank()) showIdle()
             }
         }
+        /** MotoDash: bumped by every search, so a slow maps-link lookup can't override a newer one. */
+        var searchSeq = 0
+        /** MotoDash: true while the box is filled in by code, so that doesn't start a typing-suggestion search. */
+        var quietSetText = false
         fun runDashSearch(query: String, typing: Boolean = false) {
             val q = query.trim()
+            val seq = ++searchSeq
             if (q.isEmpty()) {
                 showIdle()
+                return
+            }
+            // MotoDash (PLAN 10.x): a Google / Apple Maps link or "lat, lon" → straight to the route preview.
+            if (MapsLink.looksLike(q)) {
+                searchStatus.text = context.getString(R.string.maps_link_reading)
+                searchResults.removeAllViews()
+                MapsLink.resolveAsync(q, log = log) { r ->
+                    main.post {
+                        if (!isAlive() || released || seq != searchSeq) return@post
+                        val place = r.place
+                        when {
+                            place != null -> previewPlace(place)
+                            r.query.isNotBlank() && !MapsLink.looksLike(r.query) -> {
+                                quietSetText = true
+                                try { searchInput.setText(r.query) } finally { quietSetText = false }
+                                runDashSearch(r.query)
+                            }
+                            else -> searchStatus.text = context.getString(R.string.maps_link_failed)
+                        }
+                    }
+                }
                 return
             }
             searchStatus.text = "Searching…"
@@ -1345,8 +1371,11 @@ class GpxDashUi(
                 dimmer.visibility = View.GONE
                 searchPanel.visibility = View.VISIBLE
                 searchPanel.bringToFront()
-                searchInput.setText(q)
-                searchInput.setSelection(q.length)
+                // MotoDash: a maps link is read, not typed into the box (that would also start suggestions).
+                if (!MapsLink.looksLike(q)) {
+                    searchInput.setText(q)
+                    searchInput.setSelection(q.length)
+                }
                 runDashSearch(q)
             }
         }
@@ -1369,6 +1398,7 @@ class GpxDashUi(
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 main.removeCallbacks(suggestRunnable)
+                if (quietSetText) return
                 val q = s?.toString()?.trim().orEmpty()
                 if (q.length < 2) {
                     showIdle()

@@ -178,6 +178,22 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
         </activity>
+        <!-- MotoDash (PLAN 10.x): "Navigate with MotoDash" in the share sheet of Google / Apple Maps.
+             Any shared text is taken; MapsLink reads links and coordinates, anything else is searched. -->
+        <activity
+            android:name=".MapsShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:label="@string/maps_share_label"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".HudViewActivity"
             android:exported="false"

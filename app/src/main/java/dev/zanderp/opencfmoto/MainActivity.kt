@@ -844,6 +844,7 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_START_GPX)
             logView.post { beginGpxProjection() }
         }
+        logView.post { maybeNavigateShared(intent) }
 
         // Reflect the coarse connection state in the big status header (so users don't read the log).
         ConnectionState.listener = { phase, detail ->
@@ -1068,6 +1069,15 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_START_GPX)
             beginGpxProjection()
         }
+        maybeNavigateShared(intent)
+    }
+
+    /** MotoDash (PLAN 10.x): a place shared from Google / Apple Maps through [MapsShareActivity]. */
+    private fun maybeNavigateShared(intent: Intent?) {
+        val shared = intent?.getStringExtra(EXTRA_SHARED_PLACE) ?: return
+        intent.removeExtra(EXTRA_SHARED_PLACE)
+        showTab(R.id.tab_home)
+        navigateToTyped(shared)
     }
 
     override fun onResume() {
@@ -2538,9 +2548,11 @@ class MainActivity : AppCompatActivity() {
      *  2) Android Auto live → hand off to Google Maps (route should appear on the dash)
      *  3) Nothing projected → open Map hub search on the phone
      */
-    private fun navigateToTyped() {
+    private fun navigateToTyped(shared: String? = null) {
         val field = findViewById<android.widget.EditText>(R.id.et_destination)
-        val dest = field.text?.toString()?.trim().orEmpty()
+        val dest = (shared ?: field.text?.toString()).orEmpty().trim()
+        // MotoDash: a maps link or "lat, lon" (shared or pasted) is shown by its place name.
+        val shown = if (MapsLink.looksLike(dest)) MapsLink.label(dest) else dest
         if (dest.isEmpty()) {
             Toast.makeText(this, R.string.main_type_place, Toast.LENGTH_SHORT).show()
             return
@@ -2553,22 +2565,22 @@ class MainActivity : AppCompatActivity() {
 
         // 1) Our own map is on the bike — never send AA intents (would crash/steal Maps).
         if (ourMapOnBike && DashRemote.submit(dest)) {
-            field.setText("")
-            Toast.makeText(this, getString(R.string.main_searching_dash, dest), Toast.LENGTH_SHORT).show()
+            if (shared == null) field.setText("")
+            Toast.makeText(this, getString(R.string.main_searching_dash, shown), Toast.LENGTH_SHORT).show()
             return
         }
         // 2) Android Auto is live — resolve place then navigate (free-text google.navigation often
         //    crashes or won't let the rider pick a route on newer Maps / AA).
         if (aaLive && !GpxSession.active) {
-            field.setText("")
+            if (shared == null) field.setText("")
             // v2.3: Google Maps or Waze — asked the first time, optionally remembered.
             NavApps.ensureChosen(this) { sendDestinationToAndroidAuto(dest) }
             return
         }
         // Stale DashRemote with no map session: ignore and fall through.
         if (!aaLive && DashRemote.submit(dest)) {
-            field.setText("")
-            Toast.makeText(this, getString(R.string.main_searching_dash, dest), Toast.LENGTH_SHORT).show()
+            if (shared == null) field.setText("")
+            Toast.makeText(this, getString(R.string.main_searching_dash, shown), Toast.LENGTH_SHORT).show()
             return
         }
         // 3) Nothing projected → Map hub on the phone.
@@ -2580,6 +2592,22 @@ class MainActivity : AppCompatActivity() {
      * lat/lng so Android Auto gets a clean destination instead of an ambiguous free-text query.
      */
     private fun sendDestinationToAndroidAuto(dest: String) {
+        // MotoDash (PLAN 10.x): a maps link goes to its exact spot; without coordinates, Maps gets
+        // the name and address from the link (it finds those well).
+        if (MapsLink.looksLike(dest)) {
+            Toast.makeText(this, getString(R.string.main_sent_aa, MapsLink.label(dest)), Toast.LENGTH_SHORT).show()
+            MapsLink.resolveAsync(dest, log = ::log) { r ->
+                runOnUiThread {
+                    val p = r.place
+                    when {
+                        p != null -> NavLauncher.navigateLatLon(this, p.lat, p.lon, p.name, ::log)
+                        r.query.isNotBlank() -> NavLauncher.navigate(this, r.query, ::log)
+                        else -> Toast.makeText(this, R.string.maps_link_failed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+            return
+        }
         Toast.makeText(this, getString(R.string.main_sent_aa, dest), Toast.LENGTH_SHORT).show()
         log("[search] AA: looking up \"$dest\"…")
         val near = lastKnownLatLon()
@@ -2955,6 +2983,8 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_START_GPX = "start_gpx"
+        /** MotoDash: text shared from a maps app (see [MapsShareActivity]). */
+        const val EXTRA_SHARED_PLACE = "shared_place"
         const val EXTRA_BT_TRIGGER = "bt_trigger"
         const val EXTRA_WIDGET_CONNECT = "widget_connect"
         /** MotoDash: releases carry no Wear OS APK, so the watch-update entry stays hidden. */

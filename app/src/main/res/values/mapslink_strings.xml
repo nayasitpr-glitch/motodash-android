@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash (PLAN 10.x): places shared from Google / Apple Maps, and maps links pasted in a search box. -->
+<resources>
+    <string name="maps_share_label">Navigate with MotoDash</string>
+    <string name="maps_share_empty">Nothing to navigate to was shared.</string>
+    <string name="maps_link_reading">Reading the map link…</string>
+    <string name="maps_link_failed">Couldn\'t find a place in that link.</string>
+</resources>

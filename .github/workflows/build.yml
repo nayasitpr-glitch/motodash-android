@@ -131,6 +131,7 @@ jobs:
           --tests 'dev.zanderp.opencfmoto.ObdParseTest'
           --tests 'dev.zanderp.opencfmoto.AccelRunTest'
           --tests 'dev.zanderp.opencfmoto.DashPackTest'
+          --tests 'dev.zanderp.opencfmoto.MapsLinkTest'
 
       - name: Collect APKs
         shell: bash
