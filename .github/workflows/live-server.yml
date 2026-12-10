@@ -43,8 +43,35 @@ jobs:
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set — tested only, not deployed"
-            echo "skip=1" >> "$GITHUB_OUTPUT"
+            echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          # A secret pasted in the web form can carry a stray space or line break: drop whitespace.
+          T="$(printf %s "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          A="$(printf %s "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]')"
+          echo "::add-mask::$T"; echo "::add-mask::$A"
+          { echo "CLOUDFLARE_API_TOKEN=$T"; echo "CLOUDFLARE_ACCOUNT_ID=$A"; } >> "$GITHUB_ENV"
+
+      - name: Check the Cloudflare token and account
+        if: steps.check.outputs.skip != '1'
+        run: |
+          H="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -sS -H "$H" https://api.cloudflare.com/client/v4/user/tokens/verify > verify.json
+          if jq -e '.success == true and .result.status == "active"' verify.json > /dev/null 2>&1; then
+            echo "Token: valid and active"
+          else
+            jq -r '.errors[]? | "::error::Token check, Cloudflare \(.code): \(.message)"' verify.json 2>/dev/null || true
+            echo "::error::CLOUDFLARE_API_TOKEN is not a working Cloudflare API token: copy it again (Cloudflare → My Profile → API tokens → Roll) and replace the secret"
+            exit 1
+          fi
+          curl -sS -H "$H" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID" > account.json
+          if jq -e '.success == true' account.json > /dev/null 2>&1; then
+            echo "Account: reachable with this token"
+          else
+            jq -r '.errors[]? | "::error::Account check, Cloudflare \(.code): \(.message)"' account.json 2>/dev/null || true
+            echo "::error::The token can't open the account in CLOUDFLARE_ACCOUNT_ID: check that secret (32 letters/digits from Workers & Pages → Account details)"
+            exit 1
+          fi
+
       - name: Install wrangler
         if: steps.check.outputs.skip != '1'
         run: npm install --no-audit --no-fund
