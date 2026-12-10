@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/motodash_money.xml (PLAN 8.4). -->
+<resources>
+    <string name="money_unit">฿</string>
+</resources>

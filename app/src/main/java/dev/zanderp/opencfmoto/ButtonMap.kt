@@ -31,7 +31,25 @@ enum class ButtonAction(val id: String, val label: String) {
         NAV_1 -> SavedPlaces.actionLabel(context, 0)
         NAV_2 -> SavedPlaces.actionLabel(context, 1)
         NAV_3 -> SavedPlaces.actionLabel(context, 2)
-        else -> label
+        else -> context.getString(localLabelRes())
+    }
+
+    /** MotoDash: label in the app language (PLAN 8.4); [label] stays English for logs. */
+    private fun localLabelRes(): Int = when (this) {
+        NONE -> R.string.ba_none
+        KNOB_FORWARD -> R.string.ba_knob_forward
+        KNOB_BACK -> R.string.ba_knob_back
+        SELECT -> R.string.ba_select
+        BACK -> R.string.ba_back
+        HOME -> R.string.ba_home
+        ASSISTANT -> R.string.ba_assistant
+        DPAD_UP -> R.string.ba_dpad_up
+        DPAD_DOWN -> R.string.ba_dpad_down
+        DPAD_LEFT -> R.string.ba_dpad_left
+        DPAD_RIGHT -> R.string.ba_dpad_right
+        NAV_1 -> R.string.ba_nav_1
+        NAV_2 -> R.string.ba_nav_2
+        NAV_3 -> R.string.ba_nav_3
     }
 
     companion object {
@@ -70,7 +88,36 @@ enum class ButtonGesture(
     SELECT_LONG("selectLong", "Select (hold)  Enter / ★", "press and hold the OK / ★ button", ButtonAction.HOME),
     NAV_BACK_DOUBLE("navBackDouble", "Backward ×2", "double-tap backward within a short window", ButtonAction.DPAD_LEFT),
     NAV_FWD_DOUBLE("navFwdDouble", "Forward ×2", "double-tap forward within a short window", ButtonAction.DPAD_RIGHT),
-    SELECT_DOUBLE("selectDouble", "Select ×2", "double-tap the OK / ★ button", ButtonAction.BACK),
+    SELECT_DOUBLE("selectDouble", "Select ×2", "double-tap the OK / ★ button", ButtonAction.BACK);
+
+    /** MotoDash: [label] / [hint] in the app language (PLAN 8.4); the English stays for logs. */
+    fun displayLabel(context: Context): String = context.getString(
+        when (this) {
+            NAV_BACK -> R.string.bg_nav_back
+            NAV_FWD -> R.string.bg_nav_fwd
+            SELECT_PRESS -> R.string.bg_select_press
+            NAV_BACK_LONG -> R.string.bg_nav_back_long
+            NAV_FWD_LONG -> R.string.bg_nav_fwd_long
+            SELECT_LONG -> R.string.bg_select_long
+            NAV_BACK_DOUBLE -> R.string.bg_nav_back_double
+            NAV_FWD_DOUBLE -> R.string.bg_nav_fwd_double
+            SELECT_DOUBLE -> R.string.bg_select_double
+        },
+    )
+
+    fun displayHint(context: Context): String = context.getString(
+        when (this) {
+            NAV_BACK -> R.string.bgh_nav_back
+            NAV_FWD -> R.string.bgh_nav_fwd
+            SELECT_PRESS -> R.string.bgh_select_press
+            NAV_BACK_LONG -> R.string.bgh_nav_back_long
+            NAV_FWD_LONG -> R.string.bgh_nav_fwd_long
+            SELECT_LONG -> R.string.bgh_select_long
+            NAV_BACK_DOUBLE -> R.string.bgh_nav_back_double
+            NAV_FWD_DOUBLE -> R.string.bgh_nav_fwd_double
+            SELECT_DOUBLE -> R.string.bgh_select_double
+        },
+    )
 }
 
 /**

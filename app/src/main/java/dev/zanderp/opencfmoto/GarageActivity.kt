@@ -46,11 +46,11 @@ class GarageActivity : AppCompatActivity() {
         if (result.resultCode != RESULT_OK || raw == null) return@registerForActivityResult
         val qr = QrData.parse(raw)
         if (qr == null) {
-            Toast.makeText(this, "Invalid QR", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.ga_invalid_qr, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         BikeMemory.save(this, raw, qr)
-        Toast.makeText(this, "Added ${BikeMemory.lastBikeName(this)}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.ga_added, BikeMemory.lastBikeName(this).toString()), Toast.LENGTH_SHORT).show()
         refresh()
     }
 
@@ -65,7 +65,7 @@ class GarageActivity : AppCompatActivity() {
             BikeMemory.setPhoto(this, raw, path)
             refresh()
         } else {
-            Toast.makeText(this, "Couldn't read that image", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.ga_bad_image, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -86,7 +86,7 @@ class GarageActivity : AppCompatActivity() {
         findViewById<View>(R.id.garage_manual).setOnClickListener {
             ManualWifiPairing.show(this) { raw, qr ->
                 BikeMemory.save(this, raw, qr)
-                Toast.makeText(this, "Added ${BikeMemory.lastBikeName(this)}", Toast.LENGTH_SHORT)
+                Toast.makeText(this, getString(R.string.ga_added, BikeMemory.lastBikeName(this).toString()), Toast.LENGTH_SHORT)
                     .show()
                 refresh()
             }
@@ -184,7 +184,7 @@ class GarageActivity : AppCompatActivity() {
                 when (items[which]) {
                     "Use this bike" -> {
                         BikeMemory.select(this, bike.raw)
-                        Toast.makeText(this, "Selected ${bike.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.ga_selected, bike.name), Toast.LENGTH_SHORT).show()
                         refresh()
                     }
                     "Rename" -> promptRename(bike)
@@ -208,7 +208,7 @@ class GarageActivity : AppCompatActivity() {
         val input = EditText(this).apply {
             setText(bike.name)
             setSelection(text.length)
-            hint = "Bike name"
+            hint = getString(R.string.ga_bike_name)
         }
         val pad = dp(20)
         val wrap = LinearLayout(this).apply {
@@ -216,26 +216,26 @@ class GarageActivity : AppCompatActivity() {
             addView(input)
         }
         MaterialAlertDialogBuilder(this)
-            .setTitle("Rename bike")
+            .setTitle(R.string.ga_rename)
             .setView(wrap)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(R.string.ga_save) { _, _ ->
                 BikeMemory.rename(this, bike.raw, input.text.toString())
                 refresh()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
     private fun confirmRemove(bike: SavedBike) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Remove ${bike.name}?")
-            .setMessage("This forgets its pairing, photo and settings. You can re-scan the dash QR or enter Wi‑Fi again later.")
-            .setPositiveButton("Remove") { _, _ ->
+            .setTitle(getString(R.string.ga_remove_q, bike.name))
+            .setMessage(R.string.ga_remove_msg)
+            .setPositiveButton(R.string.ga_remove) { _, _ ->
                 deletePhotoFile(bike.photoPath)
                 BikeMemory.remove(this, bike.raw)
                 refresh()
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 

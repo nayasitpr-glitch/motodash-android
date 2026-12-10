@@ -719,8 +719,8 @@ class MainActivity : AppCompatActivity() {
                     "OpenCfMoto closed unexpectedly last time. The log and crash report were saved — " +
                         "open Logs and tap Share Logs so we can see what happened.",
                 )
-                .setPositiveButton("Share Logs") { _, _ -> shareLog() }
-                .setNegativeButton("Keep logs") { _, _ -> }
+                .setPositiveButton(R.string.ma_share_logs) { _, _ -> shareLog() }
+                .setNegativeButton(R.string.ma_keep_logs) { _, _ -> }
                 .setNeutralButton("Dismiss") { _, _ -> CrashGuard.clearCrash(this) }
                 .show()
         } catch (e: Exception) {
@@ -763,7 +763,7 @@ class MainActivity : AppCompatActivity() {
                                     "Bike touch does not drive mirrored apps. Continue connects and " +
                                     "sends OpenCfMoto to the background.",
                             )
-                            .setPositiveButton("Continue") { _, _ -> startMirrorLink() }
+                            .setPositiveButton(R.string.ma_continue) { _, _ -> startMirrorLink() }
                             .setCancelable(false)
                             .show()
                     } catch (e: Exception) {
@@ -2024,26 +2024,21 @@ class MainActivity : AppCompatActivity() {
         val installed = RivalClient.isInstalled(this)
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle(R.string.main_rival_title)
-            .setMessage(
-                "The official CFMoto/EasyConnect app is running and holding the bike's link ports, so " +
-                    "the dash stays blank. Close it, then reconnect.\n\n" +
-                    "\"Close & retry\" tries to stop it for you; if the dash is still blank, use " +
-                    "\"App settings\" and tap Force stop."
-            )
-            .setPositiveButton("Close & retry") { _, _ ->
+            .setMessage(R.string.ma_rival_msg)
+            .setPositiveButton(R.string.ma_close_retry) { _, _ ->
                 val killed = RivalClient.closeBestEffort(this)
                 log(if (killed) "→ asked Android to close the official CFMoto app; retrying…"
                     else "→ couldn't auto-close the official CFMoto app — open its settings to Force stop.")
                 connectBtn.postDelayed({ reconnectSavedBike() }, 1500)
             }
-            .setNeutralButton("App settings") { _, _ ->
+            .setNeutralButton(R.string.ma_app_settings) { _, _ ->
                 if (!RivalClient.openAppInfo(this)) {
                     Toast.makeText(this, R.string.main_settings_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.ma_dismiss, null)
             .setCancelable(true)
-            .apply { if (!installed) setMessage("Something is holding the bike's link ports (10920-10922). Close any other CFMoto/EasyConnect app and reconnect.") }
+            .apply { if (!installed) setMessage(R.string.ma_ports_msg) }
             .show()
     }
 
@@ -2053,28 +2048,20 @@ class MainActivity : AppCompatActivity() {
      */
     private fun promptVpnKillSwitch() {
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("VPN is blocking the bike")
-            .setMessage(
-                "Android Auto reached the phone, but a VPN kill-switch is blocking the bike Wi‑Fi " +
-                    "(Network.bindSocket → EPERM).\n\n" +
-                    "Fix (any one):\n" +
-                    "• Turn the VPN off for this ride\n" +
-                    "• Disable Always-on VPN → \"Block connections without VPN\"\n" +
-                    "• Allow LAN / local network in the VPN app (PCAPdroid, AdGuard, etc.)\n\n" +
-                    "Then tap Connect again."
-            )
-            .setPositiveButton("VPN settings") { _, _ ->
+            .setTitle(R.string.ma_vpn_title)
+            .setMessage(R.string.ma_vpn_msg)
+            .setPositiveButton(R.string.ma_vpn_settings) { _, _ ->
                 try {
                     startActivity(Intent("android.net.vpn.SETTINGS"))
                 } catch (_: Exception) {
                     try {
                         startActivity(Intent(android.provider.Settings.ACTION_SETTINGS))
                     } catch (_: Exception) {
-                        Toast.makeText(this, "Open Settings ▸ Network ▸ VPN", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, R.string.ma_vpn_path, Toast.LENGTH_LONG).show()
                     }
                 }
             }
-            .setNegativeButton("Dismiss", null)
+            .setNegativeButton(R.string.ma_dismiss, null)
             .setCancelable(true)
             .show()
     }
@@ -2815,16 +2802,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun showUpdateDialog(release: UpdateChecker.Release) {
         val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Update ${release.version}")
+            .setTitle(getString(R.string.ma_update_title, release.version))
             .setMessage(ReleaseNotes.toSpanned(release.notes))
-            .setPositiveButton("Download") { _, _ ->
+            .setPositiveButton(R.string.ma_download) { _, _ ->
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(release.downloadUrl)))
                 } catch (_: Exception) {
                     Toast.makeText(this, R.string.main_download_failed, Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Skip") { _, _ -> UpdateChecker.skip(this, release.version) }
+            .setNegativeButton(R.string.ma_skip) { _, _ -> UpdateChecker.skip(this, release.version) }
             .setNeutralButton("Later", null)
             .show()
         // Headings/bullets/bold come from [ReleaseNotes]; make markdown links tappable too.

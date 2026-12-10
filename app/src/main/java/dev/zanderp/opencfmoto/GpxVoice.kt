@@ -60,7 +60,7 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
                     if (preparedIdx != turn.index) {
                         preparedIdx = turn.index
                         val dist = GpxNav.roundedSpokenDistance(d, units)
-                        speak("In $dist, $phrase")
+                        speak(NavText.t(R.string.nav_in, dist, phrase))
                     }
                 }
             }
@@ -71,8 +71,8 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
             val key = "${wpt.lat},${wpt.lon}"
             if (key != lastWptKey) {
                 lastWptKey = key
-                val name = wpt.name?.takeIf { it.isNotBlank() } ?: "waypoint"
-                speak("Approaching $name")
+                val name = wpt.name?.takeIf { it.isNotBlank() } ?: NavText.t(R.string.nav_waypoint)
+                speak(NavText.t(R.string.nav_approaching, name))
             }
         }
     }
@@ -90,24 +90,24 @@ class GpxVoice(context: Context) : TextToSpeech.OnInitListener {
         lastJoinDir = dir
         lastOffTrackSpeakMs = now
         val dist = GpxNav.formatDistance(offTrackM, units)
-        speak("${GpxNav.joinRouteSpeak(dir).replaceFirstChar { it.uppercase() }}, $dist")
+        speak(NavText.t(R.string.nav_join_speak, GpxNav.joinRouteSpeak(dir).replaceFirstChar { it.uppercase() }, dist))
     }
 
     private fun dirPhrase(dir: GpxNav.TurnDir): String = when (dir) {
-        GpxNav.TurnDir.LEFT -> "turn left"
-        GpxNav.TurnDir.RIGHT -> "turn right"
-        GpxNav.TurnDir.SHARP_LEFT -> "make a sharp left"
-        GpxNav.TurnDir.SHARP_RIGHT -> "make a sharp right"
-        GpxNav.TurnDir.SLIGHT_LEFT -> "keep left"
-        GpxNav.TurnDir.SLIGHT_RIGHT -> "keep right"
-        GpxNav.TurnDir.UTURN -> "make a U-turn"
-        GpxNav.TurnDir.ROUNDABOUT -> "enter the roundabout"
-        GpxNav.TurnDir.MERGE_LEFT -> "merge left"
-        GpxNav.TurnDir.MERGE_RIGHT -> "merge right"
-        GpxNav.TurnDir.FORK_LEFT -> "keep left at the fork"
-        GpxNav.TurnDir.FORK_RIGHT -> "keep right at the fork"
-        GpxNav.TurnDir.ARRIVE -> "you have arrived"
-        GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> "continue straight"
+        GpxNav.TurnDir.LEFT -> NavText.t(R.string.nav_g_left)
+        GpxNav.TurnDir.RIGHT -> NavText.t(R.string.nav_g_right)
+        GpxNav.TurnDir.SHARP_LEFT -> NavText.t(R.string.nav_p_sharp_left)
+        GpxNav.TurnDir.SHARP_RIGHT -> NavText.t(R.string.nav_p_sharp_right)
+        GpxNav.TurnDir.SLIGHT_LEFT -> NavText.t(R.string.nav_p_keep_left)
+        GpxNav.TurnDir.SLIGHT_RIGHT -> NavText.t(R.string.nav_p_keep_right)
+        GpxNav.TurnDir.UTURN -> NavText.t(R.string.nav_p_uturn)
+        GpxNav.TurnDir.ROUNDABOUT -> NavText.t(R.string.nav_p_roundabout)
+        GpxNav.TurnDir.MERGE_LEFT -> NavText.t(R.string.nav_p_merge_left)
+        GpxNav.TurnDir.MERGE_RIGHT -> NavText.t(R.string.nav_p_merge_right)
+        GpxNav.TurnDir.FORK_LEFT -> NavText.t(R.string.nav_p_fork_left)
+        GpxNav.TurnDir.FORK_RIGHT -> NavText.t(R.string.nav_p_fork_right)
+        GpxNav.TurnDir.ARRIVE -> NavText.t(R.string.nav_arrived)
+        GpxNav.TurnDir.STRAIGHT, GpxNav.TurnDir.CONTINUE -> NavText.t(R.string.nav_p_straight)
     }
 
     fun speak(text: String) {

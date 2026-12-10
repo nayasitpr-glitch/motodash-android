@@ -186,7 +186,7 @@ class HudViewActivity : AppCompatActivity() {
             findViewById<View>(R.id.hud_controls).visibility =
                 if (fullscreen) View.GONE else View.VISIBLE
             findViewById<View>(R.id.hud_toggle_controls).visibility = View.VISIBLE
-            titleView.text = "Dash view"
+            titleView.text = getString(R.string.hv_title)
         }
     }
 
@@ -203,7 +203,7 @@ class HudViewActivity : AppCompatActivity() {
         } catch (e: Exception) {
             gpxPreview = false
             LogBus.log("[HUD] inflate map chrome failed: $e")
-            Toast.makeText(this, "Map UI failed to open", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hv_map_failed, Toast.LENGTH_LONG).show()
             return
         }
         gpxHost.addView(
@@ -227,7 +227,7 @@ class HudViewActivity : AppCompatActivity() {
             gpxPreview = false
             try { ui.release() } catch (_: Exception) {}
             gpxHost.removeAllViews()
-            Toast.makeText(this, "Could not load map — try again from Map hub", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.hv_map_load_failed, Toast.LENGTH_LONG).show()
             return
         }
         gpxUi = ui
@@ -288,7 +288,7 @@ class HudViewActivity : AppCompatActivity() {
         }
         if (on) {
             insetsController.hide(SafeInsets.BARS)
-            Toast.makeText(this, "Fullscreen — press Back to exit", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hv_fullscreen, Toast.LENGTH_SHORT).show()
         } else {
             insetsController.show(SafeInsets.BARS)
         }
@@ -301,7 +301,7 @@ class HudViewActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - noSessionToastAt > 3000) {
                 noSessionToastAt = now
-                Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.clock_fix_not_connected, Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -356,12 +356,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun key(code: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hv_aa_needs_bike, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.keySink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.clock_fix_not_connected, Toast.LENGTH_SHORT).show()
         } else {
             sink(code)
         }
@@ -369,12 +369,12 @@ class HudViewActivity : AppCompatActivity() {
 
     private fun scroll(delta: Int) {
         if (gpxPreview) {
-            Toast.makeText(this, "AA controls need a bike connection", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.hv_aa_needs_bike, Toast.LENGTH_SHORT).show()
             return
         }
         val sink = AaVideoBridge.scrollSink
         if (sink == null) {
-            Toast.makeText(this, "Connect to the bike first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.clock_fix_not_connected, Toast.LENGTH_SHORT).show()
         } else {
             sink(delta)
         }

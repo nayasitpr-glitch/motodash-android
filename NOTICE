@@ -96,6 +96,18 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     coordinates from maps links (following short-link redirects) or falls back
     to the place name and address. MainActivity, GpxActivity and GpxDashUi
     accept these links in their search boxes as well.
+  * Thai translation (8.4): values-th/ copies of every upstream string file,
+    the trips_day_summary plural and the tl_dirs array, and Thai in
+    locales_config.xml. Text that was written in Kotlin moved to new string
+    files (motodash_nav_strings.xml, motodash_ui_strings.xml,
+    motodash_money.xml) with Thai versions: the map screen (GpxDashUi), turn
+    cues and spoken prompts (GpxNav, GpxVoice, through the new NavText object
+    set up in OpenCfMotoApp), nearby-search category names, handlebar action
+    and gesture names (ButtonMap), and dialogs/toasts in ButtonMappingActivity,
+    SetupActivity, MainActivity, GarageActivity, HudViewActivity, GpxActivity,
+    DependencyPrompt, TripActivity, ControlsActivity, ManualWifiPairing and a
+    few others. Costs show the currency from money_unit (€ in English, ฿ in
+    Thai) in MaintenanceActivity and YearInReview.
 
 ================================================================================
 

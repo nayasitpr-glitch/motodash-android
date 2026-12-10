@@ -10,6 +10,7 @@ import org.maplibre.android.MapLibre
 class OpenCfMotoApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        NavText.init(this) // MotoDash: turn-cue text in the app language
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
         } catch (_: Exception) {

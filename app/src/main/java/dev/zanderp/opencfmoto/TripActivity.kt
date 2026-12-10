@@ -91,12 +91,12 @@ class TripActivity : AppCompatActivity() {
             return
         }
         if (!recorder.gpsAvailable()) {
-            gpsView.text = "GPS is off"
-            if (!silent) Toast.makeText(this, "Turn on GPS/Location to record", Toast.LENGTH_LONG).show()
+            gpsView.text = getString(R.string.tr_gps_off)
+            if (!silent) Toast.makeText(this, R.string.tr_turn_on_gps, Toast.LENGTH_LONG).show()
             return
         }
         if (!recorder.start() && !silent) {
-            Toast.makeText(this, "Couldn't start GPS", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.tr_gps_failed, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -126,7 +126,7 @@ class TripActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == REQ_LOCATION) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) tryStart()
-            else Toast.makeText(this, "Location permission is required for the trip HUD", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, R.string.tr_need_location, Toast.LENGTH_LONG).show()
         }
     }
 

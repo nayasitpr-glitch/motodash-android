@@ -237,17 +237,17 @@ class GpxNav(
                 val distFromRider = (d - startDist).coerceAtLeast(0.0)
                 val distLabel = formatDistance(distFromRider, units)
                 val dirWord = when (dir) {
-                    TurnDir.LEFT -> "turn left"
-                    TurnDir.RIGHT -> "turn right"
-                    TurnDir.SHARP_LEFT -> "sharp left"
-                    TurnDir.SHARP_RIGHT -> "sharp right"
-                    else -> "continue"
+                    TurnDir.LEFT -> NavText.t(R.string.nav_g_left)
+                    TurnDir.RIGHT -> NavText.t(R.string.nav_g_right)
+                    TurnDir.SHARP_LEFT -> NavText.t(R.string.nav_g_sharp_left)
+                    TurnDir.SHARP_RIGHT -> NavText.t(R.string.nav_g_sharp_right)
+                    else -> NavText.t(R.string.nav_g_continue)
                 }
                 val short = when (dir) {
-                    TurnDir.LEFT -> "← Left"
-                    TurnDir.RIGHT -> "Right →"
-                    TurnDir.SHARP_LEFT -> "←← Sharp"
-                    TurnDir.SHARP_RIGHT -> "Sharp →→"
+                    TurnDir.LEFT -> NavText.t(R.string.nav_s_left)
+                    TurnDir.RIGHT -> NavText.t(R.string.nav_s_right)
+                    TurnDir.SHARP_LEFT -> NavText.t(R.string.nav_s_sharp_left)
+                    TurnDir.SHARP_RIGHT -> NavText.t(R.string.nav_s_sharp_right)
                     else -> "↑"
                 }
                 return TurnCue(
@@ -255,7 +255,7 @@ class GpxNav(
                     distanceAlongM = d,
                     distanceFromRiderM = distFromRider,
                     dir = dir,
-                    speak = "In $distLabel, $dirWord",
+                    speak = NavText.t(R.string.nav_in, distLabel, dirWord),
                     shortLabel = "$short · $distLabel",
                     instr = dirWord,
                 )
@@ -294,7 +294,7 @@ class GpxNav(
                 distanceAlongM = cumDistM.getOrElse(idx) { startDist },
                 distanceFromRiderM = distFromRider,
                 dir = dir,
-                speak = "In $distLabel, $instr",
+                speak = NavText.t(R.string.nav_in, distLabel, instr),
                 shortLabel = buildString {
                     append(arrowFor(dir))
                     if (road != null) append(" ").append(road)
@@ -398,28 +398,28 @@ class GpxNav(
 
         /** Short HUD label while walking/riding back onto the route. */
         fun joinRouteWord(dir: TurnDir): String = when (dir) {
-            TurnDir.LEFT -> "Turn left"
-            TurnDir.RIGHT -> "Turn right"
-            TurnDir.SHARP_LEFT -> "Sharp left"
-            TurnDir.SHARP_RIGHT -> "Sharp right"
-            TurnDir.SLIGHT_LEFT -> "Bear left"
-            TurnDir.SLIGHT_RIGHT -> "Bear right"
-            TurnDir.UTURN -> "Turn around"
-            TurnDir.STRAIGHT, TurnDir.CONTINUE -> "Go ahead"
-            else -> "To route"
+            TurnDir.LEFT -> NavText.t(R.string.gx_m_left)
+            TurnDir.RIGHT -> NavText.t(R.string.gx_m_right)
+            TurnDir.SHARP_LEFT -> NavText.t(R.string.gx_m_sharp_left)
+            TurnDir.SHARP_RIGHT -> NavText.t(R.string.gx_m_sharp_right)
+            TurnDir.SLIGHT_LEFT -> NavText.t(R.string.nav_j_bear_left)
+            TurnDir.SLIGHT_RIGHT -> NavText.t(R.string.nav_j_bear_right)
+            TurnDir.UTURN -> NavText.t(R.string.nav_j_uturn)
+            TurnDir.STRAIGHT, TurnDir.CONTINUE -> NavText.t(R.string.nav_j_ahead)
+            else -> NavText.t(R.string.nav_j_route)
         }
 
         /** Spoken cue while off the road / joining the route. */
         fun joinRouteSpeak(dir: TurnDir): String = when (dir) {
-            TurnDir.LEFT -> "turn left toward the route"
-            TurnDir.RIGHT -> "turn right toward the route"
-            TurnDir.SHARP_LEFT -> "sharp left toward the route"
-            TurnDir.SHARP_RIGHT -> "sharp right toward the route"
-            TurnDir.SLIGHT_LEFT -> "bear left toward the route"
-            TurnDir.SLIGHT_RIGHT -> "bear right toward the route"
-            TurnDir.UTURN -> "turn around toward the route"
-            TurnDir.STRAIGHT, TurnDir.CONTINUE -> "go ahead to the route"
-            else -> "head to the route"
+            TurnDir.LEFT -> NavText.t(R.string.nav_js_left)
+            TurnDir.RIGHT -> NavText.t(R.string.nav_js_right)
+            TurnDir.SHARP_LEFT -> NavText.t(R.string.nav_js_sharp_left)
+            TurnDir.SHARP_RIGHT -> NavText.t(R.string.nav_js_sharp_right)
+            TurnDir.SLIGHT_LEFT -> NavText.t(R.string.nav_js_bear_left)
+            TurnDir.SLIGHT_RIGHT -> NavText.t(R.string.nav_js_bear_right)
+            TurnDir.UTURN -> NavText.t(R.string.nav_js_uturn)
+            TurnDir.STRAIGHT, TurnDir.CONTINUE -> NavText.t(R.string.nav_js_ahead)
+            else -> NavText.t(R.string.nav_js_head)
         }
 
         /** Off-route distance above which we guide by compass toward the snap point. */
@@ -448,44 +448,57 @@ class GpxNav(
             }
         }
 
+        // MotoDash: phrases from resources so turn cues follow the app language (PLAN 8.4).
         fun instruction(type: String, modifier: String?, road: String?, exit: Int?): String {
             val m = modifier?.lowercase()
-            val onto = if (road != null) " onto $road" else ""
+            val onto = if (road != null) NavText.t(R.string.nav_onto, road) else ""
+            val mw = modWord(m)
             return when (type.lowercase()) {
-                "roundabout", "rotary", "roundabout turn" ->
-                    if (exit != null) "at the roundabout take exit $exit$onto"
-                    else "at the roundabout${modWord(m)?.let { ", $it" } ?: ""}$onto"
-                "merge" -> "merge${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "fork" -> "keep ${sideWord(m) ?: "ahead"}$onto"
-                "on ramp" -> "take the ramp${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "off ramp" -> "take the exit${modWord(m)?.let { " $it" } ?: ""}$onto"
-                "end of road" -> "turn ${sideWord(m) ?: "ahead"}$onto"
-                "new name", "continue" -> if (road != null) "continue onto $road" else "continue straight"
-                "arrive" -> "you have arrived"
+                "roundabout", "rotary", "roundabout turn" -> when {
+                    exit != null -> NavText.t(R.string.nav_rb_exit, exit, onto)
+                    mw != null -> NavText.t(R.string.nav_rb_dir, mw, onto)
+                    else -> NavText.t(R.string.nav_rb, onto)
+                }
+                "merge" -> if (mw != null) NavText.t(R.string.nav_merge_dir, mw, onto)
+                    else NavText.t(R.string.nav_merge, onto)
+                "fork" -> when {
+                    m?.contains("left") == true -> NavText.t(R.string.nav_keep_left, onto)
+                    m?.contains("right") == true -> NavText.t(R.string.nav_keep_right, onto)
+                    else -> NavText.t(R.string.nav_keep_ahead, onto)
+                }
+                "on ramp" -> if (mw != null) NavText.t(R.string.nav_ramp_dir, mw, onto)
+                    else NavText.t(R.string.nav_ramp, onto)
+                "off ramp" -> if (mw != null) NavText.t(R.string.nav_exit_dir, mw, onto)
+                    else NavText.t(R.string.nav_exit, onto)
+                "end of road" -> sideWord(m)?.let { NavText.t(R.string.nav_turn, it, onto) }
+                    ?: NavText.t(R.string.nav_turn_ahead, onto)
+                "new name", "continue" -> if (road != null) NavText.t(R.string.nav_continue_onto, road)
+                    else NavText.t(R.string.nav_continue, "")
+                "arrive" -> NavText.t(R.string.nav_arrived)
                 else -> when (m) {
-                    "uturn" -> "make a U-turn$onto"
-                    null, "straight" -> "continue straight$onto"
-                    else -> "turn ${modWord(m)}$onto"
+                    "uturn" -> NavText.t(R.string.nav_uturn, onto)
+                    null, "straight" -> NavText.t(R.string.nav_continue, onto)
+                    else -> NavText.t(R.string.nav_turn, mw ?: m, onto)
                 }
             }
         }
 
         private fun modWord(m: String?): String? = when (m) {
-            "sharp left" -> "sharp left"
-            "sharp right" -> "sharp right"
-            "slight left" -> "slight left"
-            "slight right" -> "slight right"
-            "left" -> "left"
-            "right" -> "right"
-            "straight" -> "straight"
-            "uturn" -> "around"
+            "sharp left" -> NavText.t(R.string.nav_w_sharp_left)
+            "sharp right" -> NavText.t(R.string.nav_w_sharp_right)
+            "slight left" -> NavText.t(R.string.nav_w_slight_left)
+            "slight right" -> NavText.t(R.string.nav_w_slight_right)
+            "left" -> NavText.t(R.string.nav_w_left)
+            "right" -> NavText.t(R.string.nav_w_right)
+            "straight" -> NavText.t(R.string.nav_w_straight)
+            "uturn" -> NavText.t(R.string.nav_w_around)
             else -> null
         }
 
         private fun sideWord(m: String?): String? = when {
             m == null -> null
-            m.contains("left") -> "left"
-            m.contains("right") -> "right"
+            m.contains("left") -> NavText.t(R.string.nav_w_left)
+            m.contains("right") -> NavText.t(R.string.nav_w_right)
             else -> null
         }
 
@@ -565,20 +578,20 @@ class GpxNav(
         fun roundedSpokenDistance(metres: Double, units: MapUnits): String = when (units) {
             MapUnits.IMPERIAL -> {
                 val miles = metres / 1609.344
-                if (miles >= 0.2) String.format("%.1f miles", miles)
+                if (miles >= 0.2) NavText.t(R.string.nav_sp_mi, String.format("%.1f", miles))
                 else {
                     val ft = metres * 3.28084
                     val steps = intArrayOf(50, 100, 150, 200, 300, 500, 800, 1000, 1500)
                     val r = steps.firstOrNull { it >= ft } ?: ((Math.round(ft / 500.0) * 500).toInt())
-                    "$r feet"
+                    NavText.t(R.string.nav_sp_ft, r)
                 }
             }
             MapUnits.METRIC -> {
-                if (metres >= 1000) String.format("%.1f kilometers", metres / 1000.0)
+                if (metres >= 1000) NavText.t(R.string.nav_sp_km, String.format("%.1f", metres / 1000.0))
                 else {
                     val steps = intArrayOf(50, 100, 150, 200, 300, 400, 500, 700, 800)
                     val r = steps.firstOrNull { it >= metres } ?: ((Math.round(metres / 100.0) * 100).toInt())
-                    "$r meters"
+                    NavText.t(R.string.nav_sp_m, r)
                 }
             }
         }
@@ -644,20 +657,20 @@ class GpxNav(
         ): String {
             if (p == null) return ""
             val tot = formatDistance(totalM, units)
-            val off = if (p.offTrackM > 40) "OFF ${formatDistance(p.offTrackM, units)}" else ""
+            val off = if (p.offTrackM > 40) NavText.t(R.string.nav_hud_off, formatDistance(p.offTrackM, units)) else ""
             val grade = p.gradePct?.let { g ->
                 if (abs(g) >= 2) String.format("%+d%%", g.roundToInt()) else ""
             } ?: ""
-            val avg = if (avgKmh >= 1f) "avg ${formatSpeed(avgKmh, units)}" else ""
+            val avg = if (avgKmh >= 1f) NavText.t(R.string.nav_hud_avg, formatSpeed(avgKmh, units)) else ""
             val wpt = if (showNextStop) {
                 p.nextWaypoint?.let { w ->
-                    val n = w.name?.takeIf { it.isNotBlank() } ?: "wpt"
+                    val n = w.name?.takeIf { it.isNotBlank() } ?: NavText.t(R.string.nav_hud_wpt)
                     val d = p.nextWaypointM?.let { formatDistance(it, units) } ?: ""
                     "→ $n $d"
                 } ?: ""
             } else ""
             return listOfNotNull(
-                "Route · $tot".takeIf { totalM > 0 },
+                NavText.t(R.string.nav_hud_route, tot).takeIf { totalM > 0 },
                 off.takeIf { it.isNotEmpty() },
                 grade.takeIf { it.isNotEmpty() },
                 avg.takeIf { it.isNotEmpty() },

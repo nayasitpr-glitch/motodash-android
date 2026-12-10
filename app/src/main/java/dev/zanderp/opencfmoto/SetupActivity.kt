@@ -288,7 +288,7 @@ class SetupActivity : AppCompatActivity() {
             }
             startActivity(Intent.createChooser(send, "Share settings JSON"))
         } catch (e: Exception) {
-            Toast.makeText(this, "Share failed: $e", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.st_share_failed, e.toString()), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -296,12 +296,12 @@ class SetupActivity : AppCompatActivity() {
         try {
             val text = contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
             if (text.isNullOrBlank()) {
-                Toast.makeText(this, "Empty file", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.st_empty_file, Toast.LENGTH_SHORT).show()
                 return
             }
             val onto = BikeMemory.lastBikeName(this) ?: "the selected bike"
             AlertDialog.Builder(this)
-                .setTitle("Import settings?")
+                .setTitle(R.string.st_import_q)
                 .setMessage(
                     "Replace bike tuning for $onto — profile, resolution, fit, power, margins, " +
                         "handlebar buttons, Control AA, non-touch, Wi‑Fi transport?\n\n" +
@@ -309,14 +309,14 @@ class SetupActivity : AppCompatActivity() {
                         "Wi‑Fi passwords are never imported."
                 )
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton("Import") { _, _ ->
+                .setPositiveButton(R.string.st_import) { _, _ ->
                     val result = SettingsBackup.importJson(this, text)
                     refreshOptions()
                     Toast.makeText(this, result.message, Toast.LENGTH_LONG).show()
                 }
                 .show()
         } catch (e: Exception) {
-            Toast.makeText(this, "Import failed: $e", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.st_import_failed, e.toString()), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -418,19 +418,19 @@ class SetupActivity : AppCompatActivity() {
     private fun setAutoConnect(on: Boolean) {
         AppSettings.setAutoConnect(this, on)
         refreshOptions()
-        Toast.makeText(this, "Auto-connect ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, onOff(R.string.st_n_autoconnect, on), Toast.LENGTH_SHORT).show()
     }
 
     private fun setAutoRecovery(on: Boolean) {
         AppSettings.setAutoRecovery(this, on)
         refreshOptions()
-        Toast.makeText(this, "Auto-recovery ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, onOff(R.string.st_n_autorecovery, on), Toast.LENGTH_SHORT).show()
     }
 
     private fun setBtClock(on: Boolean) {
         AppSettings.setBluetoothClockSync(this, on)
         refreshOptions()
-        Toast.makeText(this, "Bluetooth clock ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, onOff(R.string.st_n_btclock, on), Toast.LENGTH_SHORT).show()
     }
 
     private fun setClockLabPreset(preset: ClockLabPreset) {
@@ -454,7 +454,7 @@ class SetupActivity : AppCompatActivity() {
     private fun setKeepWifi(on: Boolean) {
         AppSettings.setKeepWifiAfterDisconnect(this, on)
         refreshOptions()
-        Toast.makeText(this, "Keep bike Wi-Fi ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, onOff(R.string.st_n_keepwifi, on), Toast.LENGTH_SHORT).show()
     }
 
     private fun setClockResync(mode: ClockResyncMode) {
@@ -467,25 +467,25 @@ class SetupActivity : AppCompatActivity() {
     private fun setLogTrips(on: Boolean) {
         AppSettings.setLogTrips(this, on)
         refreshOptions()
-        Toast.makeText(this, "Trip logging ${if (on) "on" else "off"}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, onOff(R.string.st_n_triplog, on), Toast.LENGTH_SHORT).show()
     }
 
     private fun setForceNonTouch(on: Boolean) {
         AppSettings.setForceNonTouch(this, on)
         refreshOptions()
-        toast("Disable touchscreen: ${if (on) "on" else "off"}")
+        toast(onOff(R.string.st_n_notouch, on))
     }
 
     private fun setForceTouch(on: Boolean) {
         AppSettings.setForceTouch(this, on)
         refreshOptions()
-        toast("Force touchscreen: ${if (on) "on" else "off"}")
+        toast(onOff(R.string.st_n_forcetouch, on))
     }
 
     private fun setProfileOverride(ov: ProfileOverride) {
         ProfilePrefs.set(this, ov)
         refreshOptions()
-        toast("Bike profile: ${ov.shortLabel}")
+        toast(getString(R.string.st_bike_profile, ov.shortLabel))
     }
 
     private fun setTransport(t: WifiTransport) {
@@ -516,6 +516,10 @@ class SetupActivity : AppCompatActivity() {
             Toast.LENGTH_SHORT,
         ).show()
     }
+
+    /** MotoDash: "X on/off" toast text in the app language (PLAN 8.4). */
+    private fun onOff(name: Int, on: Boolean): String =
+        getString(if (on) R.string.st_on else R.string.st_off, getString(name))
 
     private fun toast(msg: String) =
         Toast.makeText(this, "$msg (applies next connect)", Toast.LENGTH_SHORT).show()

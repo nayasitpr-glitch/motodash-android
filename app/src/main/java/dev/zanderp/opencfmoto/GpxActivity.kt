@@ -78,16 +78,16 @@ class GpxActivity : AppCompatActivity() {
         contentResolver.openInputStream(uri)?.use { input ->
             FileOutputStream(dest).use { output -> input.copyTo(output) }
         } ?: run {
-            Toast.makeText(this, "Could not read file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gp_read_failed, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         val track = runCatching { GpxParser.parse(dest) }.getOrElse {
-            Toast.makeText(this, "Invalid GPX: ${it.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.gp_invalid, it.message.toString()), Toast.LENGTH_LONG).show()
             dest.delete()
             return@registerForActivityResult
         }
         if (track.points.isEmpty() && track.waypoints.isEmpty()) {
-            Toast.makeText(this, "GPX has no track points or waypoints", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.gp_empty, Toast.LENGTH_LONG).show()
             dest.delete()
             return@registerForActivityResult
         }
@@ -109,7 +109,7 @@ class GpxActivity : AppCompatActivity() {
         corridorBtn.isEnabled = track.points.isNotEmpty()
         offlineTrackBtn.isEnabled = track.points.isNotEmpty() && !offlineBusy
         corridorPois = emptyList()
-        progressLabel.text = "GPX ready — Open on map, or Project to bike when connected."
+        progressLabel.text = getString(R.string.gp_ready)
         progressBar.isVisible = false
         MapPlaces.pushHistory(
             this,
@@ -117,7 +117,7 @@ class GpxActivity : AppCompatActivity() {
         )
         refreshLists()
         LogBus.log("→ GPX loaded: $displayName (${track.points.size} points)")
-        Toast.makeText(this, "GPX loaded — tap Open GPX on map", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, R.string.gp_loaded, Toast.LENGTH_LONG).show()
     }
 
     private val importMapLauncher = registerForActivityResult(
@@ -128,7 +128,7 @@ class GpxActivity : AppCompatActivity() {
             contentResolver.openInputStream(uri)?.bufferedReader()?.readText()
         }.getOrNull()
         if (text.isNullOrBlank()) {
-            Toast.makeText(this, "Could not read file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gp_read_failed, Toast.LENGTH_SHORT).show()
             return@registerForActivityResult
         }
         val result = MapDataBackup.importJson(this, text)
@@ -193,13 +193,13 @@ class GpxActivity : AppCompatActivity() {
             MapPlaces.clearParked(this)
             refreshSettingsUi()
             refreshLists()
-            Toast.makeText(this, "Parked spot cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gx_parked_cleared, Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.gpx_set_home_hub).setOnClickListener {
             ensureLocationPermission()
             val near = lastKnown()
             if (near == null) {
-                Toast.makeText(this, "Need a GPS fix to set Home", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.gp_need_fix_home, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             MapPlaces.setHome(
@@ -208,7 +208,7 @@ class GpxActivity : AppCompatActivity() {
             )
             refreshSettingsUi()
             refreshLists()
-            Toast.makeText(this, "Home saved", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.gp_home_saved, Toast.LENGTH_SHORT).show()
         }
         findViewById<MaterialButton>(R.id.gpx_go_home_hub).setOnClickListener {
             val home = MapPlaces.home(this) ?: return@setOnClickListener
@@ -250,7 +250,7 @@ class GpxActivity : AppCompatActivity() {
         for (chip in NominatimSearch.POI_CHIPS) {
             chips.addView(
                 Chip(this).apply {
-                    text = chip.label
+                    text = NavText.poi(chip.label)
                     isClickable = true
                     isCheckable = false
                     setOnClickListener { runPoi(chip) }
@@ -1012,7 +1012,7 @@ class GpxActivity : AppCompatActivity() {
         }
         resultsBox.removeAllViews()
         resultsBox.addView(TextView(this).apply {
-            text = getString(R.string.gpx_finding_poi, chip.label)
+            text = getString(R.string.gpx_finding_poi, NavText.poi(chip.label))
             setTextColor(ContextCompat.getColor(this@GpxActivity, R.color.text_secondary))
         })
         val units = MapPrefs.units(this)
