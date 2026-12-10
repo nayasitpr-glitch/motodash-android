@@ -63,10 +63,13 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var riCallsBtn: Button
     private lateinit var riSongsBtn: Button
     private val riMsgButtons = mutableMapOf<String, Button>()
+    private lateinit var mnStatus: TextView
+    private lateinit var mnStopBtn: Button
     private val riDemo = Handler(Looper.getMainLooper())
     private val obdTick = object : Runnable {
         override fun run() {
             showObdStatus()
+            showNavStatus()   // MotoDash: the trip ends by itself on arrival
             obdStatus.postDelayed(this, 1_000)
         }
     }
@@ -157,6 +160,17 @@ class MyDashActivity : AppCompatActivity() {
         obdStatus = hint("")
         cur.addView(obdStatus)
         cur.addView(hint(getString(R.string.mydash_obd_hint)))
+
+        // MotoDash: turn-by-turn on this dash instead of the map (MyDashNav)
+        cur = section(col, R.string.mn_section)
+        mnStatus = hint("").apply { setTextColor(getColor(R.color.text_primary)) }
+        cur.addView(mnStatus)
+        mnStopBtn = chip(getString(R.string.mn_stop)) { MyDashNav.stop(); refreshButtons() }.also { mark(it, false) }
+        cur.addView(row(listOf(chip(getString(R.string.mn_pick)) { GpxActivity.pickForMyDash(this) }.also { mark(it, false) }, mnStopBtn))
+            .apply { setPadding(0, dp(6), 0, 0) })
+        cur.addView(row(listOf(chip(getString(R.string.mn_try)) { tryNav(scroll) }.also { mark(it, false) }))
+            .apply { setPadding(0, dp(8), 0, 0) })
+        cur.addView(hint(getString(R.string.mn_hint)))
 
         // MotoDash: incoming calls, chat messages and the playing song over the dash (RideInfoListener)
         cur = section(col, R.string.ri_section)
@@ -286,6 +300,7 @@ class MyDashActivity : AppCompatActivity() {
         if (isFinishing && MyDashGps.demo && !GpxSession.dashOnly) MyDashGps.demo = false
         riDemo.removeCallbacksAndMessages(null)
         RideInfo.demoEnd()
+        MyDashNav.demoEnd()
         super.onDestroy()
     }
 
@@ -453,6 +468,19 @@ class MyDashActivity : AppCompatActivity() {
         val songs = MyDashPrefs.infoSongs(this)
         riSongsBtn.text = getString(if (songs) R.string.ri_songs_on else R.string.ri_songs_off)
         mark(riSongsBtn, songs)
+        showNavStatus()
+    }
+
+    private fun showNavStatus() {
+        val going = MyDashNav.dest
+        mnStatus.text = if (going == null) getString(R.string.mn_idle) else getString(R.string.mn_going, going.name)
+        mnStopBtn.visibility = if (going == null) View.GONE else View.VISIBLE
+    }
+
+    /** "Show on the preview": a right turn, a left turn and the arrival on the dash above. */
+    private fun tryNav(scroll: ScrollView) {
+        scroll.smoothScrollTo(0, 0)
+        MyDashNav.demo(listOf(getString(R.string.mn_demo_road1), getString(R.string.mn_demo_road2), getString(R.string.mn_demo_dest)))
     }
 
     /** "Try it": a made-up call, then a message, then a song on the preview, as the bike would show them. */

@@ -46,10 +46,15 @@ object DashPack {
     val BINDS = setOf(
         "speed", "bike_speed", "rpm", "coolant", "throttle", "volt", "load", "intake", "baro", "absolute_load", "relative_throttle",
         "clock", "trip_km", "avg_kmh", "max_kmh", "phone_battery", "altitude", "heading", "outside", "next_turn_m",
-        BIND_TRACK,
+        BIND_TRACK, BIND_TURN_DIST, BIND_TURN_ROAD,
     )
     /** MotoDash: text bound to this shows the playing song ([DashPackRenderer.Data.trackText]); gauges get no value from it. */
     const val BIND_TRACK = "track"
+    /** MotoDash: text bound to these shows the distance to the next turn ("250 m") and the road you turn onto. */
+    const val BIND_TURN_DIST = "turn_dist"
+    const val BIND_TURN_ROAD = "turn_road"
+    /** MotoDash: binds that are words, not numbers (shown as they are, no unit; "missing" while there is none). */
+    val WORD_BINDS = setOf(BIND_TRACK, BIND_TURN_DIST, BIND_TURN_ROAD)
     /** Fonts a pack may use: the ones the app already ships (a pack can't bring its own). */
     val FONTS = setOf(
         "archivo-black", "archivo-extrabold", "archivo-semibold", "archivo-medium", "archivo-regular",
@@ -185,6 +190,17 @@ object DashPack {
             override val live get() = false
         }
 
+        /**
+         * MotoDash: the arrow for the next turn while navigating on "My dashboard" ([MyDashNav]), in [color]; nothing
+         * while not navigating. Drawn by the app from its own turn icons, so a pack needs no pictures for it.
+         */
+        data class Maneuver(
+            val x: Float, val y: Float, val w: Float, val h: Float, val color: Int, val glow: Glow?, val alpha: Float,
+            override val turn: Turn? = null,
+        ) : Layer() {
+            override val live get() = true
+        }
+
         /** A radial mark from [r1] to [r2]. */
         data class Mark(val r1: Float, val r2: Float, val width: Float, val color: Int)
 
@@ -287,6 +303,10 @@ object DashPack {
         fun optImg(key: String): String? = if (l.has(key)) img(key) else null
         return when (val type = l.optString("type")) {
             "image" -> Layer.Image(img("src"), num(l, "x"), num(l, "y"), pos(l, "w"), pos(l, "h"), alpha(l), turn(l))
+            "maneuver" -> Layer.Maneuver(
+                num(l, "x"), num(l, "y"), pos(l, "w"), pos(l, "h"), color(l.optString("color", "#FFFFFFFF")),
+                glow(l.optJSONObject("glow")), alpha(l), turn(l),
+            )
             "text" -> {
                 val bind = l.optString("bind").takeIf { it.isNotEmpty() }?.also { checkBind(it) }
                 val literal = if (bind == null) l.optString("text").takeIf { it.isNotEmpty() }

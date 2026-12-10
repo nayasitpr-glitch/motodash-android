@@ -647,6 +647,14 @@ class GpxActivity : AppCompatActivity() {
 
     /** Navigate to a searched place. [toBike] projects to the bike; false keeps it on the phone. */
     private fun navigateTo(place: MapPlace, toBike: Boolean = true) {
+        // MotoDash: picked for My dashboard, or the bike shows My dashboard now: guide on that dash, no map.
+        if (toBike && (intent.getBooleanExtra(EXTRA_FOR_MYDASH, false) || (GpxSession.active && GpxSession.dashOnly))) {
+            ensureLocationPermission()
+            MyDashNav.start(this, place)
+            Toast.makeText(this, getString(R.string.mn_started, place.name), Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
         if (toBike && DependencyPrompt.showForConnect(this, forScan = false)) return
         ensureLocationPermission()
         ProjectionHolder.projection?.let { try { it.stop() } catch (_: Exception) {} }
@@ -1218,6 +1226,13 @@ class GpxActivity : AppCompatActivity() {
             ctx.startActivity(
                 Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_SEARCH, query),
             )
+        }
+
+        /** MotoDash: a place picked here ("Go") is guided on My dashboard ([MyDashNav]) instead of the map. */
+        const val EXTRA_FOR_MYDASH = "for_mydash"
+
+        fun pickForMyDash(ctx: Context) {
+            ctx.startActivity(Intent(ctx, GpxActivity::class.java).putExtra(EXTRA_FOR_MYDASH, true))
         }
     }
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: navigation on My dashboard (MyDashNav). -->
+<resources>
+    <string name="mn_section">นำทางบนหน้าปัดนี้</string>
+    <string name="mn_idle">ยังไม่ได้นำทาง</string>
+    <string name="mn_going">กำลังไป %1$s</string>
+    <string name="mn_pick">เลือกปลายทาง</string>
+    <string name="mn_stop">หยุดนำทาง</string>
+    <string name="mn_try">ลองดูบนตัวอย่าง</string>
+    <string name="mn_started">นำทางไป %1$s บนหน้าปัดของฉัน</string>
+    <string name="mn_hint">ระหว่างที่รถแสดงหน้าปัดของฉัน สถานที่ที่ค้นหาหรือแชร์มาจากแอปแผนที่จะนำทางบนหน้าปัดนี้เลย ไม่สลับไปแผนที่ วางลูกศรเลี้ยว ระยะ และชื่อถนนได้เองในตัวแต่งหน้าปัด (ปุ่มนำทาง) หน้าปัดที่ไม่มีชิ้นเหล่านี้จะขึ้นการ์ดบอกทางที่มุมซ้ายบน เสียงบอกทางใช้ค่าเดียวกับแผนที่</string>
+    <string name="mn_demo_road1">ถ.ราชดำเนิน</string>
+    <string name="mn_demo_road2">ถ.พระอาทิตย์</string>
+    <string name="mn_demo_dest">ร้านกาแฟริมน้ำ</string>
+</resources>

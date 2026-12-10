@@ -83,6 +83,7 @@ class DashEditorActivity : AppCompatActivity() {
     private val pics = HashMap<String, Bitmap?>()
     /** What a song piece shows in the editor (the bike shows the real song). */
     private val songSample by lazy { getString(R.string.de_song_sample) }
+    private val roadSample by lazy { getString(R.string.de_turn_road_sample) }
     /** Design as it was before the text box started changing it (one undo step per edit, not per letter). */
     private var typingFrom: String? = null
     /** Picture piece whose picture is being replaced (index), or -1 for a new picture piece. */
@@ -205,6 +206,7 @@ class DashEditorActivity : AppCompatActivity() {
         tools.addView(tool(R.drawable.ic_ln_bulb, R.string.de_add_lamp) { add(DashDesign.Kind.LAMP) })
         tools.addView(tool(R.drawable.ic_ln_text, R.string.de_add_text) { add(DashDesign.Kind.TEXT) })
         tools.addView(tool(R.drawable.ic_ln_music, R.string.de_add_song) { add(DashDesign.Kind.SONG) })
+        tools.addView(tool(R.drawable.ic_ln_turn, R.string.de_add_nav) { addNav() })
         tools.addView(tool(R.drawable.ic_ln_photo, R.string.de_add_image) { add(DashDesign.Kind.IMAGE) })
         tools.addView(tool(R.drawable.ic_ln_bg, R.string.de_background) { select(null) })
         tools.addView(tool(R.drawable.ic_ln_list, R.string.de_layers) { showLayers() })
@@ -315,6 +317,25 @@ class DashEditorActivity : AppCompatActivity() {
         sel = p
         board.invalidate()
         refreshProps()
+    }
+
+    /** Navigation pieces: all three together, or one of them. */
+    private fun addNav() {
+        val kinds = listOf(DashDesign.Kind.TURN, DashDesign.Kind.TURN_DIST, DashDesign.Kind.TURN_ROAD)
+        val names = arrayOf(getString(R.string.de_nav_set)) + kinds.map { getString(kindName(it)) }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.de_add_nav)
+            .setItems(names) { _, i ->
+                if (i > 0) { add(kinds[i - 1]); return@setItems }
+                val set = DashDesign.navSet()
+                if (design.pieces.size + set.size > DashDesign.MAX_PIECES) {
+                    toast(getString(R.string.de_too_many, DashDesign.MAX_PIECES)); return@setItems
+                }
+                edit { design.pieces += set }
+                select(set.first())
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun add(kind: DashDesign.Kind) {
@@ -453,7 +474,7 @@ class DashEditorActivity : AppCompatActivity() {
 
     /** Readings for the preview: still values, or a ride for "Test run"; a selected warning lamp is shown lit. */
     private fun sample(): DashPackRenderer.Data {
-        val d = DashDesignStore.sample(if (demo) (SystemClock.elapsedRealtime() - demoStart) / 1000.0 else null, songSample)
+        val d = DashDesignStore.sample(if (demo) (SystemClock.elapsedRealtime() - demoStart) / 1000.0 else null, songSample, roadSample)
         val p = sel
         return if (!demo && p != null && p.kind == DashDesign.Kind.LAMP) DashDesignStore.withValue(d, p.bind, p.threshold.toDouble()) else d
     }
@@ -661,7 +682,7 @@ class DashEditorActivity : AppCompatActivity() {
                             val l = local(p, x, y)
                             var nw = max(MIN_SIDE, abs(l.x) * 2f); var nh = max(MIN_SIDE, abs(l.y) * 2f)
                             when (p.kind) {
-                                DashDesign.Kind.RING, DashDesign.Kind.NEEDLE, DashDesign.Kind.LAMP -> { val n = max(nw, nh); nw = n; nh = n }
+                                DashDesign.Kind.RING, DashDesign.Kind.NEEDLE, DashDesign.Kind.LAMP, DashDesign.Kind.TURN -> { val n = max(nw, nh); nw = n; nh = n }
                                 DashDesign.Kind.IMAGE -> { val r = w0 / h0; if (nw / nh > r) nh = nw / r else nw = nh * r }
                                 else -> {}
                             }
@@ -805,7 +826,7 @@ class DashEditorActivity : AppCompatActivity() {
         if (p.locked) card.addView(note(getString(R.string.de_locked_hint)))
         val gauge = p.kind == DashDesign.Kind.NEEDLE || p.kind == DashDesign.Kind.RING || p.kind == DashDesign.Kind.BAR
         val lamp = p.kind == DashDesign.Kind.LAMP
-        val text = p.kind == DashDesign.Kind.NUMBER || p.kind == DashDesign.Kind.TEXT || p.kind == DashDesign.Kind.SONG
+        val text = p.kind == DashDesign.Kind.NUMBER || p.kind == DashDesign.Kind.TEXT || p.kind in DashDesign.WORD_KINDS
 
         if (p.kind == DashDesign.Kind.NUMBER || gauge || lamp) {
             val list = DashDesign.READINGS.filter { !(gauge || lamp) || it.gauge }
@@ -848,7 +869,9 @@ class DashEditorActivity : AppCompatActivity() {
         // colours
         if (p.kind != DashDesign.Kind.IMAGE && !lamp) {
             card.addView(colorRow(R.string.de_p_color, { p.color }) { p.color = it ?: p.color })
-            if (p.kind != DashDesign.Kind.BAR) card.addView(colorRow(R.string.de_p_color2, { p.color2 }, allowNone = true) { p.color2 = it })
+            if (p.kind != DashDesign.Kind.BAR && p.kind != DashDesign.Kind.TURN) {
+                card.addView(colorRow(R.string.de_p_color2, { p.color2 }, allowNone = true) { p.color2 = it })
+            }
             if (gauge) card.addView(colorRow(R.string.de_p_track, { p.track }) { p.track = it ?: p.track })
             if (p.kind == DashDesign.Kind.NEEDLE) {
                 card.addView(colorRow(R.string.de_p_needle, { p.needle }) { p.needle = it ?: p.needle })
@@ -862,11 +885,13 @@ class DashEditorActivity : AppCompatActivity() {
                 card.addView(slider(R.string.de_p_size, 40f, 600f, p.w, this::px) { v -> setCentred(p, v, v) })
             DashDesign.Kind.LAMP ->
                 card.addView(slider(R.string.de_p_size, 16f, 240f, p.w, this::px) { v -> setCentred(p, v, v) })
+            DashDesign.Kind.TURN ->
+                card.addView(slider(R.string.de_p_size, 24f, 320f, p.w, this::px) { v -> setCentred(p, v, v) })
             DashDesign.Kind.IMAGE -> {
                 val r = p.w / max(1f, p.h)
                 card.addView(slider(R.string.de_p_size, 16f, 1200f, p.w, this::px) { v -> setCentred(p, v, v / r) })
             }
-            DashDesign.Kind.NUMBER, DashDesign.Kind.TEXT, DashDesign.Kind.SONG -> {
+            DashDesign.Kind.NUMBER, DashDesign.Kind.TEXT, DashDesign.Kind.SONG, DashDesign.Kind.TURN_DIST, DashDesign.Kind.TURN_ROAD -> {
                 card.addView(slider(R.string.de_p_size, 12f, 400f, p.h, this::px) { v -> setCentred(p, p.w, v) })
                 card.addView(slider(R.string.de_p_width, 20f, 800f, p.w, this::px) { v -> setCentred(p, v, p.h) })
             }
@@ -891,7 +916,7 @@ class DashEditorActivity : AppCompatActivity() {
             card.addView(slider(R.string.de_p_outline, 0f, 12f, p.stroke, this::offOrPx) { v -> p.stroke = if (v < 0.25f) 0f else v })
             if (p.stroke > 0f) card.addView(colorRow(R.string.de_p_outline_color, { p.strokeColor }) { p.strokeColor = it ?: p.strokeColor })
         }
-        if (text || p.kind == DashDesign.Kind.IMAGE) {
+        if (text || p.kind == DashDesign.Kind.IMAGE || p.kind == DashDesign.Kind.TURN) {
             card.addView(slider(R.string.de_p_opacity, 0.05f, 1f, p.alpha, this::pct) { v -> p.alpha = v })
         }
     }
@@ -925,6 +950,9 @@ class DashEditorActivity : AppCompatActivity() {
         DashDesign.Kind.IMAGE -> R.string.de_add_image
         DashDesign.Kind.LAMP -> R.string.de_add_lamp
         DashDesign.Kind.SONG -> R.string.de_add_song
+        DashDesign.Kind.TURN -> R.string.de_add_turn
+        DashDesign.Kind.TURN_DIST -> R.string.de_add_turn_dist
+        DashDesign.Kind.TURN_ROAD -> R.string.de_add_turn_road
     }
 
     private fun kindIcon(k: DashDesign.Kind) = when (k) {
@@ -936,6 +964,7 @@ class DashEditorActivity : AppCompatActivity() {
         DashDesign.Kind.IMAGE -> R.drawable.ic_ln_photo
         DashDesign.Kind.LAMP -> R.drawable.ic_ln_bulb
         DashDesign.Kind.SONG -> R.drawable.ic_ln_music
+        DashDesign.Kind.TURN, DashDesign.Kind.TURN_DIST, DashDesign.Kind.TURN_ROAD -> R.drawable.ic_ln_turn
     }
 
     private fun iconName(icon: String) = getString(when (icon) {
@@ -980,7 +1009,8 @@ class DashEditorActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(dp(22), dp(22)))
             val detail = when (p.kind) {
                 DashDesign.Kind.TEXT -> p.text
-                DashDesign.Kind.IMAGE, DashDesign.Kind.SONG -> ""
+                DashDesign.Kind.IMAGE, DashDesign.Kind.SONG,
+                DashDesign.Kind.TURN, DashDesign.Kind.TURN_DIST, DashDesign.Kind.TURN_ROAD -> ""
                 else -> readingName(p.bind)
             }
             row.addView(TextView(this).apply {

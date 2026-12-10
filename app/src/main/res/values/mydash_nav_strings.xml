@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: navigation on My dashboard (MyDashNav). -->
+<resources>
+    <string name="mn_section">Navigation on this dash</string>
+    <string name="mn_idle">Not navigating</string>
+    <string name="mn_going">Going to %1$s</string>
+    <string name="mn_pick">Choose a destination</string>
+    <string name="mn_stop">Stop navigation</string>
+    <string name="mn_try">Show it on the preview</string>
+    <string name="mn_started">Guiding to %1$s on My dashboard</string>
+    <string name="mn_hint">While the bike shows My dashboard, a place you search or share from a maps app is guided on this dash, without switching to the map. Put the turn arrow, distance and road where you like in the dash editor (Navigation); dashes without them get a turn card at the top left. Voice prompts follow the map\'s setting.</string>
+    <string name="mn_demo_road1">Main Street</string>
+    <string name="mn_demo_road2">River Road</string>
+    <string name="mn_demo_dest">Riverside Café</string>
+</resources>

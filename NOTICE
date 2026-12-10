@@ -210,6 +210,14 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     "track" reading). Kept in memory only, never stored or sent. The editor
     now shows the bike's own status strip, and its templates keep clear of
     it. Phone, music and message line icons after Tabler Icons (MIT).
+  * Navigation on My dashboard (MyDashNav): a place picked in the map hub for
+    My dashboard, or searched / shared while the bike shows My dashboard, is
+    guided on that dash instead of switching to the map, with the map's own
+    route search, voice prompts and reroute rule. The editor gains turn
+    arrow, distance-to-turn and road-name pieces (a new "maneuver" pack layer
+    drawn from the app's turn icons, and "turn_dist" / "turn_road" text
+    bindings); dashes without them get a small turn card. Turn line icon
+    after Tabler Icons (MIT).
 
 ================================================================================
 

@@ -38,6 +38,12 @@
     <string name="de_add_lamp">Warning lamp</string>
     <string name="de_add_song">Song</string>
     <string name="de_song_sample">Song title · Artist</string>
+    <string name="de_add_nav">Navigation</string>
+    <string name="de_nav_set">All three (arrow, distance, road)</string>
+    <string name="de_add_turn">Turn arrow</string>
+    <string name="de_add_turn_dist">Distance to turn</string>
+    <string name="de_add_turn_road">Road name</string>
+    <string name="de_turn_road_sample">Main Street</string>
     <string name="de_layers">Layers</string>
     <string name="de_layers_title">Layers (top first)</string>
     <string name="de_lock">Lock in place</string>

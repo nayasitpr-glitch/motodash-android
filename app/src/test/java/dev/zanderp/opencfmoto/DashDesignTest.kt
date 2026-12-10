@@ -134,6 +134,24 @@ class DashDesignTest {
     }
 
     @Test
+    fun navPiecesShowTheTurn() {
+        val d = DashDesign.Design("n", "n").apply { pieces += DashDesign.navSet() }
+        val back = DashDesign.parse(d.toJson().toString())
+        assertEquals(listOf(DashDesign.Kind.TURN, DashDesign.Kind.TURN_DIST, DashDesign.Kind.TURN_ROAD), back.pieces.map { it.kind })
+        val layers = DashPack.parse(DashDesign.toPackJson(back).toString()).layers(false)
+        val arrow = layers.filterIsInstance<DashPack.Layer.Maneuver>().single()
+        assertEquals(0xFFD9B25C.toInt(), arrow.color)
+        val words = layers.filterIsInstance<DashPack.Layer.Text>().filter { it.bind != null }
+        assertEquals(listOf(DashPack.BIND_TURN_DIST, DashPack.BIND_TURN_ROAD), words.map { it.bind })
+        assertTrue(words.all { it.missing == "" && it.unit.isEmpty() })   // not navigating: nothing drawn
+        // the set sits clear of the bike's strip, like the templates
+        for (p in DashDesign.navSet()) assertTrue("${p.kind}", p.y + p.h <= 284f)
+        // a pack's arrow needs no colour (white) and no pictures
+        val pack = """{"format":1,"id":"a","name":"a","author":"a","version":1,"night":{"layers":[{"type":"maneuver","x":10,"y":10,"w":80,"h":80}]}}"""
+        assertEquals(0xFFFFFFFF.toInt(), DashPack.parse(pack).layers(false).filterIsInstance<DashPack.Layer.Maneuver>().single().color)
+    }
+
+    @Test
     fun templatesStayClearOfTheBikesStrip() {
         // the bike paints its own status strip over y > 326, and x > 676 below y 284 (MyDashView.SAFE_*)
         for (t in DashDesign.TEMPLATES) for (p in DashDesign.template(t, "t", t).pieces) {

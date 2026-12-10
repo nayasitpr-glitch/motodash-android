@@ -25,7 +25,12 @@ object DashDesign {
         NUMBER("number"), TEXT("text"), NEEDLE("needle"), RING("ring"), BAR("bar"), IMAGE("image"), LAMP("lamp"),
         /** The song playing on the phone ("title · artist"), empty when nothing plays. */
         SONG("song"),
+        /** Navigating on My dashboard ([MyDashNav]): the turn arrow, the distance to it and the road; empty otherwise. */
+        TURN("turn"), TURN_DIST("turn_dist"), TURN_ROAD("turn_road"),
     }
+
+    /** Pieces that show words, not a number, through a [DashPack.WORD_BINDS] bind. */
+    val WORD_KINDS = setOf(Kind.SONG, Kind.TURN_DIST, Kind.TURN_ROAD)
 
     /** Warning-lamp icons; the app draws them as pictures ([lampPic]) in the lamp's lit / unlit colour. */
     val LAMP_ICONS = listOf("temp", "battery", "bolt", "alert", "gauge", "flag")
@@ -147,7 +152,17 @@ object DashDesign {
         Kind.IMAGE -> Piece(kind, 320f, 128f, 160f, 160f)
         Kind.LAMP -> Piece(kind, 370f, 178f, 60f, 60f, bind = "coolant", color = 0xFFFF4D4D.toInt(), glow = 12f).also { lampDefaults(it) }
         Kind.SONG -> Piece(kind, 200f, 252f, 400f, 36f, font = "archivo-semibold", color = 0xFFE9EEEB.toInt())
+        Kind.TURN -> Piece(kind, 340f, 98f, 120f, 120f, color = 0xFFD9B25C.toInt())
+        Kind.TURN_DIST -> Piece(kind, 300f, 130f, 200f, 64f, font = "archivo-extrabold", color = 0xFFFFFFFF.toInt())
+        Kind.TURN_ROAD -> Piece(kind, 200f, 204f, 400f, 34f, font = "archivo-semibold", color = 0xFFE9EEEB.toInt())
     }
+
+    /** All three navigation pieces together at the top left: the arrow, the distance beside it, the road under that. */
+    fun navSet(): List<Piece> = listOf(
+        Piece(Kind.TURN, 32f, 24f, 112f, 112f, color = 0xFFD9B25C.toInt()),
+        Piece(Kind.TURN_DIST, 156f, 30f, 240f, 64f, font = "archivo-extrabold", color = 0xFFFFFFFF.toInt()),
+        Piece(Kind.TURN_ROAD, 156f, 100f, 320f, 32f, font = "archivo-semibold", color = 0xFFE9EEEB.toInt()),
+    )
 
     /** A sensible warning level for the lamp's reading (engine hot, battery low, shift light…). */
     fun lampDefaults(p: Piece) {
@@ -290,13 +305,26 @@ object DashDesign {
         val rot = norm(p.rot)
         return when (p.kind) {
             Kind.IMAGE -> p.src?.let { listOf(image(it, p.x, p.y, p.w, p.h, p.alpha, rot, p.cx, p.cy)) } ?: emptyList()
-            Kind.NUMBER, Kind.TEXT, Kind.SONG -> {
+            Kind.TURN -> listOf(JSONObject().apply {
+                put("type", "maneuver"); put("x", p.x.toDouble()); put("y", p.y.toDouble())
+                put("w", max(1f, p.w).toDouble()); put("h", max(1f, p.h).toDouble())
+                put("color", hex(p.color)); put("alpha", p.alpha.toDouble())
+                if (p.glow > 0f) put("glow", glow(p.color, p.glow))
+                turn(this, rot, p.cx, p.cy)
+            })
+            Kind.NUMBER, Kind.TEXT, Kind.SONG, Kind.TURN_DIST, Kind.TURN_ROAD -> {
                 val size = max(4f, p.h).coerceAtMost(400f)
                 listOf(JSONObject().apply {
                     put("type", "text")
                     put("x", p.cx.toDouble()); put("y", (p.y + p.h * 0.86f).toDouble())
-                    if (p.kind == Kind.SONG) {
-                        put("bind", DashPack.BIND_TRACK); put("missing", "")   // nothing playing: nothing shown
+                    if (p.kind in WORD_KINDS) {
+                        // nothing playing / not navigating: nothing shown
+                        put("bind", when (p.kind) {
+                            Kind.TURN_DIST -> DashPack.BIND_TURN_DIST
+                            Kind.TURN_ROAD -> DashPack.BIND_TURN_ROAD
+                            else -> DashPack.BIND_TRACK
+                        })
+                        put("missing", "")
                     } else if (p.kind == Kind.NUMBER) {
                         put("bind", r.id); put("decimals", r.decimals); put("missing", "--")
                         if (p.showUnit && r.unit.isNotEmpty()) { put("unit", r.unit); put("unitSize", (size * 0.32f).coerceAtLeast(4f).toDouble()) }

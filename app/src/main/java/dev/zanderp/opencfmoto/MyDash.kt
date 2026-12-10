@@ -159,6 +159,8 @@ object MyDashGps : LocationListener {
         if (demo) speedKmh else if (SystemClock.elapsedRealtime() - lastFixMs > STALE_MS) 0f else speedKmh
 
     fun hasFix(): Boolean = demo || (lastFixMs > 0 && SystemClock.elapsedRealtime() - lastFixMs < 5_000)
+    /** MotoDash: the last real fix while the dash is on ([MyDashNav] routes from it). */
+    internal fun lastFix(): Location? = last
 
     fun avgKmh(): Float = if (movingSec > 5) (distM / movingSec * 3.6).toFloat() else 0f
 
@@ -217,6 +219,7 @@ object MyDashGps : LocationListener {
         if (good) maxKmh = max(maxKmh, speedKmh)
         last = l
         lastFixMs = SystemClock.elapsedRealtime()
+        MyDashNav.onLocation(l)
     }
 
     /** Called by the views every frame; only does something in demo mode. */
@@ -283,6 +286,8 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var infoSongs = true
     private var bannerShown: RideInfo.Banner? = null
     private var bannerFrom = 0L
+    /** MotoDash: the design shows the turn itself (arrow, distance or road), so no turn card over it. */
+    private var packNav = false
     private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
     private val icons = HashMap<Int, Drawable?>()
 
@@ -331,6 +336,12 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         infoSongs = MyDashPrefs.infoSongs(context)
         pack = if (style == MyDashPrefs.STYLE_PACK) MyDashPrefs.pack(context) else null
         if (pack == null) { packStill = null; packKey = "" }
+        packNav = pack?.pack?.let { pk ->
+            (pk.night + pk.day.orEmpty()).any { l ->
+                l is DashPack.Layer.Maneuver ||
+                    (l is DashPack.Layer.Text && (l.bind == DashPack.BIND_TURN_DIST || l.bind == DashPack.BIND_TURN_ROAD))
+            }
+        } ?: false
         if (reloadBg) {
             bg = try {
                 val f = MyDashPrefs.bgFile(context)
@@ -461,7 +472,13 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             while (d < -180) d += 360
             compass = (compass + d * 0.3f + 360f) % 360f
         }
-        pack?.let { drawPack(c, it, s, k); drawRideInfo(c, s); drawStyleName(c, s); return }
+        pack?.let {
+            drawPack(c, it, s, k)
+            if (!packNav) drawNav(c, s)
+            drawRideInfo(c, s)
+            drawStyleName(c, s)
+            return
+        }
 
         c.save()
         c.translate((width - W * s) / 2f, (height - H * s) / 2f)
@@ -484,8 +501,30 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         }
         if (!onBike) drawSafeStrip(c)
         c.restore()
+        drawNav(c, s)
         drawRideInfo(c, s)
         drawStyleName(c, s)
+    }
+
+    // ── MotoDash: navigation on My dashboard ───────────────────────────────────────────────────
+
+    private fun navUnits() = if (mph) MapUnits.IMPERIAL else MapUnits.METRIC
+
+    /** The next turn ([MyDashNav]) in a card at the top left, for dashes that don't place it themselves. */
+    private fun drawNav(c: Canvas, s: Float) {
+        val q = MyDashNav.cueNow() ?: return
+        c.save()
+        c.translate((width - W * s) / 2f, (height - H * s) / 2f)
+        c.scale(s, s)
+        val gold = getColorCompat(R.color.brand_gold)
+        card(c, 24f, 16f, 404f, 124f, gold, 1f)
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = gold
+        c.drawCircle(78f, 70f, 40f, p)
+        icon(c, GpxNav.iconResFor(q.dir), 78f, 70f, 54f, getColorCompat(R.color.on_brand), 1f)
+        val road = q.road?.takeIf { it.isNotBlank() }
+        line(c, MyDashNav.distText(q.distM, navUnits()), 134f, if (road == null) 84f else 70f, 40f, Color.WHITE, true, 254f, 1f)
+        road?.let { line(c, it, 134f, 106f, 24f, 0xFFDDE3DF.toInt(), false, 254f, 1f) }
+        c.restore()
     }
 
     // ── MotoDash: calls, messages and music over any dash ──────────────────────────────────────
@@ -613,6 +652,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private fun drawPack(c: Canvas, inst: DashPackStore.Installed, s: Float, k: Float) {
         val day = !isNight()
         if (SystemClock.elapsedRealtime() % 30_000L < FRAME_MS * 2 || batteryPct < 0) readBattery()
+        val nav = MyDashNav.cueNow()
         val d = DashPackRenderer.Data(
             speedKmh = (shown / k).toDouble(),          // km/h whatever the units setting: packs label their own units
             bikeSpeedKmh = shownBike?.toDouble(),
@@ -627,6 +667,10 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             altitudeM = MyDashGps.altitude,
             headingDeg = MyDashGps.heading?.let { compass.toDouble() },
             trackText = RideInfo.trackText(),
+            turnDir = nav?.dir,
+            turnDist = nav?.let { MyDashNav.distText(it.distM, navUnits()) },
+            turnRoad = nav?.road,
+            nextTurnM = nav?.distM?.roundToInt(),
         )
         val ox = (width - W * s) / 2f
         val oy = (height - H * s) / 2f

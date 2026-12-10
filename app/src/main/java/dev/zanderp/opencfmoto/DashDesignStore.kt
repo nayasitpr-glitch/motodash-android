@@ -146,7 +146,7 @@ object DashDesignStore {
     }
 
     /** Readings for previews: still values, or a ride that speeds up and slows down ([t] seconds into it). */
-    internal fun sample(t: Double?, song: String? = null): DashPackRenderer.Data {
+    internal fun sample(t: Double?, song: String? = null, road: String? = null): DashPackRenderer.Data {
         val demo = t != null
         val s = t ?: 0.0
         val speed = if (demo) 95 + 88 * sin(s * 0.55) else 88.0
@@ -159,6 +159,10 @@ object DashDesignStore {
             tripKm = 128.4 + s * 0.03,
             phoneBatteryPct = 76, altitudeM = 142.0, headingDeg = if (demo) (s * 12) % 360 else 48.0,
             trackText = song,
+            // a right turn coming up, counting down on "Test run"
+            turnDir = road?.let { GpxNav.TurnDir.RIGHT },
+            turnDist = road?.let { MyDashNav.distText(if (demo) 300.0 - (s * 25.0) % 290.0 else 250.0, MapUnits.METRIC) },
+            turnRoad = road,
         )
     }
 

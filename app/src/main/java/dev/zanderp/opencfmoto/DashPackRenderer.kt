@@ -14,6 +14,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import java.util.Calendar
 import kotlin.math.abs
@@ -41,7 +42,19 @@ internal object DashPackRenderer {
         val outsideC: Double? = null, val nextTurnM: Int? = null,
         /** MotoDash: the playing song ("title · artist") for text bound to "track"; null = nothing playing. */
         val trackText: String? = null,
+        /** MotoDash: navigating on My dashboard ([MyDashNav]): the next turn, its distance ("250 m") and road; null = none. */
+        val turnDir: GpxNav.TurnDir? = null,
+        val turnDist: String? = null,
+        val turnRoad: String? = null,
     )
+
+    /** MotoDash: the words a [DashPack.WORD_BINDS] text shows; null = nothing right now. */
+    fun words(d: Data, bind: String?): String? = when (bind) {
+        DashPack.BIND_TRACK -> d.trackText
+        DashPack.BIND_TURN_DIST -> d.turnDist
+        DashPack.BIND_TURN_ROAD -> d.turnRoad
+        else -> null
+    }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
@@ -74,6 +87,7 @@ internal object DashPackRenderer {
                     is DashPack.Layer.Needle -> if (!still) needle(c, inst, layer, d)
                     is DashPack.Layer.Lamps -> lamps(c, inst, layer, d, still)
                     is DashPack.Layer.Ticks -> if (still) ticks(ctx, c, layer)
+                    is DashPack.Layer.Maneuver -> if (!still) maneuver(ctx, c, layer, d)
                     // The picture itself is put there by the compositor (AaWindowLayout.packScreen); here only its ground.
                     is DashPack.Layer.Screen -> if (still) { reset(); paint.color = layer.color; c.drawRect(layer.x, layer.y, layer.x + layer.w, layer.y + layer.h, paint) }
                 }
@@ -195,9 +209,9 @@ internal object DashPackRenderer {
 
     private fun text(ctx: Context, c: Canvas, l: DashPack.Layer.Text, d: Data) {
         val v = l.bind?.let { value(d, it) }
-        val song = l.bind == DashPack.BIND_TRACK
-        val main = l.literal ?: if (song) (d.trackText ?: l.missing) else DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
-        val unit = if (l.literal == null && v != null && !song) l.unit else ""
+        val word = l.bind in DashPack.WORD_BINDS
+        val main = l.literal ?: if (word) (words(d, l.bind) ?: l.missing) else DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
+        val unit = if (l.literal == null && v != null && !word) l.unit else ""
         if (main.isEmpty()) return
         val face = font(ctx, l.font)
         // Measured left to right (value, then unit at its own size); the whole run is placed by [align].
@@ -410,6 +424,33 @@ internal object DashPackRenderer {
             c.drawText(label, x, y, paint)
         }
     }
+
+    /** MotoDash: the app's turn icon for [Data.turnDir] as a mask, so it takes the layer's colour and glow. */
+    private val arrows = HashMap<GpxNav.TurnDir, Bitmap>()
+
+    private fun arrow(ctx: Context, dir: GpxNav.TurnDir): Bitmap? = arrows[dir] ?: run {
+        val dr = AppCompatResources.getDrawable(ctx, GpxNav.iconResFor(dir))?.mutate() ?: return null
+        val full = Bitmap.createBitmap(ARROW_PX, ARROW_PX, Bitmap.Config.ARGB_8888)
+        dr.setBounds(0, 0, ARROW_PX, ARROW_PX)
+        dr.draw(Canvas(full))
+        full.extractAlpha().also { full.recycle(); arrows[dir] = it }
+    }
+
+    private fun maneuver(ctx: Context, c: Canvas, l: DashPack.Layer.Maneuver, d: Data) {
+        val bmp = arrow(ctx, d.turnDir ?: return) ?: return
+        rect.set(l.x, l.y, l.x + l.w, l.y + l.h)
+        l.glow?.let { g ->
+            reset()
+            paint.color = withAlpha(g.color, l.alpha)
+            paint.maskFilter = BlurMaskFilter(g.radius, BlurMaskFilter.Blur.NORMAL)
+            c.drawBitmap(bmp, null, rect, paint)
+        }
+        reset()
+        paint.color = withAlpha(l.color, l.alpha)
+        c.drawBitmap(bmp, null, rect, paint)
+    }
+
+    private const val ARROW_PX = 256
 
     private fun drawLamp(c: Canvas, inst: DashPackStore.Installed, lamp: DashPack.Layer.Lamp, src: String) {
         val bmp = bitmap(inst, src) ?: return
