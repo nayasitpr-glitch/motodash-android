@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// MotoDash web preview: the four "My dashboard" styles drawn in the browser.
+// MotoDash web preview: the ten "My dashboard" styles drawn in the browser.
 // A line-by-line port of MyDashView.onDraw() in app/src/main/java/dev/zanderp/opencfmoto/MyDash.kt
 // (same 800×416 panel space, sizes, colours and demo-ride formula), so the page shows what the app
-// draws. If you change MyDash.kt, change this too.
+// draws. If you change MyDash.kt, change this too. No OBD adapter here: every style shows its GPS-only layout.
 (function () {
   'use strict';
 
@@ -42,7 +42,13 @@
     var acc = {
       analog: night ? '#FF8A1F' : '#B94F00',
       vfd: night ? '#38F2C8' : '#00806A',
-      cockpit: night ? '#7CC4FF' : '#0B5FA8'
+      cockpit: night ? '#7CC4FF' : '#0B5FA8',
+      led: night ? '#FF3B30' : '#D0201A',
+      pit: night ? '#FFD60A' : '#8F6F00',
+      classic: night ? '#F2C46D' : '#7A1F12',
+      focus: night ? '#9BE15D' : '#2F6B00',
+      sport: night ? '#FF2E63' : '#C4002F',
+      touring: night ? '#A7B4FF' : '#3A47B5'
     }[style] || (night ? '#EAF2EE' : '#0B0F0D');
     return night
       ? { bg: '#05080A', ink: '#EAF2EE', dim: '#8B9892', line: 'rgba(255,255,255,0.18)', acc: acc }
@@ -151,6 +157,12 @@
     if (this.style === 'analog') this.drawAnalog(pal);
     else if (this.style === 'minimal') this.drawMinimal(pal);
     else if (this.style === 'cockpit') this.drawCockpit(pal);
+    else if (this.style === 'led') this.drawLed(pal);
+    else if (this.style === 'pit') this.drawPit(pal);
+    else if (this.style === 'classic') this.drawClassic(pal);
+    else if (this.style === 'focus') this.drawFocus(pal);
+    else if (this.style === 'sport') this.drawSport(pal);
+    else if (this.style === 'touring') this.drawTouring(pal);
     else this.drawVfd(pal);
     if (this.strip) this.drawSafeStrip();
   };
@@ -272,6 +284,314 @@
     this.stat(pal, 590, 50, L.trip, this.trip(), 'km');
     this.stat(pal, 590, 120, L.max, this.maxS(), 'km/h');
     this.stat(pal, 590, 190, L.time, this.rideTime(), '');
+  };
+
+  // ── PLAN 8.3: LED, Pit, Classic, Focus, Sport, Touring (GPS-only layouts) ──────────────────────
+
+  var TOP = 200;
+  // Lit segments (bit 0 = a … bit 6 = g) of 0–9 on a seven-segment display.
+  var SEG7 = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+
+  function hexA(hex, a) {
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+
+  Dash.prototype.glow = function (color, r) {
+    this.g.shadowColor = color; this.g.shadowBlur = (r * 1.15 + 1) * this.s;
+  };
+
+  Dash.prototype.speedFrac = function () { return Math.min(this.shown / TOP, 1); };
+
+  Dash.prototype.cell = function (pal, x, y, label, value, unit, labelColor, size) {
+    size = size || 26;
+    this.text(label, x, y + 14, 13, labelColor || pal.dim, LABELS);
+    var w = this.text(value, x, y + 16 + size, size, pal.ink, DIGITS);
+    if (unit) this.text(unit, x + w + 5, y + 16 + size, 13, pal.dim, LABELS);
+  };
+
+  // Seven-segment readout, unlit segments faintly visible, leaning a little; y is the bottom of the digits.
+  Dash.prototype.seg7 = function (str, x, y, h, on, off, glow) {
+    var g = this.g, w = h * 0.5, t = h * 0.13, gap = h * 0.22, i = t * 0.9, hw = h / 2, self = this;
+    g.save();
+    g.translate(x, y);
+    g.transform(1, 0, -0.08, 1, 0, 0);
+    g.lineCap = 'round'; g.lineWidth = t;
+    function seg(lit, x0, y0, x1, y1) {
+      g.save();
+      g.strokeStyle = lit ? on : off;
+      if (lit && glow) self.glow(on, t);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.restore();
+    }
+    function dot(dx, dy) {
+      g.save();
+      g.fillStyle = on;
+      if (glow) self.glow(on, t);
+      g.beginPath(); g.arc(dx, dy, t * 0.62, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    var ox = 0;
+    for (var k = 0; k < str.length; k++) {
+      var ch = str.charAt(k);
+      if (ch === '.') dot(ox - gap / 2, 0);
+      else if (ch === ':') { dot(ox + t, -h * 0.28); dot(ox + t, -h * 0.72); ox += 2 * t + gap; }
+      else {
+        var m = ch >= '0' && ch <= '9' ? SEG7[ch.charCodeAt(0) - 48] : (ch === '-' ? 0x40 : 0);
+        seg(m & 0x01, ox + i, -h, ox + w - i, -h);
+        seg(m & 0x02, ox + w, -h + i, ox + w, -hw - i);
+        seg(m & 0x04, ox + w, -hw + i, ox + w, -i);
+        seg(m & 0x08, ox + i, 0, ox + w - i, 0);
+        seg(m & 0x10, ox, -hw + i, ox, -i);
+        seg(m & 0x20, ox, -h + i, ox, -hw - i);
+        seg(m & 0x40, ox + i, -hw, ox + w - i, -hw);
+        ox += w + gap;
+      }
+    }
+    g.restore();
+    return ox - gap;
+  };
+
+  function seg7Width(str, h) {
+    var w = h * 0.5, t = h * 0.13, gap = h * 0.22, ox = 0;
+    for (var k = 0; k < str.length; k++) {
+      var ch = str.charAt(k);
+      ox += ch === '.' ? 0 : ch === ':' ? 2 * t + gap : w + gap;
+    }
+    return ox - gap;
+  }
+
+  Dash.prototype.drawLed = function (pal) {
+    var g = this.g, night = this.night, on = pal.acc;
+    var off = hexA(pal.acc, (night ? 0x22 : 0x2A) / 255);
+    var n = 24, lit = round(this.speedFrac() * n);
+    for (var i = 0; i < n; i++) {
+      var col = i < 14 ? '#2BD96B' : i < 19 ? '#FFB020' : '#FF3B30';
+      g.save();
+      g.fillStyle = col;
+      g.globalAlpha = i < lit ? 1 : (night ? 38 : 60) / 255;
+      if (i < lit && night) this.glow(col, 9);
+      g.beginPath(); g.arc(44 + i * (712 / (n - 1)), 70, 10, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    var v = String(Math.max(0, Math.min(999, round(this.shown))));
+    while (v.length < 3) v = ' ' + v;
+    this.seg7(v, 40, 290, 176, on, off, night);
+    this.text('km/h', 40, 318, 18, pal.dim, LABELS);
+
+    var rows = [[L.trip + '  km', this.trip()], [L.time, this.rideTime()], [L.max + '  km/h', this.maxS()]];
+    rows.forEach(function (row, r) {
+      var base = 148 + r * 64;
+      this.text(row[0], 450, base, 15, pal.dim, LABELS);
+      this.seg7(row[1], 766 - seg7Width(row[1], 40), base, 40, on, off, night);
+      if (r < rows.length - 1) this.line(450, base + 18, 770, base + 18, pal.line, 1);
+    }, this);
+  };
+
+  Dash.prototype.drawPit = function (pal) {
+    var g = this.g, night = this.night, n = 15, f = this.speedFrac(), lit = round(f * n);
+    var top = f >= 0.95, flash = Math.floor(Date.now() / 120) % 2 === 0;
+    for (var i = 0; i < n; i++) {
+      var col = i < 5 ? '#22D36B' : i < 10 ? '#FF3B30' : '#3D7BFF';
+      var on = top ? flash : i < lit;
+      g.save();
+      g.fillStyle = col;
+      g.globalAlpha = on ? 1 : (night ? 40 : 64) / 255;
+      if (on && night) this.glow(col, 10);
+      g.beginPath(); g.arc(400 + (i - (n - 1) / 2) * 46, 68, 14, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.strokeStyle = pal.acc; g.lineWidth = 3;
+    this.rrect(250, 100, 550, 300, 12); g.stroke();
+    this.text(String(round(this.shown)), 400, 248, 132, pal.ink, DIGITS, 'center');
+    this.text('km/h', 400, 284, 17, pal.dim, LABELS, 'center');
+
+    var left = [[L.max, this.maxS(), 'km/h'], [L.avg, this.avg(), 'km/h']];
+    var right = [[L.trip, this.trip(), 'km'], [L.time, this.rideTime(), '']];
+    [[36, left], [572, right]].forEach(function (side) {
+      var col = side[0];
+      side[1].forEach(function (it, r) {
+        var y = 106 + r * 96;
+        this.text(it[0], col, y + 16, 15, pal.acc, LABELS);
+        this.line(col, y + 24, col + 26, y + 24, pal.acc, 2);
+        var w = this.text(it[1], col, y + 68, 40, pal.ink, DIGITS);
+        if (it[2]) this.text(it[2], col + w + 6, y + 68, 14, pal.dim, LABELS);
+      }, this);
+    }, this);
+  };
+
+  Dash.prototype.bezel = function (cx, cy, r, face, night) {
+    var g = this.g;
+    g.fillStyle = face;
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 7; g.strokeStyle = night ? '#4A4339' : '#9C958A';
+    g.beginPath(); g.arc(cx, cy, r + 3.5, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = night ? '#8C826F' : '#D9D2C4';
+    g.beginPath(); g.arc(cx, cy, r + 8, 0, Math.PI * 2); g.stroke();
+  };
+
+  // Ticks and numbers over 240° starting at the lower left.
+  Dash.prototype.dialScale = function (cx, cy, r, max, minor, major, ink) {
+    var steps = round(max / minor);
+    for (var s = 0; s <= steps; s++) {
+      var v = s * minor;
+      var isMajor = Math.abs(v / major - round(v / major)) < 1e-3;
+      var a = (150 + 240 * v / max) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+      var r1 = r - 6, r0 = isMajor ? r - 22 : r - 14;
+      this.line(cx + r1 * ca, cy + r1 * sa, cx + r0 * ca, cy + r0 * sa, ink, isMajor ? 3.5 : 1.6);
+      if (isMajor) this.text(String(round(v)), cx + (r - 40) * ca, cy + (r - 40) * sa + 6, 17, ink, LABELS, 'center');
+    }
+  };
+
+  Dash.prototype.dialNeedle = function (cx, cy, len, frac, color, night) {
+    var g = this.g, a = (150 + 240 * frac) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    var bx = cx - 24 * ca, by = cy - 24 * sa;
+    g.save();
+    g.fillStyle = color;
+    if (night) this.glow(color, 6);
+    g.beginPath();
+    g.moveTo(cx + len * ca, cy + len * sa);
+    g.lineTo(bx - 5 * sa, by + 5 * ca);
+    g.lineTo(bx + 5 * sa, by - 5 * ca);
+    g.closePath(); g.fill();
+    g.restore();
+    g.fillStyle = '#26221D';
+    g.beginPath(); g.arc(cx, cy, 13, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#8C826F'; g.stroke();
+  };
+
+  Dash.prototype.clockFace = function (cx, cy, r, ink, hand) {
+    var g = this.g;
+    for (var m = 0; m < 60; m++) {
+      var a = (m * 6 - 90) * Math.PI / 180, big = m % 5 === 0;
+      var r1 = r - 6, r0 = big ? r - 20 : r - 12;
+      this.line(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a), cx + r0 * Math.cos(a), cy + r0 * Math.sin(a), ink, big ? 3.5 : 1.4);
+    }
+    [['12', -90], ['3', 0], ['6', 90], ['9', 180]].forEach(function (nd) {
+      var a = nd[1] * Math.PI / 180;
+      this.text(nd[0], cx + (r - 40) * Math.cos(a), cy + (r - 40) * Math.sin(a) + 8, 22, ink, LABELS, 'center');
+    }, this);
+    var now = new Date();
+    var sec = now.getSeconds() + now.getMilliseconds() / 1000;
+    var mins = now.getMinutes() + sec / 60;
+    var hr = now.getHours() % 12 + mins / 60;
+    var self = this;
+    function handAt(deg, len, width, color) {
+      var a = (deg - 90) * Math.PI / 180;
+      self.line(cx - 14 * Math.cos(a), cy - 14 * Math.sin(a), cx + len * Math.cos(a), cy + len * Math.sin(a), color, width, 'round');
+    }
+    handAt(hr * 30, r * 0.5, 7, ink);
+    handAt(mins * 6, r * 0.78, 4.5, ink);
+    handAt(sec * 6, r * 0.84, 2, hand);
+    g.fillStyle = hand;
+    g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.fill();
+  };
+
+  Dash.prototype.drawClassic = function (pal) {
+    var g = this.g, night = this.night;
+    var face = night ? '#15120E' : '#F4ECDA';
+    var ink = night ? '#F2DDB0' : '#1A1611';
+    var needle = '#E0482B';
+    var sx = 196, sy = 184, r = 132;
+    this.bezel(sx, sy, r, face, night);
+    this.dialScale(sx, sy, r, TOP, 5, 20, ink);
+    this.text('km/h', sx, sy - 42, 15, ink, LABELS, 'center');
+    var drum = Math.min(Math.max(gps.distM / 1000, 0), 99999.9).toFixed(1);
+    while (drum.length < 6) drum = '0' + drum;
+    g.fillStyle = '#0B0B0B';
+    this.rrect(sx - 54, sy + 40, sx + 54, sy + 70, 4); g.fill();
+    this.text(drum, sx, sy + 63, 20, '#F1EDE4', DIGITS, 'center');
+    this.dialNeedle(sx, sy, r - 14, this.speedFrac(), needle, night);
+
+    var tx = 520;
+    this.bezel(tx, sy, r, face, night);
+    this.clockFace(tx, sy, r, ink, needle);
+
+    var items = [[L.time, this.rideTime()], [L.max + ' km/h', this.maxS()], [L.alt + ' m', this.alt()]];
+    items.forEach(function (it, i) { this.cell(pal, 684, 70 + i * 70, it[0], it[1], '', null, 24); }, this);
+  };
+
+  Dash.prototype.drawFocus = function (pal) {
+    var g = this.g;
+    this.text(String(round(this.shown)), 350, 304, 300, pal.ink, DIGITS, 'center');
+    this.text('km/h', 712, 90, 20, pal.dim, LABELS, 'center');
+    var f = this.speedFrac();
+    g.fillStyle = pal.line; this.rrect(704, 108, 720, 270, 8); g.fill();
+    if (f > 0) { g.fillStyle = pal.acc; this.rrect(704, 270 - 162 * f, 720, 270, 8); g.fill(); }
+  };
+
+  Dash.prototype.drawSport = function (pal) {
+    var g = this.g, n = 36, lit = round(this.speedFrac() * n), x0 = 30, segW = 740 / n;
+    function topAt(t) { return 166 - 92 * Math.pow(t, 0.8); }
+    function thick(t) { return 22 + 18 * t; }
+    for (var i = 0; i < n; i++) {
+      var t0 = i / n, t1 = (i + 1) / n;
+      var xa = x0 + i * segW + 1.5, xb = x0 + (i + 1) * segW - 1.5;
+      g.fillStyle = i < lit ? (i >= n * 0.8 ? RED : pal.acc) : pal.line;
+      g.beginPath();
+      g.moveTo(xa, topAt(t0)); g.lineTo(xb, topAt(t1)); g.lineTo(xb, topAt(t1) + thick(t1)); g.lineTo(xa, topAt(t0) + thick(t0));
+      g.closePath(); g.fill();
+    }
+    var marks = 5;
+    for (var m = 0; m <= marks; m++) {
+      var t = m / marks;
+      this.text(String(round(TOP * t)), x0 + 740 * t, topAt(t) - 10, 15, pal.dim, LABELS, 'center');
+    }
+    this.text('km/h', 36, 214, 14, pal.dim, LABELS);
+
+    g.save();
+    g.translate(452, 300);
+    g.transform(1, 0, -0.12, 1, 0, 0);
+    this.text(String(round(this.shown)), 0, 0, 150, pal.ink, DIGITS, 'right');
+    g.restore();
+    this.text('km/h', 462, 300, 18, pal.acc, DIGITS);
+
+    var cells = [[L.max, this.maxS(), 'km/h'], [L.avg, this.avg(), 'km/h'], [L.trip, this.trip(), 'km'], [L.time, this.rideTime(), '']];
+    cells.forEach(function (it, i) {
+      this.cell(pal, 548 + (i % 2) * 120, 176 + Math.floor(i / 2) * 56, it[0], it[1], it[2], pal.acc, 24);
+    }, this);
+  };
+
+  Dash.prototype.drawTouring = function (pal) {
+    var g = this.g, x0 = 40, x1 = 760, y0 = 50, y1 = 106, mid = 400, ppd = 6;
+    g.fillStyle = pal.line; this.rrect(x0, y0, x1, y1, 10); g.fill();
+    var h = gps.heading == null ? null : this.compass;
+    if (h != null) {
+      g.save();
+      g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip();
+      for (var d = Math.floor((h - 64) / 5) * 5; d <= h + 64; d += 5) {
+        var x = mid + (d - h) * ppd;
+        var dn = ((round(d) % 360) + 360) % 360;
+        if (dn % 45 === 0) {
+          this.line(x, y0, x, y0 + 14, pal.ink, 3);
+          var name = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][dn / 45];
+          this.text(name, x, y1 - 10, 20, dn === 0 ? RED : pal.ink, DIGITS, 'center');
+        } else if (dn % 15 === 0) {
+          this.line(x, y0, x, y0 + 10, pal.ink, 2);
+          this.text(String(dn), x, y1 - 12, 13, pal.dim, LABELS, 'center');
+        } else {
+          this.line(x, y0, x, y0 + 7, pal.ink, 1.2);
+        }
+      }
+      g.restore();
+    } else {
+      this.text('--', mid, y1 - 16, 20, pal.dim, DIGITS, 'center');
+    }
+    g.fillStyle = pal.acc;
+    g.beginPath(); g.moveTo(mid, y1 - 2); g.lineTo(mid - 8, y1 + 10); g.lineTo(mid + 8, y1 + 10); g.closePath(); g.fill();
+    if (h != null) this.text(round(h) + '°', mid, y1 + 34, 20, pal.acc, DIGITS, 'center');
+
+    var w = this.text(String(round(this.shown)), 40, 280, 124, pal.ink, DIGITS);
+    this.text('km/h', 40 + w + 10, 280, 18, pal.dim, LABELS);
+
+    var cells = [[L.trip, this.trip(), 'km'], [L.time, this.rideTime(), ''], [L.avg, this.avg(), 'km/h'],
+      [L.max, this.maxS(), 'km/h'], [L.alt, this.alt(), 'm']];
+    this.line(604, 156, 604, 284, pal.line, 1);
+    this.line(450, 198, 770, 198, pal.line, 1);
+    this.line(450, 242, 770, 242, pal.line, 1);
+    cells.forEach(function (it, i) {
+      this.cell(pal, 456 + (i % 2) * 160, 154 + Math.floor(i / 2) * 44, it[0], it[1], it[2], null, 22);
+    }, this);
   };
 
   Dash.prototype.drawSafeStrip = function () {

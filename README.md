@@ -14,7 +14,7 @@
 
 MotoDash เป็นแอป Android ที่ต่อกับจอรถแบบ EasyConn / Carbit (จอที่มี QR ให้สแกนเชื่อมมือถือ) ผ่าน Wi‑Fi แล้วส่งภาพขึ้นจอรถ
 
-- **หน้าปัดของเราเอง:** ความเร็วจาก GPS, ทริป, ความเร็วสูงสุด, ความเร็วเฉลี่ย, เวลาขี่, ทิศ, ความสูง มี 4 แบบ (อนาล็อก, VFD, มินิมอล, ห้องนักบิน) โหมดกลางวัน/กลางคืน/อัตโนมัติ km/h หรือ mph และใส่รูปพื้นหลังได้ ตัวเลขไม่ทับแถบสถานะของจอรถ
+- **หน้าปัดของเราเอง:** ความเร็วจาก GPS, ทริป, ความเร็วสูงสุด, ความเร็วเฉลี่ย, เวลาขี่, ทิศ, ความสูง มี 10 แบบ (อนาล็อก, VFD, มินิมอล, ห้องนักบิน, LED, พิท, คลาสสิก, โฟกัส, สปอร์ต, ทัวริ่ง) โหมดกลางวัน/กลางคืน/อัตโนมัติ km/h หรือ mph และใส่รูปพื้นหลังได้ ตัวเลขไม่ทับแถบสถานะของจอรถ
 - **เชื่อมต่ออัตโนมัติ:** ติดรถแล้วหน้าปัดขึ้นเอง ไม่ต้องแตะมือถือ
 - **Android Auto ไร้สาย** แผนที่ บันทึกทริป ที่จอดรถ สมุดบำรุงรักษา และฟีเจอร์อื่นๆ จากแอปต้นทาง
 
@@ -50,7 +50,7 @@ MotoDash พัฒนาต่อจาก **[RideScreen AA](https://github.com/
 
 ## 🇬🇧 In English
 
-MotoDash is an Android app for EasyConn / Carbit motorbike dashes (the ones that show a QR code to pair a phone); it works with the Zontes 150X. It draws **our own speedometer** on the bike's screen (GPS speed, trip, max/average speed, ride time, heading, altitude; four styles, day/night, km/h or mph) and opens it **automatically when the bike turns on**. It also keeps wireless Android Auto and the ride tools of the apps it is built on.
+MotoDash is an Android app for EasyConn / Carbit motorbike dashes (the ones that show a QR code to pair a phone); it works with the Zontes 150X. It draws **our own speedometer** on the bike's screen (GPS speed, trip, max/average speed, ride time, heading, altitude; ten styles, day/night, km/h or mph) and opens it **automatically when the bike turns on**. It also keeps wireless Android Auto and the ride tools of the apps it is built on.
 
 Download the latest APK: <https://github.com/nayasitpr-glitch/motodash-android/releases/latest/download/MotoDash.apk>
 
