@@ -16,7 +16,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
@@ -41,7 +40,7 @@ class TrophiesActivity : AppCompatActivity() {
             text = getString(R.string.tr_screen_title)
             textSize = 24f
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            typeface = ResourcesCompat.getFont(context, R.font.archivo_black)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         header = TextView(this).apply {
             textSize = 14f
@@ -95,24 +94,27 @@ class TrophiesActivity : AppCompatActivity() {
             radius = dp(18).toFloat()
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.surface))
             setContentPadding(dp(14), dp(12), dp(14), dp(12))
-            if (t.unlocked) {
-                strokeColor = gold
-                strokeWidth = dp(1)
-            }
+            // MotoDash: flat card with a hairline edge (gold once earned), like the other screens.
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            strokeColor = if (t.unlocked) gold else ContextCompat.getColor(context, R.color.outline)
             alpha = if (t.unlocked) 1f else 0.72f
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        row.addView(TextView(this).apply {
-            text = if (t.unlocked) t.medal else "🔒"
-            textSize = 30f
-            setPadding(0, 0, dp(14), 0)
-        })
+        // MotoDash: line trophy in the tier's colour (bronze / silver / gold), a lock while locked,
+        // instead of the 🥉🥈🥇🏆 / 🔒 emoji (notifications keep the emoji).
+        row.addView(android.widget.ImageView(this).apply {
+            setImageResource(if (t.unlocked) R.drawable.ic_ln_trophy else R.drawable.ic_ln_lock)
+            setColorFilter(if (t.unlocked) medalColor(t) else ContextCompat.getColor(context, R.color.text_secondary))
+            setBackgroundResource(R.drawable.bg_conn_mode_row)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(14) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(TextView(this).apply {
             text = Trophies.title(context, t)
             textSize = 16f
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         col.addView(TextView(this).apply {
             text = Trophies.description(context, t)
@@ -143,6 +145,14 @@ class TrophiesActivity : AppCompatActivity() {
         card.addView(row)
         return card
     }
+
+    /** Same tiers as [Trophies.Trophy.medal]: one-offs and top tiers gold, then bronze, silver, gold. */
+    private fun medalColor(t: Trophies.Trophy): Int = ContextCompat.getColor(this, when {
+        t.family.tiers.size == 1 || t.tier >= t.family.tiers.size - 1 -> R.color.brand_gold
+        t.tier == 0 -> R.color.medal_bronze
+        t.tier == 1 -> R.color.medal_silver
+        else -> R.color.brand_gold
+    })
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 

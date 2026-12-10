@@ -26,7 +26,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import java.text.DateFormat
@@ -116,16 +116,24 @@ class AccelTimerActivity : AppCompatActivity(), LocationListener {
 
         col.addView(TextView(this).apply {
             text = getString(R.string.accel_title)
-            textSize = 22f
-            setTypeface(typeface, Typeface.BOLD)
+            textSize = 24f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(getColor(R.color.text_primary))
         })
-        col.addView(TextView(this).apply {
-            text = getString(R.string.accel_warning)
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            background = pill(0xFFC0392B.toInt(), 0)
+        // MotoDash: the safety note as a panel with a red edge and a warning icon (was a solid red box).
+        col.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = pill(getColor(R.color.surface), getColor(R.color.status_error))
             setPadding(dp(12), dp(10), dp(12), dp(10))
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.ic_ln_alert)
+                setColorFilter(getColor(R.color.status_error))
+            }, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(10) })
+            addView(TextView(context).apply {
+                text = getString(R.string.accel_warning).removePrefix("⚠️").removePrefix("⚠").trim()
+                textSize = 14f
+                setTextColor(getColor(R.color.text_primary))
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(10)
         })
@@ -182,9 +190,9 @@ class AccelTimerActivity : AppCompatActivity(), LocationListener {
         refresh()
         showGps()
         if (!AccelHistory.warned(this)) {
-            AlertDialog.Builder(this)
+            MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.accel_title)
-                .setMessage(R.string.accel_warning)
+                .setMessage(getString(R.string.accel_warning).removePrefix("⚠️").removePrefix("⚠").trim())
                 .setCancelable(false)
                 .setPositiveButton(R.string.accel_warning_ok) { _, _ -> AccelHistory.setWarned(this) }
                 .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
@@ -396,7 +404,7 @@ class AccelTimerActivity : AppCompatActivity(), LocationListener {
         col.addView(TextView(this).apply {
             text = getString(title)
             textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(getColor(R.color.text_primary))
             setPadding(0, dp(18), 0, dp(6))
         })

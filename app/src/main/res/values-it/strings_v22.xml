@@ -181,7 +181,7 @@
     <string name="bb_outcome_upright">Moto in piedi dopo l\'urto</string>
     <string name="bb_outcome_moving">Il motociclista è ripartito</string>
     <string name="bb_outcome_other">Nessuna conclusione</string>
-    <string name="gw_title">🌊 Onda verde · osservazione</string>
+    <string name="gw_title">Onda verde · osservazione</string>
     <string name="gw_intro">Solo apprendimento, sul cruscotto non viene ancora mostrato nulla. Per ogni semaforo, ogni passaggio viene previsto usando solo i passaggi precedenti e poi confrontato con quello che è successo davvero: hai dovuto fermarti e quando sei ripartito. I suggerimenti sul cruscotto verranno attivati solo per i semafori che superano la prova.</string>
     <string name="gw_empty">Dati ancora insufficienti: un avvicinamento richiede almeno 6 fermate allo stesso semaforo (quello dove ti fermi di più ne ha %1$d). Continua a guidare con i viaggi attivi.</string>
     <string name="gw_hits">Prendi il verde: %1$d giuste su %2$d (%3$d %%) · %4$d troppo incerte</string>

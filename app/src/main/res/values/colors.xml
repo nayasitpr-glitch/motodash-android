@@ -27,4 +27,8 @@
     <color name="status_busy">#E9C46A</color>
     <color name="status_error">#FF6B5E</color>
     <color name="status_idle">#8E9C90</color>
+
+    <!-- MotoDash: trophy tiers (Trophies screen line icons). -->
+    <color name="medal_bronze">#C98A55</color>
+    <color name="medal_silver">#B9C2C7</color>
 </resources>

@@ -145,7 +145,9 @@ class GpxActivity : AppCompatActivity() {
         setContentView(R.layout.activity_gpx)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.gpx_activity_root)) { v, insets ->
             val b = insets.getInsets(SafeInsets.BARS)
-            v.setPadding(b.left + 16, b.top + 16, b.right + 16, b.bottom + 16)
+            // MotoDash: 16 dp, not 16 px (the page sat ~6 dp from the screen edge on a phone).
+            val m = (16 * resources.displayMetrics.density).toInt()
+            v.setPadding(b.left + m, b.top + m / 2, b.right + m, b.bottom + m)
             insets
         }
         GpxOsmdroid.configure(this)

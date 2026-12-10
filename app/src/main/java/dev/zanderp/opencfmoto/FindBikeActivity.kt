@@ -87,8 +87,8 @@ class FindBikeActivity : AppCompatActivity(), LocationListener, SensorEventListe
 
         col.addView(TextView(this).apply {
             text = getString(R.string.fb_title)
-            textSize = 22f
-            setTypeface(typeface, Typeface.BOLD)
+            textSize = 24f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(getColor(R.color.text_primary))
         })
         val ago = android.text.format.DateUtils.getRelativeTimeSpanString(

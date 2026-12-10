@@ -16,7 +16,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
@@ -52,7 +51,7 @@ class TrafficLightsActivity : AppCompatActivity() {
             setText(R.string.tl_title)
             textSize = 24f
             setTextColor(color(R.color.text_primary))
-            typeface = ResourcesCompat.getFont(context, R.font.archivo_black)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         status = body(getString(R.string.tl_progress_trips))
         root.addView(status)
@@ -62,7 +61,10 @@ class TrafficLightsActivity : AppCompatActivity() {
             setMultiTouchControls(true)
             setUseDataConnection(true)
             controller.setZoom(13.0)
-            controller.setCenter(GeoPoint(41.3874, 2.1686))
+            // MotoDash: start where the phone is (upstream opened on Barcelona; it stayed there when
+            // no traffic light was found on the rides).
+            val here = RideExtras.lastLocation(context, Long.MAX_VALUE)
+            controller.setCenter(if (here != null) GeoPoint(here.latitude, here.longitude) else GeoPoint(41.3874, 2.1686))
         }
         // The map scrolls itself; don't let the page steal its drags.
         map.setOnTouchListener { v, e ->
@@ -71,6 +73,9 @@ class TrafficLightsActivity : AppCompatActivity() {
         }
         val mapCard = MaterialCardView(this).apply {
             radius = dp(18).toFloat()
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            strokeColor = color(R.color.outline)
             addView(map, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300)))
         }
         root.addView(mapCard, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(300)).apply { topMargin = dp(10) })
@@ -267,6 +272,7 @@ class TrafficLightsActivity : AppCompatActivity() {
     private fun card(title: String, text: String, accent: Int, onClick: () -> Unit) = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) }
         radius = dp(16).toFloat()
+        cardElevation = 0f
         setCardBackgroundColor(color(R.color.surface))
         setContentPadding(dp(14), dp(10), dp(14), dp(10))
         strokeColor = accent; strokeWidth = dp(1)
@@ -276,7 +282,7 @@ class TrafficLightsActivity : AppCompatActivity() {
             addView(TextView(context).apply {
                 this.text = title; textSize = 15f
                 setTextColor(color(R.color.text_primary))
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             })
             addView(TextView(context).apply {
                 this.text = text; textSize = 13f
@@ -288,7 +294,7 @@ class TrafficLightsActivity : AppCompatActivity() {
     private fun header(s: String) = TextView(this).apply {
         text = s; textSize = 16f
         setTextColor(color(R.color.text_primary))
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         setPadding(0, dp(18), 0, dp(4))
     }
 

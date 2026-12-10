@@ -169,6 +169,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     on the OSM wiki that apps may use them. overpass-api.de (policy
     discourages apps, often "at capacity") and overpass.kumi.systems (now
     only an error page) are no longer called. PRIVACY.md updated.
+  * The remaining screens in the same style: Trophies (line trophy in the
+    tier's colour or a lock, instead of medal/lock emoji), 0-100 timer (safety
+    note as a red-edged panel with an icon, Material dialog), Find your bike
+    and Your traffic lights (plain titles, flat cards; the traffic-light map
+    now opens where the phone is, not on Barcelona), Map (16 dp page margins:
+    upstream added 16 px; rounded search box like the Routes tab). Lock and
+    warning line icons after Tabler Icons (MIT).
 
 ================================================================================
 
