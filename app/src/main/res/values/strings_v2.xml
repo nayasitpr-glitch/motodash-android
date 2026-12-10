@@ -42,7 +42,7 @@
     <string name="maint_service">Scheduled service</string>
     <string name="maint_itv">ITV (MOT)</string>
     <string name="maint_insurance">Insurance renewal</string>
-    <string name="maint_status_unknown">Tap Edit to say when it was last done</string>
+    <string name="maint_status_unknown">Tap to say when it was last done</string>
     <string name="maint_status_km_left">%1$s to go</string>
     <string name="maint_status_over_km">Overdue by %1$s</string>
     <string name="maint_status_days_left">Due in %1$d days</string>

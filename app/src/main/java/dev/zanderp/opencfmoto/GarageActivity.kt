@@ -115,6 +115,9 @@ class GarageActivity : AppCompatActivity() {
             setCardBackgroundColor(ContextCompat.getColor(this@GarageActivity, R.color.surface))
             setContentPadding(dp(14), dp(12), dp(14), dp(12))
             isClickable = true
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            strokeColor = ContextCompat.getColor(this@GarageActivity, R.color.outline)
             if (isActive) {
                 strokeWidth = dp(2)
                 strokeColor = ContextCompat.getColor(this@GarageActivity, R.color.brand_orange)
@@ -130,13 +133,16 @@ class GarageActivity : AppCompatActivity() {
         row.addView(ImageView(this).apply {
             layoutParams = LinearLayout.LayoutParams(dp(56), dp(56))
             scaleType = ImageView.ScaleType.CENTER_CROP
+            // MotoDash: rounded tile behind the photo or the line icon, like the Bike tab's card.
+            setBackgroundResource(R.drawable.bg_conn_mode_row)
+            clipToOutline = true
             val bmp = bike.photoPath?.let { loadPhoto(it) }
             if (bmp != null) {
                 setImageBitmap(bmp)
             } else {
-                setImageResource(R.drawable.ic_ride)
+                setImageResource(R.drawable.ic_ln_motorbike)
                 setColorFilter(ContextCompat.getColor(this@GarageActivity, R.color.brand_orange))
-                setPadding(dp(10), dp(10), dp(10), dp(10))
+                setPadding(dp(14), dp(14), dp(14), dp(14))
             }
         })
 
@@ -149,10 +155,11 @@ class GarageActivity : AppCompatActivity() {
             text = bike.name
             setTextColor(ContextCompat.getColor(this@GarageActivity, R.color.text_primary))
             textSize = 17f
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         col.addView(TextView(this).apply {
-            text = if (isActive) "Active bike · tap to edit" else (bike.qr?.ssid ?: "tap to select or edit")
+            // MotoDash: Thai/English strings (were fixed English).
+            text = if (isActive) getString(R.string.ga_active) else getString(R.string.ga_tap_select)
             setTextColor(
                 ContextCompat.getColor(
                     this@GarageActivity,
@@ -169,36 +176,42 @@ class GarageActivity : AppCompatActivity() {
 
     private fun showActions(bike: SavedBike, isActive: Boolean) {
         val hasPhoto = bike.photoPath != null
+        val use = getString(R.string.ga_use)
+        val rename = getString(R.string.ga_rename)
+        val addPhoto = getString(R.string.ga_add_photo)
+        val changePhoto = getString(R.string.ga_change_photo)
+        val removePhoto = getString(R.string.ga_remove_photo)
+        val removeBike = getString(R.string.ga_remove_bike)
         val items = buildList {
-            if (!isActive) add("Use this bike")
-            add("Rename")
+            if (!isActive) add(use)
+            add(rename)
             add(getString(R.string.bike_picker_menu))
-            add(if (hasPhoto) "Change photo" else "Add photo")
-            if (hasPhoto) add("Remove photo")
-            add("Remove bike")
+            add(if (hasPhoto) changePhoto else addPhoto)
+            if (hasPhoto) add(removePhoto)
+            add(removeBike)
         }.toTypedArray()
 
         MaterialAlertDialogBuilder(this)
             .setTitle(bike.name)
             .setItems(items) { _, which ->
                 when (items[which]) {
-                    "Use this bike" -> {
+                    use -> {
                         BikeMemory.select(this, bike.raw)
                         Toast.makeText(this, getString(R.string.ga_selected, bike.name), Toast.LENGTH_SHORT).show()
                         refresh()
                     }
-                    "Rename" -> promptRename(bike)
+                    rename -> promptRename(bike)
                     getString(R.string.bike_picker_menu) -> BikePicker.show(this, bike.raw) { refresh() }
-                    "Add photo", "Change photo" -> {
+                    addPhoto, changePhoto -> {
                         photoTargetRaw = bike.raw
                         photoLauncher.launch("image/*")
                     }
-                    "Remove photo" -> {
+                    removePhoto -> {
                         deletePhotoFile(bike.photoPath)
                         BikeMemory.setPhoto(this, bike.raw, null)
                         refresh()
                     }
-                    "Remove bike" -> confirmRemove(bike)
+                    removeBike -> confirmRemove(bike)
                 }
             }
             .show()

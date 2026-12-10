@@ -22,7 +22,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -38,6 +37,8 @@ class FuelActivity : AppCompatActivity() {
     private lateinit var progress: ProgressBar
     private var result: FuelStations.Result? = null
     private val io = Executors.newSingleThreadExecutor()
+    private lateinit var problem: LinearLayout
+    private lateinit var problemText: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,7 +50,7 @@ class FuelActivity : AppCompatActivity() {
             setText(R.string.fuel_title)
             textSize = 24f
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            typeface = ResourcesCompat.getFont(context, R.font.archivo_black)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         sub = TextView(this).apply {
             textSize = 13f
@@ -63,6 +64,32 @@ class FuelActivity : AppCompatActivity() {
         })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(list)
+        // MotoDash: when the list can't load (no location / no internet / nothing near), say so in the
+        // middle of the screen with a Try again button instead of one grey line under the title.
+        problem = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            visibility = View.GONE
+            setPadding(dp(8), dp(48), dp(8), 0)
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.ic_ln_fuel)
+                setColorFilter(ContextCompat.getColor(context, R.color.brand_gold))
+            }, LinearLayout.LayoutParams(dp(44), dp(44)))
+            problemText = TextView(context).apply {
+                textSize = 15f
+                gravity = Gravity.CENTER
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
+                setPadding(0, dp(14), 0, dp(18))
+            }
+            addView(problemText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(com.google.android.material.button.MaterialButton(context).apply {
+                setText(R.string.main_retry)
+                minHeight = dp(52)
+                setPadding(dp(32), 0, dp(32), 0)
+                setOnClickListener { load() }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        root.addView(problem, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(scroll)
         ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
             val b = insets.getInsets(SafeInsets.BARS)
@@ -80,6 +107,7 @@ class FuelActivity : AppCompatActivity() {
     @SuppressLint("MissingPermission")
     private fun load() {
         sub.setText(R.string.fuel_locating)
+        problem.visibility = View.GONE
         progress.visibility = View.VISIBLE
         val recent = RideExtras.lastLocation(this, 5 * 60_000L)
         if (recent != null) { fetch(recent); return }
@@ -117,14 +145,16 @@ class FuelActivity : AppCompatActivity() {
 
     private fun fail(msg: String) {
         progress.visibility = View.GONE
-        sub.text = msg
+        sub.setText(R.string.fuel_empty_title)
+        problemText.text = msg
+        problem.visibility = View.VISIBLE
     }
 
     private fun render() {
         val r = result ?: return
         progress.visibility = View.GONE
         list.removeAllViews()
-        if (r.stations.isEmpty()) { sub.text = getString(R.string.fuel_osm_none, r.radiusKm); return }
+        if (r.stations.isEmpty()) { fail(getString(R.string.fuel_osm_none, r.radiusKm)); sub.text = ""; return }
         val shown = r.stations.take(15)
         val shownKm = kotlin.math.ceil(shown.last().distanceM / 1000f).toInt().coerceAtLeast(1)
         sub.text = getString(R.string.fuel_osm_subtitle, shown.size, shownKm)
@@ -138,15 +168,24 @@ class FuelActivity : AppCompatActivity() {
             radius = dp(18).toFloat()
             setCardBackgroundColor(ContextCompat.getColor(context, R.color.surface))
             setContentPadding(dp(14), dp(12), dp(14), dp(12))
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            strokeColor = ContextCompat.getColor(context, R.color.outline)
             setOnClickListener { navigate(s) }
         }
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ic_ln_fuel)
+            setColorFilter(gold)
+            setBackgroundResource(R.drawable.bg_conn_mode_row)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+        }, LinearLayout.LayoutParams(dp(40), dp(40)).apply { marginEnd = dp(12) })
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(TextView(this).apply {
             text = s.name.ifBlank { "—" }
             textSize = 16f
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         if (s.details.isNotBlank()) col.addView(TextView(this).apply {
             text = s.details
@@ -156,10 +195,10 @@ class FuelActivity : AppCompatActivity() {
         row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(TextView(this).apply {
             text = if (s.distanceM < 1000) "${(s.distanceM / 10).toInt() * 10} m" else String.format(Locale.getDefault(), "%.1f km", s.distanceM / 1000f)
-            textSize = 18f
+            textSize = 16f
             gravity = Gravity.END
             setTextColor(gold)
-            typeface = ResourcesCompat.getFont(context, R.font.archivo_black)
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
         })
         card.addView(row)
         return card

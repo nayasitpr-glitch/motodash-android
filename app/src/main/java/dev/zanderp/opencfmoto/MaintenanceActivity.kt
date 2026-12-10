@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
+// MotoDash: compact task cards (tap to edit, one Done button), panels like the tabs.
 package dev.zanderp.opencfmoto
 
 import android.app.DatePickerDialog
@@ -60,7 +61,9 @@ class MaintenanceActivity : AppCompatActivity() {
         val book = Maintenance.load(this)
         val bike = BikeMemory.selected(this)
 
-        body.addView(text(getString(R.string.maint_title), 22f, R.color.text_primary, bold = true))
+        body.addView(text(getString(R.string.maint_title), 24f, R.color.text_primary).apply {
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
         bike?.let { body.addView(text(it.name, 13f, R.color.brand_orange)) }
 
         // Odometer.
@@ -78,14 +81,36 @@ class MaintenanceActivity : AppCompatActivity() {
         for (t in book.tasks.filter { it.enabled }.sortedByDescending { Maintenance.status(book, it).fraction }) {
             val s = Maintenance.status(book, t)
             card { c ->
-                c.addView(text(t.name, 16f, R.color.text_primary, bold = true))
                 val col = when (s.level) {
                     Maintenance.Level.DUE -> R.color.status_error
                     Maintenance.Level.SOON -> R.color.status_busy
                     Maintenance.Level.OK -> R.color.status_live
                     Maintenance.Level.UNKNOWN -> R.color.text_secondary
                 }
-                c.addView(text(Maintenance.statusText(this, s), 13f, col))
+                // MotoDash: one compact card per task: name and status beside a small "Done" button;
+                // tapping the card edits it (was two full-width buttons under every task).
+                c.isClickable = true
+                c.isFocusable = true
+                c.foreground = androidx.appcompat.content.res.AppCompatResources.getDrawable(this,
+                    android.util.TypedValue().also { tv -> theme.resolveAttribute(android.R.attr.selectableItemBackground, tv, true) }.resourceId)
+                c.setOnClickListener { editTask(t, book) }
+                val head = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                val names = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                names.addView(text(t.name, 16f, R.color.text_primary, bold = true))
+                names.addView(text(Maintenance.statusText(this, s), 13f, col))
+                head.addView(names, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                head.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle).apply {
+                    text = getString(R.string.maint_done)
+                    minHeight = dp(40)
+                    minimumHeight = dp(40)
+                    insetTop = 0
+                    insetBottom = 0
+                    setPadding(dp(16), 0, dp(16), 0)
+                    setOnClickListener { askDone(t, book.odometer) }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = dp(10)
+                })
+                c.addView(head)
                 if (s.level != Maintenance.Level.UNKNOWN) {
                     c.addView(LinearProgressIndicator(this).apply {
                         max = 100
@@ -95,11 +120,9 @@ class MaintenanceActivity : AppCompatActivity() {
                         layoutParams = lp().apply { topMargin = dp(6) }
                     })
                 }
-                c.addView(text(intervalText(t), 12f, R.color.text_secondary))
-                c.addView(row(
-                    button(getString(R.string.maint_done), filled = true) { askDone(t, book.odometer) },
-                    button(getString(R.string.maint_edit)) { editTask(t, book) },
-                ))
+                c.addView(text(intervalText(t), 12f, R.color.text_secondary).apply {
+                    (layoutParams as LinearLayout.LayoutParams).topMargin = dp(6)
+                })
             }
         }
         body.addView(button(getString(R.string.maint_add_task)) { editTask(null, book) })
@@ -268,7 +291,7 @@ class MaintenanceActivity : AppCompatActivity() {
     private fun card(fill: (LinearLayout) -> Unit) {
         val c = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_stat_tile)
+            setBackgroundResource(R.drawable.bg_panel)
             setPadding(dp(16), dp(14), dp(16), dp(14))
             layoutParams = lp().apply { topMargin = dp(10) }
         }

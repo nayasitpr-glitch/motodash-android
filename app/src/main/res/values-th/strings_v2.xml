@@ -40,7 +40,7 @@
     <string name="maint_service">เช็กระยะตามกำหนด</string>
     <string name="maint_itv">ตรวจสภาพรถ / ต่อภาษี</string>
     <string name="maint_insurance">ต่อประกัน / พ.ร.บ.</string>
-    <string name="maint_status_unknown">แตะแก้ไขเพื่อใส่ว่าทำครั้งล่าสุดเมื่อไหร่</string>
+    <string name="maint_status_unknown">แตะเพื่อใส่ว่าทำครั้งล่าสุดเมื่อไหร่</string>
     <string name="maint_status_km_left">อีก %1$s</string>
     <string name="maint_status_over_km">เลยกำหนดมา %1$s</string>
     <string name="maint_status_days_left">อีก %1$d วัน</string>

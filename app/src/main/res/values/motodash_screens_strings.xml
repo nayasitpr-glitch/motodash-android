@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: sub-screens (rides list, garage, fuel). -->
+<resources>
+    <string name="tl_chip_all_map">All rides map</string>
+    <string name="tl_chip_week">This week</string>
+    <string name="tl_chip_year">Year</string>
+    <string name="tl_chip_lights">Your red lights</string>
+    <string name="tl_chip_import">Import GPX</string>
+    <string name="ga_active">In use · tap to edit</string>
+    <string name="ga_tap_select">Tap to use or edit</string>
+    <string name="ga_use">Use this bike</string>
+    <string name="ga_add_photo">Add photo</string>
+    <string name="ga_change_photo">Change photo</string>
+    <string name="ga_remove_photo">Remove photo</string>
+    <string name="ga_remove_bike">Remove bike</string>
+    <string name="fuel_empty_title">No list yet</string>
+</resources>

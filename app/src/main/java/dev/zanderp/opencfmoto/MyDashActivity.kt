@@ -88,8 +88,8 @@ class MyDashActivity : AppCompatActivity() {
 
         col.addView(TextView(this).apply {
             text = getString(R.string.mydash_title)
-            textSize = 22f
-            setTypeface(typeface, Typeface.BOLD)
+            textSize = 24f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(getColor(R.color.text_primary))
         })
         col.addView(hint(getString(R.string.mydash_intro)))
@@ -114,7 +114,9 @@ class MyDashActivity : AppCompatActivity() {
             topMargin = dp(14)
         })
 
-        section(col, R.string.mydash_connect_section)
+        // MotoDash: every section below sits in its own panel (cur), like the tabs.
+        var cur: LinearLayout
+        cur = section(col, R.string.mydash_connect_section)
         autoBtn = chip("") {
             val on = !(MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this))
             // MotoDash home redesign: on = the bike screen shows My dashboard (ConnectMode) and the
@@ -127,45 +129,45 @@ class MyDashActivity : AppCompatActivity() {
             }
             refreshButtons()
         }
-        col.addView(row(listOf(autoBtn)))
+        cur.addView(row(listOf(autoBtn)))
         // Without "display over other apps" Android won't let us open ourselves when the bike turns
         // on: the rider only gets a "tap to connect" notification.
         overlayWarn = hint(getString(R.string.mydash_overlay_missing)).apply {
             setTextColor(getColor(R.color.brand_gold))
             setOnClickListener { askOverlay() }
         }
-        col.addView(overlayWarn)
-        col.addView(hint(getString(R.string.mydash_auto_hint)))
+        cur.addView(overlayWarn)
+        cur.addView(hint(getString(R.string.mydash_auto_hint)))
 
-        section(col, R.string.mydash_obd_section)
+        cur = section(col, R.string.mydash_obd_section)
         obdBtn = chip("") { pickObd() }
-        col.addView(row(listOf(obdBtn)))
+        cur.addView(row(listOf(obdBtn)))
         obdStatus = hint("")
-        col.addView(obdStatus)
-        col.addView(hint(getString(R.string.mydash_obd_hint)))
+        cur.addView(obdStatus)
+        cur.addView(hint(getString(R.string.mydash_obd_hint)))
 
-        section(col, R.string.mydash_style)
+        cur = section(col, R.string.mydash_style)
         // 10 styles (PLAN 8.3) in rows of four; empty slots keep the last row's buttons the same width
         MyDashPrefs.STYLES.chunked(4).forEach { ids ->
-            col.addView(row(ids.map { id ->
+            cur.addView(row(ids.map { id ->
                 chip(getString(MyDashPrefs.styleName(id))) { MyDashPrefs.setStyle(this, id); refreshButtons() }
                     .also { styleButtons[id] = it }
             } + List(4 - ids.size) { View(this) }).apply { setPadding(0, 0, 0, dp(8)) })
         }
-        col.addView(hint(getString(R.string.mydash_handlebar_hint)))   // PLAN 8.4
+        cur.addView(hint(getString(R.string.mydash_handlebar_hint)))   // PLAN 8.4
 
         // PLAN 8.1: imported designs (.rsdash) are the fifth style; each installed one gets its own button.
-        section(col, R.string.mydash_packs)
+        cur = section(col, R.string.mydash_packs)
         packList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        col.addView(packList)
+        cur.addView(packList)
         packDeleteBtn = chip(getString(R.string.mydash_pack_delete)) { confirmDeletePack() }
         // MotoDash: ready-made designs, downloaded when picked
-        col.addView(row(listOf(chip(getString(R.string.dpc_open)) { DashPackCatalogActivity.start(this) }.also { mark(it, false) })))
-        col.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }.also { mark(it, false) }, packDeleteBtn)))
-        col.addView(hint(getString(R.string.mydash_packs_hint)))
+        cur.addView(row(listOf(chip(getString(R.string.dpc_open)) { DashPackCatalogActivity.start(this) }.also { mark(it, false) })))
+        cur.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }.also { mark(it, false) }, packDeleteBtn)))
+        cur.addView(hint(getString(R.string.mydash_packs_hint)))
 
-        section(col, R.string.mydash_light)
-        col.addView(row(listOf(
+        cur = section(col, R.string.mydash_light)
+        cur.addView(row(listOf(
             MyDashPrefs.MODE_AUTO to R.string.mydash_mode_auto,
             MyDashPrefs.MODE_DAY to R.string.mydash_mode_day,
             MyDashPrefs.MODE_NIGHT to R.string.mydash_mode_night,
@@ -173,30 +175,30 @@ class MyDashActivity : AppCompatActivity() {
             chip(getString(label)) { MyDashPrefs.setMode(this, id); refreshButtons() }.also { modeButtons[id] = it }
         }))
 
-        section(col, R.string.mydash_units)
+        cur = section(col, R.string.mydash_units)
         kmhBtn = chip("km/h") { MyDashPrefs.setMph(this, false); refreshButtons() }
         mphBtn = chip("mph") { MyDashPrefs.setMph(this, true); refreshButtons() }
-        col.addView(row(listOf(kmhBtn, mphBtn)))
+        cur.addView(row(listOf(kmhBtn, mphBtn)))
 
-        section(col, R.string.mydash_speed_adjust)
+        cur = section(col, R.string.mydash_speed_adjust)
         adjustBtn = chip("") { MyDashPrefs.setSpeedAdjustPct(this, 0f); refreshButtons() }
-        col.addView(row(listOf(
+        cur.addView(row(listOf(
             chip("−1%") { MyDashPrefs.setSpeedAdjustPct(this, MyDashPrefs.speedAdjustPct(this) - 1f); refreshButtons() },
             adjustBtn,
             chip("+1%") { MyDashPrefs.setSpeedAdjustPct(this, MyDashPrefs.speedAdjustPct(this) + 1f); refreshButtons() },
         )))
-        col.addView(hint(getString(R.string.mydash_speed_adjust_hint)))
+        cur.addView(hint(getString(R.string.mydash_speed_adjust_hint)))
 
-        section(col, R.string.mydash_background)
-        col.addView(row(listOf(
+        cur = section(col, R.string.mydash_background)
+        cur.addView(row(listOf(
             chip(getString(R.string.mydash_bg_pick)) { pickImage.launch("image/*") },
             chip(getString(R.string.mydash_bg_clear)) {
                 MyDashPrefs.bgFile(this).delete()
                 MyDashPrefs.bumpBackground(this)
             },
         )))
-        col.addView(hint(getString(R.string.mydash_bg_dim)))
-        col.addView(SeekBar(this).apply {
+        cur.addView(hint(getString(R.string.mydash_bg_dim)))
+        cur.addView(SeekBar(this).apply {
             max = 90
             progress = (MyDashPrefs.dim(this@MyDashActivity) * 100).roundToInt()
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -208,12 +210,12 @@ class MyDashActivity : AppCompatActivity() {
             })
         })
 
-        section(col, R.string.mydash_trip_section)
+        cur = section(col, R.string.mydash_trip_section)
         demoBtn = chip("") {
             MyDashGps.demo = !MyDashGps.demo
             refreshButtons()
         }
-        col.addView(row(listOf(
+        cur.addView(row(listOf(
             chip(getString(R.string.mydash_reset)) { MyDashGps.resetTrip() },
             demoBtn,
         )))
@@ -456,19 +458,28 @@ class MyDashActivity : AppCompatActivity() {
 
     private fun hint(s: String) = TextView(this).apply {
         text = s
-        textSize = 14f
+        textSize = 13f
         setTextColor(getColor(R.color.text_secondary))
         setPadding(0, dp(6), 0, 0)
     }
 
-    private fun section(col: LinearLayout, title: Int) {
-        col.addView(TextView(this).apply {
+    /** MotoDash: a panel with the section's title on top; the section's views go inside it. */
+    private fun section(col: LinearLayout, title: Int): LinearLayout {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_panel)
+            setPadding(dp(14), dp(12), dp(14), dp(14))
+        }
+        card.addView(TextView(this).apply {
             text = getString(title)
-            textSize = 15f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(getColor(R.color.text_primary))
-            setPadding(0, dp(18), 0, dp(6))
+            textSize = 13f
+            setTextColor(getColor(R.color.text_secondary))
+            setPadding(0, 0, 0, dp(10))
         })
+        col.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(12)
+        })
+        return card
     }
 
     private fun chip(label: String, onClick: () -> Unit) = Button(this).apply {
@@ -477,7 +488,11 @@ class MyDashActivity : AppCompatActivity() {
         textSize = 15f
         minHeight = dp(48)
         minimumHeight = dp(48)
+        stateListAnimator = null
         setOnClickListener { onClick() }
+        // MotoDash: every chip starts as an outlined pill (some were the grey default button);
+        // refreshButtons() then fills the selected ones gold.
+        mark(this, false)
     }
 
     private fun mark(b: Button, on: Boolean) {

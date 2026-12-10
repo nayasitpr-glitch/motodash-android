@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/trips_root"
@@ -7,69 +8,105 @@
     android:background="@color/bg"
     android:orientation="vertical">
 
-    <LinearLayout
+    <!-- MotoDash: plain title, then the extras as one row of line-icon chips (were emoji buttons). -->
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="20dp"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="4dp"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="@string/trip_saved_trips"
+        android:textColor="@color/text_primary"
+        android:textSize="24sp" />
 
-        <ImageView
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:contentDescription="@string/trips_trips"
-            android:src="@drawable/ic_speed"
-            android:tint="@color/brand_orange" />
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:scrollbars="none">
 
-        <TextView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="10dp"
-            android:text="@string/trip_saved_trips"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal"
+            android:paddingTop="6dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/trips_year"
-            style="@style/Widget.OpenCfMoto.Button.Pill"
-            android:layout_width="wrap_content"
-            android:layout_marginEnd="6dp"
-            android:text="@string/yir_button" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/trips_all_map"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/tl_chip_all_map"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_ln_map"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/brand_gold" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/trips_all_map"
-            style="@style/Widget.OpenCfMoto.Button.Pill"
-            android:layout_width="wrap_content"
-            android:text="@string/all_rides_button" />
-    </LinearLayout>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/trips_week"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/tl_chip_week"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_ln_chart"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/brand_gold" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/trips_traffic_lights"
-        style="@style/Widget.OpenCfMoto.Button.Pill"
-        android:layout_width="match_parent"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/tl_entry" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/trips_year"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/tl_chip_year"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_ln_calendar"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/brand_gold" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/trips_week"
-        style="@style/Widget.OpenCfMoto.Button.Pill"
-        android:layout_width="match_parent"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/week_button" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/trips_traffic_lights"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/tl_chip_lights"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_ln_traffic"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/brand_gold" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/trips_import"
-        style="@style/Widget.OpenCfMoto.Button.Pill"
-        android:layout_width="match_parent"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="8dp"
-        android:text="@string/trips_import" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/trips_import"
+                style="@style/Widget.OpenCfMoto.Button.Pill"
+                android:layout_width="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="44dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/tl_chip_import"
+                android:textSize="14sp"
+                app:icon="@drawable/ic_ln_download"
+                app:iconPadding="8dp"
+                app:iconSize="18dp"
+                app:iconTint="@color/brand_gold" />
+        </LinearLayout>
+    </HorizontalScrollView>
 
     <!-- Trip logging is off: say so where people look for their rides, with a one-tap fix. -->
     <LinearLayout
@@ -107,8 +144,9 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
         android:layout_marginBottom="6dp"
-        android:background="@drawable/bg_stat_tile"
-        android:padding="12dp"
+        android:background="@drawable/bg_panel"
+        android:foreground="?attr/selectableItemBackground"
+        android:padding="14dp"
         android:textColor="@color/text_primary"
         android:textSize="13sp"
         android:visibility="gone" />
@@ -130,9 +168,9 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/trips_previous_day"
-            android:text="@string/trips_str"
-            android:textColor="@color/text_primary"
-            android:textSize="28sp" />
+            app:icon="@drawable/ic_ln_chevron_left"
+            app:iconSize="24dp"
+            app:iconTint="@color/text_primary" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -166,9 +204,9 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:contentDescription="@string/trips_next_day"
-            android:text="@string/trips_str_2"
-            android:textColor="@color/text_primary"
-            android:textSize="28sp" />
+            app:icon="@drawable/ic_ln_chevron"
+            app:iconSize="24dp"
+            app:iconTint="@color/text_primary" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton

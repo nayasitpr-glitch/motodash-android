@@ -155,6 +155,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     eleven cards into an index (settings_index.xml) that opens one card at a
     time; the cards and SetupActivity's wiring are unchanged. Nine more line
     icons after Tabler Icons (MIT).
+  * Sub-screens in the same style: trips list (plain title, the extras as one
+    row of line-icon chips instead of emoji buttons, icon chevrons for the
+    day), garage (plain title, Thai/English labels and actions instead of
+    fixed English), maintenance (compact task cards: tap to edit, one Done
+    button), fuel (Try again state when the list can't load, line-icon
+    station cards), My dashboard (each section in a panel, outlined chips).
+    Four more line icons after Tabler Icons (MIT).
 
 ================================================================================
 

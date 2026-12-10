@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: sub-screens (rides list, garage, fuel). -->
+<resources>
+    <string name="tl_chip_all_map">แผนที่ทุกทริป</string>
+    <string name="tl_chip_week">สัปดาห์นี้</string>
+    <string name="tl_chip_year">สรุปทั้งปี</string>
+    <string name="tl_chip_lights">ไฟแดงของคุณ</string>
+    <string name="tl_chip_import">นำเข้า GPX</string>
+    <string name="ga_active">ใช้อยู่ · แตะเพื่อแก้ไข</string>
+    <string name="ga_tap_select">แตะเพื่อเลือกใช้หรือแก้ไข</string>
+    <string name="ga_use">ใช้คันนี้</string>
+    <string name="ga_add_photo">ใส่รูป</string>
+    <string name="ga_change_photo">เปลี่ยนรูป</string>
+    <string name="ga_remove_photo">ลบรูป</string>
+    <string name="ga_remove_bike">ลบรถคันนี้</string>
+    <string name="fuel_empty_title">ยังโหลดรายชื่อปั๊มไม่ได้</string>
+</resources>
