@@ -119,6 +119,16 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     every 12 h while a PKE code is saved) and BatteryAlertTest. Hooked into
     MainActivity's battery card refresh, ObdLink's ATRV reading and
     OpenCfMotoApp.
+  * Ready-made dash designs: new DashPackCatalog, DashPackCatalogActivity
+    (button in My dashboard), dashpack_catalog_strings.xml, DashPackCatalogTest
+    and scripts/dashpack_catalog.py, which writes assets/dashpacks/catalog.json
+    and small previews made from RideScreen AA's site/dashpacks night previews.
+    The designs themselves are RideScreen AA's (mgb1982), part of that
+    AGPL-3.0-or-later repository; the app downloads a design only when the rider
+    picks it, from this repository at a pinned commit, and checks its SHA-256.
+    Left out: designs that look like well-known games or films, the one made by
+    a third party, and those built around a map window. DashPackUi.name falls
+    back to the catalogue's Thai names.
 
 ================================================================================
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/dashpack_catalog_strings.xml (PLAN 8.4). -->
+<resources>
+    <string name="dpc_open">🎨 หน้าปัดสำเร็จรูป</string>
+    <string name="dpc_title">หน้าปัดสำเร็จรูป</string>
+    <string name="dpc_intro">ออกแบบโดย RideScreen AA (mgb1982) แต่ละแบบจะดาวน์โหลดจาก GitHub ของ MotoDash เฉพาะตอนที่คุณเลือก รอบเครื่อง อุณหภูมิ และแรงดันไฟต้องต่อ OBD ถ้าไม่ได้ต่อจะแสดงเป็น --</string>
+    <string name="dpc_download">ดาวน์โหลด · %1$s</string>
+    <string name="dpc_update">อัปเดต · %1$s</string>
+    <string name="dpc_downloading">กำลังดาวน์โหลด… %1$d%%</string>
+    <string name="dpc_use">ใช้หน้าปัดนี้</string>
+    <string name="dpc_in_use">✓ กำลังใช้อยู่</string>
+    <string name="dpc_installed">ดาวน์โหลดแล้ว</string>
+    <string name="dpc_season">ใช้ได้เฉพาะ %1$s</string>
+    <string name="dpc_now_using">หน้าปัดของฉันใช้แบบ “%1$s” แล้ว</string>
+    <string name="dpc_busy">รอให้แบบที่กำลังดาวน์โหลดเสร็จก่อน</string>
+    <string name="dpc_failed_net">ดาวน์โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่</string>
+    <string name="dpc_failed_check">ไฟล์ที่ได้ไม่ตรงกับต้นฉบับ ลองใหม่อีกครั้ง</string>
+</resources>

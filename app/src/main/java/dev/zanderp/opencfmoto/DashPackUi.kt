@@ -22,8 +22,11 @@ object DashPackUi {
         return inst.pack.availableOn(cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
     }
 
-    fun name(ctx: Context, inst: DashPackStore.Installed): String =
-        inst.pack.displayName(ctx.resources.configuration.locales[0].language)
+    fun name(ctx: Context, inst: DashPackStore.Installed): String {
+        val lang = ctx.resources.configuration.locales[0].language
+        // MotoDash: the ready-made catalogue has Thai names the designs themselves don't carry.
+        return inst.pack.names[lang] ?: DashPackCatalog.localName(ctx, inst.pack.id, lang) ?: inst.pack.displayName(lang)
+    }
 
     /** "1 dic – 6 ene" in the rider's language. */
     fun windowText(w: DashPack.Window): String {

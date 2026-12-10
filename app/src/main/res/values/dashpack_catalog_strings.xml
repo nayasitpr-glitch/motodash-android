@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: ready-made dash designs (PLAN 8.4). -->
+<resources>
+    <string name="dpc_open">🎨 Ready-made designs</string>
+    <string name="dpc_title">Ready-made designs</string>
+    <string name="dpc_intro">Designs by RideScreen AA (mgb1982). Each one is downloaded from MotoDash’s GitHub only when you pick it. Revs, temperature and voltage need an OBD adapter; without one they show --.</string>
+    <string name="dpc_download">Download · %1$s</string>
+    <string name="dpc_update">Update · %1$s</string>
+    <string name="dpc_downloading">Downloading… %1$d%%</string>
+    <string name="dpc_use">Use this design</string>
+    <string name="dpc_in_use">✓ In use</string>
+    <string name="dpc_installed">Downloaded</string>
+    <string name="dpc_season">Only %1$s</string>
+    <string name="dpc_now_using">Now using “%1$s” on My dashboard</string>
+    <string name="dpc_busy">Wait for the current download to finish</string>
+    <string name="dpc_failed_net">Couldn’t download. Check the internet and try again.</string>
+    <string name="dpc_failed_check">The downloaded file doesn’t match the original. Try again.</string>
+</resources>

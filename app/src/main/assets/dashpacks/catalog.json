@@ -1,0 +1,190 @@
+{
+ "base": "https://raw.githubusercontent.com/nayasitpr-glitch/motodash-android/3c1feee81631fdd149a8f8e8a636b1f17e8fde0d/site/dashpacks/",
+ "credit": "RideScreen AA (mgb1982), site/dashpacks, AGPL-3.0-or-later",
+ "packs": [
+  {
+   "id": "corona",
+   "file": "corona.rsdash",
+   "size": 3471357,
+   "sha256": "c17e8877e42efc9481d6b00c05413572208618a98e7e347879ec9069b74479b1",
+   "version": 2,
+   "names": {
+    "th": "พวงหรีดคริสต์มาส",
+    "en": "Christmas wreath",
+    "es": "Corona navideña"
+   },
+   "preview": "dashpacks/corona.jpg",
+   "from": "12-01",
+   "until": "01-06"
+  },
+  {
+   "id": "vice-neon",
+   "file": "vice-neon.rsdash",
+   "size": 4129194,
+   "sha256": "3a5a5979b1aa6e97cd0c655cc449af1ff62c11ff30ef8c4c956a2485221853f8",
+   "version": 2,
+   "names": {
+    "th": "นีออนยุค 80",
+    "en": "Vice Neon",
+    "es": "Vice Neon"
+   },
+   "preview": "dashpacks/vice-neon.jpg"
+  },
+  {
+   "id": "costa-sunset",
+   "file": "costa-sunset.rsdash",
+   "size": 4520102,
+   "sha256": "40e6e2cd73096817d62505f1af1f02befc9cc139008b160a803cd819b5c6e794",
+   "version": 1,
+   "names": {
+    "th": "ชายหาดยามเย็น",
+    "en": "Costa Sunset",
+    "es": "Costa Sunset"
+   },
+   "preview": "dashpacks/costa-sunset.jpg"
+  },
+  {
+   "id": "casita-gatuna",
+   "file": "casita-gatuna.rsdash",
+   "size": 2440979,
+   "sha256": "bac3391deb204974b6d0f5344d0d5af29ec98384f45c5ff0c99f118bb1f36116",
+   "version": 2,
+   "names": {
+    "th": "บ้านน้องแมว",
+    "en": "Kitty House",
+    "es": "Casita Gatuna"
+   },
+   "preview": "dashpacks/casita-gatuna.jpg"
+  },
+  {
+   "id": "cartel",
+   "file": "cartel.rsdash",
+   "size": 2477808,
+   "sha256": "d1b9cd281df258e14dbfa3a8267d46c14c8b9954c5a5e26ff4ba53e7eaa62d2e",
+   "version": 2,
+   "names": {
+    "th": "โปสเตอร์",
+    "en": "Poster",
+    "es": "Cartel"
+   },
+   "preview": "dashpacks/cartel.jpg"
+  },
+  {
+   "id": "ciudad",
+   "file": "ciudad.rsdash",
+   "size": 3203388,
+   "sha256": "61c189572437d4bdf0495bc1bba854f99069ab256536dfe79abbcacb82e816d3",
+   "version": 1,
+   "names": {
+    "th": "เมืองยามค่ำ",
+    "en": "City",
+    "es": "Ciudad"
+   },
+   "preview": "dashpacks/ciudad.jpg"
+  },
+  {
+   "id": "comic",
+   "file": "comic.rsdash",
+   "size": 4783969,
+   "sha256": "51b9b400ed3c5d8980c2d13f458138ff744adaadc35f11da687baedbb8dc8b86",
+   "version": 1,
+   "names": {
+    "th": "การ์ตูน",
+    "en": "Comic",
+    "es": "Cómic"
+   },
+   "preview": "dashpacks/comic.jpg"
+  },
+  {
+   "id": "orbita",
+   "file": "orbita.rsdash",
+   "size": 4100940,
+   "sha256": "1020720ebae35ead6f680b8e59e8655cfb80e081da556c3259f1890e06894d41",
+   "version": 1,
+   "names": {
+    "th": "วงโคจร",
+    "en": "Orbit",
+    "es": "Órbita"
+   },
+   "preview": "dashpacks/orbita.jpg"
+  },
+  {
+   "id": "pulso",
+   "file": "pulso.rsdash",
+   "size": 7757710,
+   "sha256": "570449cd4cb2260e7aecfd115b5c4b17ee051404362690c918d7f74495abf639",
+   "version": 1,
+   "names": {
+    "th": "ชีพจร",
+    "en": "Pulse",
+    "es": "Pulso"
+   },
+   "preview": "dashpacks/pulso.jpg"
+  },
+  {
+   "id": "rally-raid",
+   "file": "rally-raid.rsdash",
+   "size": 3086109,
+   "sha256": "7225046b50c71b3c7034f1fb0a116595ed1a1db4b4a4ef0c40879dae5f110cb2",
+   "version": 1,
+   "names": {
+    "th": "แรลลี่ทะเลทราย",
+    "en": "Rally Raid",
+    "es": "Rally Raid"
+   },
+   "preview": "dashpacks/rally-raid.jpg"
+  },
+  {
+   "id": "salidas",
+   "file": "salidas.rsdash",
+   "size": 3021581,
+   "sha256": "6406985c67aa38e675117a9877f6b7a291ff3cf4d2247513b1a8d4a7913366c7",
+   "version": 2,
+   "names": {
+    "th": "ป้ายเที่ยวบิน",
+    "en": "Departures",
+    "es": "Salidas"
+   },
+   "preview": "dashpacks/salidas.jpg"
+  },
+  {
+   "id": "tinta",
+   "file": "tinta.rsdash",
+   "size": 2665490,
+   "sha256": "6c901e089c4822fcf17be34b5a07b1724d9990575ab3191c3cdbbe1a4d1349cd",
+   "version": 1,
+   "names": {
+    "th": "ภาพหมึก",
+    "en": "Ink",
+    "es": "Tinta"
+   },
+   "preview": "dashpacks/tinta.jpg"
+  },
+  {
+   "id": "vatios",
+   "file": "vatios.rsdash",
+   "size": 3510005,
+   "sha256": "513bce25e380ffe98bfc419edc7dcd1fdfbfe8e767ee2d7d2c2fede0c9bfcff4",
+   "version": 1,
+   "names": {
+    "th": "เครื่องเสียงวินเทจ",
+    "en": "Watts",
+    "es": "Vatios"
+   },
+   "preview": "dashpacks/vatios.jpg"
+  },
+  {
+   "id": "vitral",
+   "file": "vitral.rsdash",
+   "size": 4187947,
+   "sha256": "7bd7965cc554b57ee8af30acf5ad6f4cc0ce6d02c520278e1a2350f7240e3d9d",
+   "version": 1,
+   "names": {
+    "th": "กระจกสี",
+    "en": "Stained Glass",
+    "es": "Vitral"
+   },
+   "preview": "dashpacks/vitral.jpg"
+  }
+ ]
+}

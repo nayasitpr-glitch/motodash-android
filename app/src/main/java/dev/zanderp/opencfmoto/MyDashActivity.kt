@@ -157,6 +157,8 @@ class MyDashActivity : AppCompatActivity() {
         packList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(packList)
         packDeleteBtn = chip(getString(R.string.mydash_pack_delete)) { confirmDeletePack() }
+        // MotoDash: ready-made designs, downloaded when picked
+        col.addView(row(listOf(chip(getString(R.string.dpc_open)) { DashPackCatalogActivity.start(this) }.also { mark(it, false) })))
         col.addView(row(listOf(chip(getString(R.string.mydash_pack_import)) { pickPack.launch("*/*") }.also { mark(it, false) }, packDeleteBtn)))
         col.addView(hint(getString(R.string.mydash_packs_hint)))
 
