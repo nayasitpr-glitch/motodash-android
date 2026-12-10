@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
+// MotoDash: talks to our own live server (LIVE_URL, live-server/) instead of the telemetry Worker.
 package dev.zanderp.opencfmoto
 
 import android.Manifest
@@ -42,7 +43,8 @@ object LiveShare {
     @Volatile private var fix: Location? = null
     @Volatile private var lastSentFix = 0L
 
-    val available: Boolean get() = BuildConfig.TELEMETRY_URL.isNotBlank()
+    // MotoDash: our own live server (LIVE_URL), not the telemetry Worker.
+    val available: Boolean get() = BuildConfig.LIVE_URL.isNotBlank()
     val active: Boolean get() = id != null
 
     private val tick = object : Runnable {
@@ -190,7 +192,7 @@ object LiveShare {
 
     private class HttpGone : Exception()
 
-    private fun base() = BuildConfig.TELEMETRY_URL.trim().trimEnd('/')
+    private fun base() = BuildConfig.LIVE_URL.trim().trimEnd('/')
 
     private fun post(url: String, body: String, bearer: String?): String {
         val bytes = body.toByteArray(Charsets.UTF_8)

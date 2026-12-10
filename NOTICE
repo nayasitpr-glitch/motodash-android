@@ -129,6 +129,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     Left out: designs that look like well-known games or films, the one made by
     a third party, and those built around a map window. DashPackUi.name falls
     back to the catalogue's Thai names.
+  * Live location server (live-server/, .github/workflows/live-server.yml): only
+    the "share my ride live" part of RideScreen AA's telemetry Worker
+    (src/live.js copied from telemetry/src/live.js, page in Thai with MotoDash's
+    name; schema from its migrations), deployed to the repo owner's own
+    Cloudflare account, with a Node test against the real schema. The app reads
+    its address from LIVE_URL (app/build.gradle.kts, build.yml) instead of
+    TELEMETRY_URL, which stays empty; without it the live-share tile is hidden.
 
 ================================================================================
 

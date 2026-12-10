@@ -60,6 +60,13 @@ android {
             ?: ""
         buildConfigField("String", "TELEMETRY_URL", "\"$telemetryUrl\"")
 
+        // MotoDash: "share my ride live" server (live-server/, our own Cloudflare Worker), separate from
+        // telemetry, which stays off. CI passes the LIVE_URL repo variable; empty hides the feature.
+        val liveUrl = (project.findProperty("liveUrl") as String?)
+            ?: System.getenv("LIVE_URL")
+            ?: ""
+        buildConfigField("String", "LIVE_URL", "\"$liveUrl\"")
+
         // Short git hash for Share Logs triage (configuration-cache safe).
         val gitHash = providers.exec {
             commandLine("git", "rev-parse", "--short", "HEAD")

@@ -1819,8 +1819,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderLive() {
         val box = findViewById<View?>(R.id.btn_live) ?: return
-        // MotoDash: live share needs a server (RideScreen AA's Worker isn't ours to use and we run
-        // none yet), so without TELEMETRY_URL the tile is hidden instead of greyed out.
+        // MotoDash: live share needs our own server (live-server/; RideScreen AA's Worker isn't ours
+        // to use), so a build without LIVE_URL hides the tile instead of greying it out.
         if (!LiveShare.available) {
             box.visibility = View.GONE
             box.setOnClickListener(null)

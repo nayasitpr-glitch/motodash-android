@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Live location server
+# Tests live-server/ and, once the two Cloudflare secrets are set, deploys it (Cloudflare Worker + D1,
+# free plan): the server behind "share my ride live". Secrets (set by the repo owner):
+#   CLOUDFLARE_API_TOKEN   token with Workers Scripts:Edit + D1:Edit (template "Edit Cloudflare Workers" + D1)
+#   CLOUDFLARE_ACCOUNT_ID  the account id (Cloudflare dashboard → Workers & Pages, right column)
+# The printed https://motodash-live.<name>.workers.dev goes in the LIVE_URL repo variable for app builds.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main-motodash]
+    paths: ['live-server/**', '.github/workflows/live-server.yml']
+
+concurrency: live-server-deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: live-server
+        shell: bash
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      DB_NAME: motodash-live
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test
+        run: npm test
+
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set — tested only, not deployed"
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install wrangler
+        if: steps.check.outputs.skip != '1'
+        run: npm install --no-audit --no-fund
+
+      - name: Find or create the D1 database
+        if: steps.check.outputs.skip != '1'
+        run: |
+          find_id() { npx wrangler d1 list --json 2>/dev/null | jq -r --arg n "$DB_NAME" '.[] | select(.name==$n) | .uuid' | head -1; }
+          ID="$(find_id)"
+          if [ -z "$ID" ]; then
+            npx wrangler d1 create "$DB_NAME" > create.log 2>&1 || { sed 's/^/::error::/' create.log | head -5; exit 1; }
+            ID="$(find_id)"
+          fi
+          [ -n "$ID" ] || { echo "::error::Could not find or create D1 database $DB_NAME"; exit 1; }
+          sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
+          echo "D1 $DB_NAME = $ID"
+
+      - name: Apply database migrations
+        if: steps.check.outputs.skip != '1'
+        run: npx wrangler d1 migrations apply "$DB_NAME" --remote
+
+      - name: Deploy Worker
+        if: steps.check.outputs.skip != '1'
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee deploy.log || {
+            grep -iE "error|subdomain" deploy.log | head -5 | sed 's/^/::error::/'; exit 1; }
+          URL="$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)"
+          [ -n "$URL" ] || { echo "::error::No workers.dev URL in the deploy output (open Workers & Pages once in the Cloudflare dashboard to pick a workers.dev name)"; exit 1; }
+          echo "URL=$URL" >> "$GITHUB_ENV"
+
+      - name: Smoke test
+        if: steps.check.outputs.skip != '1'
+        run: |
+          sleep 5
+          curl -fsS "$URL/"
+          echo "::notice title=Live server URL::$URL  (set it as the LIVE_URL repo variable for app builds)"
+          echo "### Live location server deployed: \`$URL\`" >> "$GITHUB_STEP_SUMMARY"

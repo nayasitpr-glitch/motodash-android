@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# MotoDash live-location links (src/live.js). Deployed by .github/workflows/live-server.yml.
+name = "motodash-live"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+# Hourly: delete links a day after they end.
+[triggers]
+crons = ["17 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "motodash-live"
+# Filled in by the workflow (it creates the database on the first deploy).
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

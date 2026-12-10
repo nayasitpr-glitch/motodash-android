@@ -24,6 +24,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # MotoDash: our live-location server (live-server/, live-server.yml). Empty = live share hidden.
+      LIVE_URL: ${{ vars.LIVE_URL }}
     steps:
       - uses: actions/checkout@v5
         with:
