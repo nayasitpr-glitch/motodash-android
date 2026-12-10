@@ -262,7 +262,11 @@ class SetupActivity : AppCompatActivity() {
             markSeen(this)
             finish()
         }
+        // MotoDash: one topic at a time from an index instead of eleven cards on one page.
+        settingsIndex = SettingsIndex(this).takeIf { it.attach() }
     }
+
+    private var settingsIndex: SettingsIndex? = null
 
     /** Write the portable settings JSON and open the system share sheet (Discord, Drive, …). */
     private fun shareSettingsJson() {
@@ -716,6 +720,7 @@ class SetupActivity : AppCompatActivity() {
         refresh()
         refreshOptions()
         refreshBluetooth()
+        settingsIndex?.refresh()
     }
 
     private fun refresh() {

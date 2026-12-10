@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: index of the settings screen; each row opens one of activity_setup's cards (SettingsIndex). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settings_index"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/si_mode_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_panel"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="12dp">
+
+        <ImageView
+            android:id="@+id/si_mode_icon"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginEnd="16dp"
+            android:contentDescription="@null"
+            app:tint="@color/brand_gold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/cm_screen_label"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/si_mode_value"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:textColor="@color/brand_gold"
+            android:textSize="15sp" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:alpha="0.55"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_ln_chevron"
+            app:tint="@color/text_secondary" />
+    </LinearLayout>
+
+    <TextView style="@style/TabSection" android:text="@string/si_g_conn" />
+
+    <LinearLayout style="@style/TabGroup">
+
+        <LinearLayout android:id="@+id/si_perms" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_startup" style="@style/TabRow" />
+    </LinearLayout>
+
+    <TextView style="@style/TabSection" android:text="@string/si_g_screen" />
+
+    <LinearLayout style="@style/TabGroup">
+
+        <LinearLayout android:id="@+id/si_screen" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_battery" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_profile" style="@style/TabRow" />
+    </LinearLayout>
+
+    <TextView style="@style/TabSection" android:text="@string/si_g_buttons" />
+
+    <LinearLayout style="@style/TabGroup">
+
+        <LinearLayout android:id="@+id/si_handlebar" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_bt" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_extras" style="@style/TabRow" />
+    </LinearLayout>
+
+    <TextView style="@style/TabSection" android:text="@string/si_g_adv" />
+
+    <LinearLayout style="@style/TabGroup">
+
+        <LinearLayout android:id="@+id/si_wifi" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_clock" style="@style/TabRow" />
+        <LinearLayout android:id="@+id/si_bikes" style="@style/TabRow" />
+    </LinearLayout>
+</LinearLayout>

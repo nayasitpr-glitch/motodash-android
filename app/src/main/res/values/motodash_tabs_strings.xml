@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Rides / Routes / Bike tabs and the settings index. -->
+<resources>
+    <string name="rd_this_month">This month</string>
+    <string name="rd_km">km</string>
+    <string name="rd_trips">rides</string>
+    <string name="rd_hours">hours riding</string>
+    <string name="rd_last_trip">Last ride</string>
+    <string name="rd_no_trips">No rides yet</string>
+    <string name="rd_no_trips_sub">Rides are saved when you connect, or tap Ride now</string>
+    <string name="rd_last_sub">%1$s km · %2$s · top %3$d km/h</string>
+    <string name="rd_min">%d min</string>
+    <string name="rd_hm">%1$d h %2$d min</string>
+    <string name="rd_today">Today · %s</string>
+    <string name="rd_yesterday">Yesterday · %s</string>
+    <string name="rt_where">Where to? Search a place or address</string>
+    <string name="bk_no_bike">No bike yet</string>
+    <string name="bk_no_bike_sub">Scan the QR on the dash to add it</string>
+    <string name="bk_saved">Saved bikes: %d · tap to manage</string>
+    <string name="bk_scan_sub">Add a bike or a new dash</string>
+    <string name="si_title">Settings</string>
+    <string name="si_sub">Tap a topic to see and change it</string>
+    <string name="si_back">‹  All settings</string>
+    <string name="si_g_conn">Connection</string>
+    <string name="si_g_screen">Picture on the bike screen</string>
+    <string name="si_g_buttons">Buttons and ride features</string>
+    <string name="si_g_adv">Advanced</string>
+    <string name="si_perms">Permissions and Android Auto</string>
+    <string name="si_perms_ok">All allowed · Android Auto setup (Android Auto mode only)</string>
+    <string name="si_perms_missing">Some permissions are missing. Tap to fix</string>
+    <string name="si_startup">Connect by itself and recover</string>
+    <string name="si_startup_sub">When the app opens, when Bluetooth connects, after a drop</string>
+    <string name="si_screen">Screen and picture</string>
+    <string name="si_screen_sub">Quality, fit to the dash, resolution</string>
+    <string name="si_battery">Smoothness and phone battery</string>
+    <string name="si_battery_sub">Frames per second against battery use</string>
+    <string name="si_profile">Dash model</string>
+    <string name="si_profile_sub">Leave on Auto unless the picture looks wrong</string>
+    <string name="si_handlebar">Handlebar buttons</string>
+    <string name="si_handlebar_sub">Double press and long press timing</string>
+    <string name="si_bt">Music and call buttons</string>
+    <string name="si_bt_sub">Handlebar media buttons over the phone Bluetooth</string>
+    <string name="si_extras">Ride extras</string>
+    <string name="si_extras_sub">Auto ride log, parking spot, rain alert, watch</string>
+    <string name="si_wifi">Wi-Fi and logs</string>
+    <string name="si_wifi_sub">Wi-Fi mode, reports, share settings</string>
+    <string name="si_clock">Clock lab</string>
+    <string name="si_clock_sub">Dash clock experiments. Leave as is unless asked</string>
+    <string name="si_bikes">Supported bikes</string>
+    <string name="si_bikes_sub">Dashes known to work</string>
+</resources>

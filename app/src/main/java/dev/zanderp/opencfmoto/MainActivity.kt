@@ -373,6 +373,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderQuickDestinations() {
+        // MotoDash: the same Home / Work / calendar chips under the Routes tab's search box.
+        findViewById<android.widget.LinearLayout?>(R.id.route_quick)?.let { r ->
+            QuickDestinations.render(this, r, navigate = { dest -> navigateToTyped(dest) }, askCalendar = {
+                try { calendarPermLauncher.launch(android.Manifest.permission.READ_CALENDAR) } catch (_: Exception) {}
+            }, pickContact = { then ->
+                onContactPicked = then
+                try {
+                    arrivalContactLauncher.launch(Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+                } catch (_: Exception) { Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show() }
+            })
+        }
         val row = findViewById<android.widget.LinearLayout>(R.id.quick_dest) ?: return
         QuickDestinations.render(this, row, navigate = { dest ->
             findViewById<android.widget.EditText>(R.id.et_destination)?.setText(dest)
@@ -1111,6 +1122,8 @@ class MainActivity : AppCompatActivity() {
         // Maintenance status only changes with rides / edits: once per resume, not every 5 s tick.
         renderMaint()
         renderAccelBest()
+        renderRides()
+        renderBikeCard()
         homeResumed = true
         syncDashPreview()
         try { YearInReview.maybeNotify(this) } catch (_: Exception) {}
@@ -1486,49 +1499,13 @@ class MainActivity : AppCompatActivity() {
      */
     private fun buildRow(id: Int, icon: Int, title: String, sub: String = "") {
         val box = findViewById<android.widget.LinearLayout?>(id) ?: return
-        box.removeAllViews()
-        val dp = resources.displayMetrics.density
-        val dim = ContextCompat.getColor(this, R.color.text_secondary)
-        box.addView(android.widget.ImageView(this).apply {
-            setImageResource(icon)
-            setColorFilter(dim)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, android.widget.LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()).apply {
-            marginEnd = (16 * dp).toInt()
-        })
-        val col = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
-        val t = TextView(this).apply {
-            text = title
-            textSize = 15f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
-            maxLines = 2
-        }
-        col.addView(t)
-        val st = TextView(this).apply {
-            text = sub
-            textSize = 12.5f
-            setTextColor(dim)
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            visibility = if (sub.isBlank()) View.GONE else View.VISIBLE
-        }
-        col.addView(st)
-        box.addView(col, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        box.addView(android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.ic_ln_chevron)
-            setColorFilter(dim)
-            alpha = 0.55f
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, android.widget.LinearLayout.LayoutParams((18 * dp).toInt(), (18 * dp).toInt()).apply {
-            marginStart = (8 * dp).toInt()
-        })
-        tiles[id] = Tile(st, t)
+        val p = TabViews.row(box, icon, title, sub)
+        tiles[id] = Tile(p.sub, p.title)
     }
 
     private fun setTileSub(id: Int, sub: String?) {
         val tile = tiles[id] ?: return
-        tile.sub.text = sub.orEmpty()
-        tile.sub.visibility = if (sub.isNullOrBlank()) View.GONE else View.VISIBLE
+        TabViews.setSub(tile.sub, sub)
     }
 
     private fun setupHomeTiles() {
@@ -1550,23 +1527,36 @@ class MainActivity : AppCompatActivity() {
         buildRow(R.id.btn_trip, R.drawable.ic_ln_flag, getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub))
         buildRow(R.id.btn_hud_view, R.drawable.ic_ln_screen, getString(R.string.hud_dash_view), getString(R.string.home_big_hud_sub))
         buildRow(R.id.btn_controls, R.drawable.ic_ln_remote, getString(R.string.controls_controls), getString(R.string.home_big_controls_sub))
-        // Rides
-        buildRow(R.id.row_trip_now, R.drawable.ic_ln_flag, getString(R.string.row_trip_now), getString(R.string.row_trip_now_sub))
-        buildRow(R.id.btn_trips_list, R.drawable.ic_ln_history, getString(R.string.home_tile_trips))
-        buildRow(R.id.btn_accel, R.drawable.ic_ln_stopwatch, getString(R.string.accel_tile), getString(R.string.row_accel_sub))
-        // Routes
-        buildRow(R.id.btn_gpx, R.drawable.ic_ln_map, getString(R.string.row_gpx), getString(R.string.row_gpx_sub))
-        buildRow(R.id.btn_traffic_lights, R.drawable.ic_ln_traffic, getString(R.string.home_tile_tl), getString(R.string.row_tl_sub))
-        buildRow(R.id.row_pax, R.drawable.ic_ln_users, getString(R.string.row_pax), getString(R.string.row_pax_sub))
-        buildRow(R.id.btn_live, R.drawable.ic_ln_pin, getString(R.string.home_tile_live))
-        // Bike
+        // Rides (MotoDash tabs redesign: 2×2 tiles under this month's numbers and the last ride)
+        buildTile(R.id.row_trip_now, R.drawable.ic_ln_flag, getString(R.string.row_trip_now))
+        buildTile(R.id.btn_trips_list, R.drawable.ic_ln_history, getString(R.string.home_tile_trips))
+        buildTile(R.id.btn_accel, R.drawable.ic_ln_stopwatch, getString(R.string.accel_tile))
+        buildTile(R.id.tile_trophies, R.drawable.ic_ln_trophy, getString(R.string.tr_screen_title))
+        findViewById<View>(R.id.tile_trophies)?.setOnClickListener { TrophiesActivity.start(this) }
+        findViewById<View>(R.id.ride_last)?.setOnClickListener {
+            val id = lastTripId
+            if (id != null) TripMapActivity.start(this, id) else TripsListActivity.start(this)
+        }
+        // Routes (search box + quick places, then 2×2 tiles)
+        buildTile(R.id.btn_gpx, R.drawable.ic_ln_map, getString(R.string.row_gpx))
+        buildTile(R.id.btn_traffic_lights, R.drawable.ic_ln_traffic, getString(R.string.home_tile_tl))
+        buildTile(R.id.row_pax, R.drawable.ic_ln_users, getString(R.string.row_pax))
+        buildTile(R.id.btn_live, R.drawable.ic_ln_pin, getString(R.string.home_tile_live))
+        val routeDest = findViewById<android.widget.EditText>(R.id.route_dest)
+        routeDest?.setOnEditorActionListener { _, _, _ -> goRouteSearch(); true }
+        findViewById<View>(R.id.route_go)?.setOnClickListener { goRouteSearch() }
+        // Bike (bike card with the bike-screen row, 2×2 tiles, then connection rows)
         buildRow(R.id.btn_devices, R.drawable.ic_ln_motorbike, getString(R.string.garage_garage), getString(R.string.row_garage_sub))
-        buildRow(R.id.btn_my_dash, R.drawable.ic_ln_gauge, getString(R.string.row_mydash), getString(R.string.row_mydash_sub))
-        buildRow(R.id.row_pke, R.drawable.ic_ln_battery, getString(R.string.row_pke), getString(R.string.row_pke_sub))
-        buildRow(R.id.row_bike_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
-        buildRow(R.id.btn_controls_more, R.drawable.ic_ln_remote, getString(R.string.row_controls), getString(R.string.home_big_controls_sub))
-        buildRow(R.id.btn_aa_start, R.drawable.ic_ln_scan, getString(R.string.row_scan), getString(R.string.row_scan_sub))
+        buildTile(R.id.btn_my_dash, R.drawable.ic_ln_gauge, getString(R.string.row_mydash))
+        buildTile(R.id.row_pke, R.drawable.ic_ln_battery, getString(R.string.row_pke))
+        buildTile(R.id.row_bike_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
+        buildTile(R.id.btn_controls_more, R.drawable.ic_ln_remote, getString(R.string.row_controls))
+        buildRow(R.id.btn_aa_start, R.drawable.ic_ln_scan, getString(R.string.row_scan), getString(R.string.bk_scan_sub))
         buildRow(R.id.btn_mirror_start, R.drawable.ic_ln_cast, getString(R.string.row_mirror), getString(R.string.row_mirror_sub))
+        findViewById<View>(R.id.bike_mode_row)?.setOnClickListener { onConnModeRow() }
+        findViewById<View>(R.id.bike_head)?.setOnClickListener {
+            if (BikeMemory.hasSaved(this)) GarageActivity.start(this) else startAaScan()
+        }
         buildRow(R.id.btn_setup, R.drawable.ic_ln_sliders, getString(R.string.row_settings), getString(R.string.row_settings_sub))
         buildRow(R.id.btn_help, R.drawable.ic_ln_help, getString(R.string.row_help))
         findViewById<View>(R.id.btn_traffic_lights)?.setOnClickListener { startActivity(Intent(this, TrafficLightsActivity::class.java)) }
@@ -1714,6 +1704,7 @@ class MainActivity : AppCompatActivity() {
     private fun renderConnectMode() {
         val mode = ConnectMode.get(this)
         findViewById<TextView?>(R.id.conn_mode_value)?.setText(mode.title)
+        findViewById<TextView?>(R.id.bike_mode_value)?.setText(mode.title)
         findViewById<View?>(R.id.dash_card)?.visibility =
             if (mode == ConnectMode.Mode.MY_DASH) View.VISIBLE else View.GONE
     }
@@ -1767,31 +1758,133 @@ class MainActivity : AppCompatActivity() {
     /** One shortcut tile: icon in gold, title, optional status line (setTileSub works on it). */
     private fun buildTile(id: Int, icon: Int, title: String) {
         val box = findViewById<android.widget.LinearLayout?>(id) ?: return
-        box.removeAllViews()
+        val p = TabViews.tile(box, icon, title)
+        tiles[id] = Tile(p.sub, p.title)
+    }
+
+    // ── MotoDash tabs redesign: Rides / Routes / Bike ──────────────────────────────────────────────
+    private var lastTripId: String? = null
+
+    /** Rides tab: this month's km / rides / hours and the last ride with its track (read off the UI thread). */
+    private fun renderRides() {
+        if (findViewById<View?>(R.id.ride_last) == null) return
         val dp = resources.displayMetrics.density
-        box.addView(android.widget.ImageView(this).apply {
-            setImageResource(icon)
-            setColorFilter(ContextCompat.getColor(this@MainActivity, R.color.brand_gold))
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, android.widget.LinearLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt()))
-        val t = TextView(this).apply {
-            text = title
-            textSize = 15f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
-            maxLines = 2
+        val px = (76 * dp).toInt()
+        val gold = ContextCompat.getColor(this, R.color.brand_gold)
+        val bg = ContextCompat.getColor(this, R.color.surface_high)
+        Thread {
+            val all = try { TripStore.summaries(this) } catch (_: Exception) { emptyList() }
+            val monthStart = java.util.Calendar.getInstance().apply {
+                set(java.util.Calendar.DAY_OF_MONTH, 1)
+                set(java.util.Calendar.HOUR_OF_DAY, 0); set(java.util.Calendar.MINUTE, 0)
+                set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            val month = all.filter { it.start >= monthStart }
+            val km = month.sumOf { it.distanceKm }
+            val hours = month.sumOf { it.movingTimeMs } / 3_600_000.0
+            val last = all.maxByOrNull { it.start }
+            val full = last?.let { t -> try { TripStore.get(this, t.id) } catch (_: Exception) { null } } ?: last
+            val thumb = full?.takeIf { it.points.size >= 2 }?.let {
+                try { TripRouteThumb.render(it, px, px, gold, bg, 0xFF4CD08A.toInt(), 0xFFE5564B.toInt()) } catch (_: Exception) { null }
+            }
+            val trophies = try { Trophies.unlockedCount(all) } catch (_: Exception) { null }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                findViewById<TextView>(R.id.ride_month_km)?.text = String.format(java.util.Locale.US, "%.0f", km)
+                findViewById<TextView>(R.id.ride_month_trips)?.text = month.size.toString()
+                findViewById<TextView>(R.id.ride_month_hours)?.text = String.format(java.util.Locale.US, "%.1f", hours)
+                lastTripId = last?.id
+                val title = findViewById<TextView>(R.id.ride_last_title)
+                val sub = findViewById<TextView>(R.id.ride_last_sub)
+                val img = findViewById<android.widget.ImageView>(R.id.ride_last_thumb)
+                if (last == null) {
+                    title?.setText(R.string.rd_no_trips)
+                    sub?.setText(R.string.rd_no_trips_sub)
+                    img?.setImageResource(R.drawable.ic_ln_flag)
+                    img?.setColorFilter(gold)
+                    img?.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                } else {
+                    title?.text = rideWhen(last.start)
+                    val min = (last.movingTimeMs / 60_000L).toInt()
+                    val dur = if (min < 60) getString(R.string.rd_min, min) else getString(R.string.rd_hm, min / 60, min % 60)
+                    sub?.text = getString(R.string.rd_last_sub, String.format(java.util.Locale.US, "%.1f", last.distanceKm), dur, last.maxKmh)
+                    img?.clearColorFilter()
+                    if (thumb != null) {
+                        img?.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+                        img?.setImageBitmap(thumb)
+                    } else {
+                        img?.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+                        img?.setImageResource(R.drawable.ic_ln_route)
+                        img?.setColorFilter(gold)
+                    }
+                }
+                trophies?.let { (got, of) -> setTileSub(R.id.tile_trophies, getString(R.string.tr_header, got, of)) }
+            }
+        }.start()
+    }
+
+    private fun rideWhen(start: Long): String {
+        val time = android.text.format.DateUtils.formatDateTime(this, start, android.text.format.DateUtils.FORMAT_SHOW_TIME)
+        return when {
+            android.text.format.DateUtils.isToday(start) -> getString(R.string.rd_today, time)
+            android.text.format.DateUtils.isToday(start + 86_400_000L) -> getString(R.string.rd_yesterday, time)
+            else -> android.text.format.DateUtils.formatDateTime(
+                this, start,
+                android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or
+                    android.text.format.DateUtils.FORMAT_ABBREV_ALL or android.text.format.DateUtils.FORMAT_NO_YEAR or
+                    android.text.format.DateUtils.FORMAT_SHOW_TIME,
+            )
         }
-        box.addView(t, android.widget.LinearLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = (10 * dp).toInt() })
-        val st = TextView(this).apply {
-            textSize = 12.5f
-            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
-            maxLines = 2
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            visibility = View.GONE
+    }
+
+    /** Routes tab search box: same path as the riding search (bike map, Android Auto, or the phone map). */
+    private fun goRouteSearch() {
+        val field = findViewById<android.widget.EditText>(R.id.route_dest) ?: return
+        val q = field.text?.toString().orEmpty().trim()
+        if (q.isEmpty()) {
+            Toast.makeText(this, R.string.main_type_place, Toast.LENGTH_SHORT).show()
+            return
         }
-        box.addView(st)
-        tiles[id] = Tile(st, t)
+        (getSystemService(INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager)
+            ?.hideSoftInputFromWindow(field.windowToken, 0)
+        field.setText("")
+        field.clearFocus()
+        navigateToTyped(q)
+    }
+
+    /** Bike tab card: the active bike's photo and name, how many are saved, and the bike-screen choice. */
+    private fun renderBikeCard() {
+        val name = findViewById<TextView?>(R.id.bike_name) ?: return
+        val sub = findViewById<TextView>(R.id.bike_sub)
+        val img = findViewById<android.widget.ImageView>(R.id.bike_photo)
+        val bike = BikeMemory.selected(this)
+        val gold = ContextCompat.getColor(this, R.color.brand_gold)
+        if (bike == null) {
+            name.setText(R.string.bk_no_bike)
+            sub.setText(R.string.bk_no_bike_sub)
+        } else {
+            name.text = bike.name.ifBlank { bike.qr?.ssid ?: getString(R.string.garage_garage) }
+            sub.text = getString(R.string.bk_saved, BikeMemory.devices(this).size)
+        }
+        val photo = bike?.photoPath?.let { path ->
+            try {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(path, o)
+                var s = 1
+                while (o.outWidth / (s * 2) >= 256 && o.outHeight / (s * 2) >= 256) s *= 2
+                android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })
+            } catch (_: Exception) { null }
+        }
+        if (photo != null) {
+            img.clearColorFilter()
+            img.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            img.setImageBitmap(photo)
+        } else {
+            img.scaleType = android.widget.ImageView.ScaleType.CENTER_INSIDE
+            img.setImageResource(R.drawable.ic_ln_motorbike)
+            img.setColorFilter(gold)
+        }
+        img.clipToOutline = true
     }
 
     private fun renderWalkTile() {

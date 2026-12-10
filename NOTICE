@@ -147,6 +147,14 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     says it is the phone's Bluetooth, only for Android Auto, with no pairing.
     RideScreen AA's own "What's new" sheet and the telemetry notice (no
     telemetry server in our builds) no longer pop up on launch.
+  * Tabs and settings redesign: Rides shows this month (km, rides, hours) and
+    the last ride with its track (TripRouteThumb), Routes has a "Where to?"
+    search with the Home / Work chips (same path as navigateToTyped), Bike has
+    a bike card (photo, name, bike-screen row); shortcuts are 2x2 tiles.
+    TabViews holds the row/tile builders. SettingsIndex turns activity_setup's
+    eleven cards into an index (settings_index.xml) that opens one card at a
+    time; the cards and SetupActivity's wiring are unchanged. Nine more line
+    icons after Tabler Icons (MIT).
 
 ================================================================================
 

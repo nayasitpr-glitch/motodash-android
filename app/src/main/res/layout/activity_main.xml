@@ -870,11 +870,179 @@
 
                 <TextView style="@style/TabTitle" android:text="@string/log_title" />
 
-                <LinearLayout style="@style/TabGroup">
+                <!-- MotoDash tabs redesign: this month at a glance, the last ride, then 2×2 shortcuts. -->
+                <LinearLayout
+                    android:id="@+id/ride_month"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                    <LinearLayout android:id="@+id/row_trip_now" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_trips_list" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_accel" style="@style/TabRow" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/rd_this_month"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/ride_month_km"
+                            style="@style/TabStatValue"
+                            android:text="0" />
+
+                        <TextView
+                            style="@style/HeroStatLabel"
+                            android:text="@string/rd_km" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/ride_month_trips"
+                            style="@style/TabStatValue"
+                            android:text="0" />
+
+                        <TextView
+                            style="@style/HeroStatLabel"
+                            android:text="@string/rd_trips" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/ride_month_hours"
+                            style="@style/TabStatValue"
+                            android:text="0" />
+
+                        <TextView
+                            style="@style/HeroStatLabel"
+                            android:text="@string/rd_hours" />
+                    </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/ride_last"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_panel"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:id="@+id/ride_last_thumb"
+                        android:layout_width="76dp"
+                        android:layout_height="76dp"
+                        android:background="@drawable/bg_conn_mode_row"
+                        android:contentDescription="@null"
+                        android:padding="2dp"
+                        android:scaleType="centerInside" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/rd_last_trip"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/ride_last_title"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textColor="@color/text_primary"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/ride_last_sub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:maxLines="2"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="8dp"
+                        android:alpha="0.55"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ln_chevron"
+                        app:tint="@color/text_secondary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/row_trip_now"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_trips_list"
+                        style="@style/HomeGridTile" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btn_accel"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/tile_trophies"
+                        style="@style/HomeGridTile" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
@@ -889,12 +1057,103 @@
 
                 <TextView style="@style/TabTitle" android:text="@string/route_title" />
 
-                <LinearLayout style="@style/TabGroup">
+                <!-- MotoDash tabs redesign: where to? (same search as while riding) + quick places. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
-                    <LinearLayout android:id="@+id/btn_gpx" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_traffic_lights" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/row_pax" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_live" style="@style/TabRow" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_conn_mode_row"
+                        android:gravity="center_vertical"
+                        android:minHeight="50dp"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="4dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ln_search"
+                            app:tint="@color/text_secondary" />
+
+                        <EditText
+                            android:id="@+id/route_dest"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/rt_where"
+                            android:imeOptions="actionGo"
+                            android:importantForAutofill="no"
+                            android:inputType="textPostalAddress"
+                            android:maxLines="1"
+                            android:paddingVertical="10dp"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="15sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/route_go"
+                            style="@style/Widget.OpenCfMoto.Segment"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/main_go" />
+                    </LinearLayout>
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/route_quick"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btn_gpx"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_traffic_lights"
+                        style="@style/HomeGridTile" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/row_pax"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_live"
+                        style="@style/HomeGridTile" />
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
@@ -909,13 +1168,146 @@
 
                 <TextView style="@style/TabTitle" android:text="@string/bike_title" />
 
-                <LinearLayout style="@style/TabGroup">
+                <!-- MotoDash tabs redesign: the bike (photo, name) and what its screen shows. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="14dp">
 
-                    <LinearLayout android:id="@+id/btn_devices" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_my_dash" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/row_pke" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/row_bike_maint" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_controls_more" style="@style/TabRow" />
+                    <LinearLayout
+                        android:id="@+id/bike_head"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/bike_photo"
+                            android:layout_width="64dp"
+                            android:layout_height="64dp"
+                            android:background="@drawable/bg_conn_mode_row"
+                            android:contentDescription="@null"
+                            android:padding="0dp"
+                            android:scaleType="centerInside" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/bike_name"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:ellipsize="end"
+                                android:fontFamily="sans-serif-medium"
+                                android:maxLines="1"
+                                android:textColor="@color/text_primary"
+                                android:textSize="19sp" />
+
+                            <TextView
+                                android:id="@+id/bike_sub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="8dp"
+                            android:alpha="0.55"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ln_chevron"
+                        app:tint="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/bike_mode_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_conn_mode_row"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cm_screen_label"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/bike_mode_value"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="6dp"
+                            android:alpha="0.6"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ln_chevron"
+                            app:tint="@color/text_secondary" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/btn_my_dash"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/row_pke"
+                        style="@style/HomeGridTile" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/row_bike_maint"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/btn_controls_more"
+                        style="@style/HomeGridTile" />
                 </LinearLayout>
 
                 <TextView style="@style/TabSection" android:text="@string/bike_connection" />
@@ -923,10 +1315,16 @@
                 <LinearLayout style="@style/TabGroup">
 
                     <LinearLayout android:id="@+id/btn_aa_start" style="@style/TabRow" />
-                    <LinearLayout android:id="@+id/btn_mirror_start" style="@style/TabRow" />
+                    <LinearLayout android:id="@+id/btn_devices" style="@style/TabRow" />
                     <LinearLayout android:id="@+id/btn_setup" style="@style/TabRow" />
                     <LinearLayout android:id="@+id/btn_help" style="@style/TabRow" />
                 </LinearLayout>
+
+                <!-- Mirror is now a bike-screen choice (row above); kept for the code that wires it. -->
+                <LinearLayout
+                    android:id="@+id/btn_mirror_start"
+                    style="@style/TabRow"
+                    android:visibility="gone" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </FrameLayout>

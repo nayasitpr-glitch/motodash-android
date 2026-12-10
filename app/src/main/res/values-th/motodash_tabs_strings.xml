@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Rides / Routes / Bike tabs and the settings index. -->
+<resources>
+    <string name="rd_this_month">เดือนนี้</string>
+    <string name="rd_km">กม.</string>
+    <string name="rd_trips">ทริป</string>
+    <string name="rd_hours">ชั่วโมงขี่</string>
+    <string name="rd_last_trip">ทริปล่าสุด</string>
+    <string name="rd_no_trips">ยังไม่มีทริป</string>
+    <string name="rd_no_trips_sub">ทริปจะถูกบันทึกเมื่อเชื่อมต่อรถ หรือกด ทริปตอนนี้</string>
+    <string name="rd_last_sub">%1$s กม. · %2$s · สูงสุด %3$d กม./ชม.</string>
+    <string name="rd_min">%d นาที</string>
+    <string name="rd_hm">%1$d ชม. %2$d นาที</string>
+    <string name="rd_today">วันนี้ · %s</string>
+    <string name="rd_yesterday">เมื่อวาน · %s</string>
+    <string name="rt_where">ไปที่ไหน? ค้นหาสถานที่หรือที่อยู่</string>
+    <string name="bk_no_bike">ยังไม่ได้เพิ่มรถ</string>
+    <string name="bk_no_bike_sub">สแกน QR บนหน้าปัดเพื่อเพิ่มรถ</string>
+    <string name="bk_saved">รถที่บันทึกไว้ %d คัน · แตะเพื่อจัดการ</string>
+    <string name="bk_scan_sub">เพิ่มรถหรือจอหน้าปัดใหม่</string>
+    <string name="si_title">ตั้งค่า</string>
+    <string name="si_sub">แตะหัวข้อเพื่อดูและเปลี่ยนค่า</string>
+    <string name="si_back">‹  ตั้งค่าทั้งหมด</string>
+    <string name="si_g_conn">การเชื่อมต่อ</string>
+    <string name="si_g_screen">ภาพบนจอรถ</string>
+    <string name="si_g_buttons">ปุ่มและฟีเจอร์ระหว่างขี่</string>
+    <string name="si_g_adv">ขั้นสูง</string>
+    <string name="si_perms">สิทธิ์และ Android Auto</string>
+    <string name="si_perms_ok">อนุญาตครบแล้ว · ตั้งค่า Android Auto (เฉพาะโหมด Android Auto)</string>
+    <string name="si_perms_missing">ยังอนุญาตไม่ครบ แตะเพื่อแก้</string>
+    <string name="si_startup">เชื่อมเองและกู้การเชื่อมต่อ</string>
+    <string name="si_startup_sub">เมื่อเปิดแอป เมื่อบลูทูธต่อ และเมื่อสัญญาณหลุด</string>
+    <string name="si_screen">หน้าจอและภาพ</string>
+    <string name="si_screen_sub">คุณภาพภาพ จัดให้พอดีจอ ความละเอียด</string>
+    <string name="si_battery">ความลื่นและแบตมือถือ</string>
+    <string name="si_battery_sub">จำนวนเฟรมต่อวินาทีกับการใช้แบต</string>
+    <string name="si_profile">รุ่นจอหน้าปัด</string>
+    <string name="si_profile_sub">ปล่อยเป็นอัตโนมัติ เว้นแต่ภาพผิดรูป</string>
+    <string name="si_handlebar">ปุ่มแฮนด์</string>
+    <string name="si_handlebar_sub">เวลากดสองครั้งและกดค้าง</string>
+    <string name="si_bt">ปุ่มเพลงและโทร</string>
+    <string name="si_bt_sub">ปุ่มเพลง/โทรบนแฮนด์ ผ่านบลูทูธมือถือ</string>
+    <string name="si_extras">ฟีเจอร์เสริมการขี่</string>
+    <string name="si_extras_sub">บันทึกทริปเอง จุดจอดรถ เตือนฝน นาฬิกา</string>
+    <string name="si_wifi">Wi-Fi และ log</string>
+    <string name="si_wifi_sub">รูปแบบ Wi-Fi รายงาน แชร์การตั้งค่า</string>
+    <string name="si_clock">ห้องทดลองนาฬิกา</string>
+    <string name="si_clock_sub">ทดลองนาฬิกาหน้าปัด ไม่ต้องแตะถ้าไม่จำเป็น</string>
+    <string name="si_bikes">รถที่รองรับ</string>
+    <string name="si_bikes_sub">จอหน้าปัดที่ใช้ได้</string>
+</resources>
