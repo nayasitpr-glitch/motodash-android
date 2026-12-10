@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// MotoDash: a dash the rider builds in the editor (DashEditorActivity). Free software under the GNU AGPL v3 or later.
+package dev.zanderp.opencfmoto
+
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.max
+import kotlin.math.min
+
+/**
+ * The rider's own dash: a background and pieces (numbers, text, needle dials, rings, bars, pictures) placed
+ * freely on the 800 × 416 design space, each with its own size, angle and colours.
+ *
+ * It is kept as [Design] (design.json, what the editor reads back) and turned into an ordinary dash pack
+ * ([toPackJson] → dash.json) when saved, so the bike draws it with the same [DashPackRenderer] as imported packs.
+ * Pure JSON: no Android types, so it is unit-tested on the JVM.
+ */
+object DashDesign {
+    const val FORMAT = 1
+    const val FILE = "design.json"
+    const val ID_PREFIX = "mine-"
+    const val MAX_PIECES = 60
+
+    enum class Kind(val id: String) { NUMBER("number"), TEXT("text"), NEEDLE("needle"), RING("ring"), BAR("bar"), IMAGE("image") }
+
+    /** A reading a piece can show. [scale] = follows the bike's speed / rpm scale instead of [max]. */
+    data class Reading(val id: String, val unit: String, val decimals: Int, val max: Double, val scale: String? = null, val gauge: Boolean = true)
+
+    /**
+     * What the editor offers. Speed is the bike's own (OBD), never GPS: the rider asked for that, so "speed",
+     * "avg_kmh" and "max_kmh" (GPS) are left out.
+     */
+    val READINGS = listOf(
+        Reading("bike_speed", "km/h", 0, 240.0, scale = "speed"),
+        Reading("rpm", "", 0, 14_000.0, scale = "rpm"),
+        Reading("coolant", "°C", 0, 130.0),
+        Reading("volt", "V", 1, 16.0),
+        Reading("clock", "", 0, 1440.0, gauge = false),
+        Reading("trip_km", "km", 1, 500.0),
+        Reading("phone_battery", "%", 0, 100.0),
+        Reading("altitude", "m", 0, 3000.0),
+        Reading("heading", "°", 0, 360.0),
+    )
+
+    fun reading(id: String): Reading = READINGS.firstOrNull { it.id == id } ?: READINGS[0]
+
+    class Piece(
+        var kind: Kind,
+        /** Box in design units; the angle turns it round its centre. */
+        var x: Float, var y: Float, var w: Float, var h: Float,
+        var rot: Float = 0f,
+        var bind: String = "bike_speed",
+        var text: String = "",
+        /** Main colour: digits / text, the lit part of a ring or bar, the needle dial's arc. */
+        var color: Int = 0xFFE9EEEB.toInt(),
+        /** Second colour of a top-to-bottom gradient (numbers, text) or along a ring / dial; null = none. */
+        var color2: Int? = null,
+        /** The unlit track of a ring, bar or dial. */
+        var track: Int = 0x33FFFFFF,
+        var needle: Int = 0xFFE24B4A.toInt(),
+        /** Dial numbers and marks. */
+        var ink: Int = 0xFFE9EEEB.toInt(),
+        var font: String = "archivo-black",
+        /** Glow radius in design units (0 = off), in [color]. */
+        var glow: Float = 0f,
+        var stroke: Float = 0f,
+        var strokeColor: Int = 0xFF000000.toInt(),
+        var alpha: Float = 1f,
+        /** Picture file in the design folder (pictures only). */
+        var src: String? = null,
+        var showUnit: Boolean = true,
+        /** Ring and dial: how far round they go, degrees. */
+        var sweep: Float = 270f,
+        /** Ring, dial and bar: thickness as a share of the radius (ring, dial) or of the height (bar). */
+        var thick: Float = 0.12f,
+        /** Bar: segments (0 = smooth) and corner roundness 0..1. */
+        var steps: Int = 0,
+        var round: Float = 1f,
+    ) {
+        val cx get() = x + w / 2f
+        val cy get() = y + h / 2f
+        fun copy(): Piece = fromJson(toJson())
+        fun toJson(): JSONObject = JSONObject().apply {
+            put("kind", kind.id); put("x", x.toDouble()); put("y", y.toDouble()); put("w", w.toDouble()); put("h", h.toDouble())
+            put("rot", rot.toDouble()); put("bind", bind); put("text", text)
+            put("color", hex(color)); color2?.let { put("color2", hex(it)) }
+            put("track", hex(track)); put("needle", hex(needle)); put("ink", hex(ink))
+            put("font", font); put("glow", glow.toDouble()); put("stroke", stroke.toDouble()); put("strokeColor", hex(strokeColor))
+            put("alpha", alpha.toDouble()); src?.let { put("src", it) }; put("showUnit", showUnit)
+            put("sweep", sweep.toDouble()); put("thick", thick.toDouble()); put("steps", steps); put("round", round.toDouble())
+        }
+    }
+
+    class Design(
+        var id: String,
+        var name: String,
+        var bg: Int = 0xFF101312.toInt(),
+        /** Background picture (cropped to 800:416 when picked); drawn over [bg]. */
+        var bgImage: String? = null,
+        /** How strongly the picture shows over the colour (lower = darker / tinted, so readings stand out). */
+        var bgAlpha: Float = 1f,
+        val pieces: MutableList<Piece> = ArrayList(),
+    ) {
+        val packId get() = ID_PREFIX + id
+        fun toJson(): JSONObject = JSONObject().apply {
+            put("format", FORMAT); put("id", id); put("name", name); put("bg", hex(bg)); bgImage?.let { put("bgImage", it) }
+            put("bgAlpha", bgAlpha.toDouble())
+            put("pieces", JSONArray().apply { pieces.forEach { put(it.toJson()) } })
+        }
+        /** Every picture the design uses (the background colour's tile included). */
+        fun pictures(): Set<String> = buildSet {
+            add(bgTile(bg)); bgImage?.let { add(it) }
+            pieces.forEach { p -> p.src?.let { add(it) } }
+        }
+    }
+
+    // ── starting points ───────────────────────────────────────────────────────────────────────
+
+    /** A new piece of [kind] in the middle of the design, at a sensible size. */
+    fun newPiece(kind: Kind): Piece = when (kind) {
+        Kind.NUMBER -> Piece(kind, 300f, 140f, 200f, 110f)
+        Kind.TEXT -> Piece(kind, 300f, 180f, 200f, 50f, text = "MotoDash", font = "archivo-extrabold")
+        Kind.NEEDLE -> Piece(kind, 260f, 68f, 280f, 280f, color = 0xFFD9B25C.toInt())
+        Kind.RING -> Piece(kind, 280f, 88f, 240f, 240f, color = 0xFF5DCAA5.toInt(), thick = 0.14f)
+        Kind.BAR -> Piece(kind, 250f, 300f, 300f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f)
+        Kind.IMAGE -> Piece(kind, 320f, 128f, 160f, 160f)
+    }
+
+    /** What a brand-new design starts with: a dial with the speed in it and the clock. */
+    fun starter(id: String, name: String): Design = Design(id, name).apply {
+        pieces += Piece(Kind.NEEDLE, 40f, 38f, 340f, 340f, color = 0xFFD9B25C.toInt())
+        pieces += Piece(Kind.NUMBER, 150f, 240f, 120f, 60f)
+        pieces += Piece(Kind.BAR, 440f, 90f, 320f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f, steps = 12, round = 0.3f)
+        pieces += Piece(Kind.NUMBER, 470f, 170f, 260f, 120f, bind = "clock", showUnit = false)
+    }
+
+    // ── storage ───────────────────────────────────────────────────────────────────────────────
+
+    fun parse(json: String): Design {
+        val o = JSONObject(json)
+        val d = Design(
+            o.optString("id").ifEmpty { "x" }, o.optString("name").take(DashPack.MAX_TEXT).ifEmpty { "MotoDash" },
+            color(o.optString("bg"), 0xFF101312.toInt()), o.optString("bgImage").takeIf { it.isNotEmpty() },
+            o.optDouble("bgAlpha", 1.0).toFloat().takeIf { !it.isNaN() }?.coerceIn(0f, 1f) ?: 1f,
+        )
+        val arr = o.optJSONArray("pieces") ?: JSONArray()
+        for (i in 0 until min(arr.length(), MAX_PIECES)) arr.optJSONObject(i)?.let { d.pieces += fromJson(it) }
+        return d
+    }
+
+    fun fromJson(o: JSONObject): Piece {
+        val kind = Kind.entries.firstOrNull { it.id == o.optString("kind") } ?: Kind.TEXT
+        fun f(k: String, def: Float) = o.optDouble(k, def.toDouble()).toFloat().takeIf { !it.isNaN() } ?: def
+        return Piece(
+            kind, f("x", 300f), f("y", 150f), max(4f, f("w", 100f)), max(4f, f("h", 60f)), f("rot", 0f),
+            o.optString("bind", "bike_speed").takeIf { b -> READINGS.any { it.id == b } } ?: "bike_speed",
+            o.optString("text").take(DashPack.MAX_TEXT),
+            color(o.optString("color"), 0xFFE9EEEB.toInt()),
+            o.optString("color2").takeIf { it.isNotEmpty() }?.let { color(it, 0xFFFFFFFF.toInt()) },
+            color(o.optString("track"), 0x33FFFFFF), color(o.optString("needle"), 0xFFE24B4A.toInt()),
+            color(o.optString("ink"), 0xFFE9EEEB.toInt()),
+            o.optString("font", "archivo-black").takeIf { it in DashPack.FONTS } ?: "archivo-black",
+            f("glow", 0f).coerceIn(0f, 60f), f("stroke", 0f).coerceIn(0f, 30f), color(o.optString("strokeColor"), 0xFF000000.toInt()),
+            f("alpha", 1f).coerceIn(0f, 1f), o.optString("src").takeIf { it.isNotEmpty() }, o.optBoolean("showUnit", true),
+            f("sweep", 270f).coerceIn(10f, 360f), f("thick", 0.12f).coerceIn(0.02f, 1f), o.optInt("steps", 0).coerceIn(0, 40),
+            f("round", 1f).coerceIn(0f, 1f),
+        )
+    }
+
+    // ── to a dash pack ────────────────────────────────────────────────────────────────────────
+
+    /** Name of the tiny one-colour picture that paints the background colour (the editor writes it). */
+    fun bgTile(color: Int): String = "bg-" + String.format(java.util.Locale.ROOT, "%08x", color) + ".png"
+
+    /**
+     * dash.json for [d]: one variant used day and night. Every value in it is inside what [DashPack.parse] accepts
+     * (sizes > 0, sweeps 1..360, angles -360..360, text ≤ 40), so a saved design always imports.
+     */
+    fun toPackJson(d: Design): JSONObject {
+        val layers = JSONArray()
+        layers.put(image(bgTile(d.bg), 0f, 0f, DashPack.W, DashPack.H, 1f, 0f))
+        d.bgImage?.let { layers.put(image(it, 0f, 0f, DashPack.W, DashPack.H, d.bgAlpha, 0f)) }
+        for (p in d.pieces.take(MAX_PIECES)) pieceLayers(p).forEach { layers.put(it) }
+        return JSONObject().apply {
+            put("format", DashPack.FORMAT)
+            put("id", d.packId)
+            put("name", d.name.take(DashPack.MAX_TEXT).ifBlank { "MotoDash" })
+            put("author", "MotoDash")
+            put("version", 1)
+            put("night", JSONObject().put("layers", layers))
+        }
+    }
+
+    fun pieceLayers(p: Piece): List<JSONObject> {
+        val r = reading(p.bind)
+        val rot = norm(p.rot)
+        return when (p.kind) {
+            Kind.IMAGE -> p.src?.let { listOf(image(it, p.x, p.y, p.w, p.h, p.alpha, rot, p.cx, p.cy)) } ?: emptyList()
+            Kind.NUMBER, Kind.TEXT -> {
+                val size = max(4f, p.h).coerceAtMost(400f)
+                listOf(JSONObject().apply {
+                    put("type", "text")
+                    put("x", p.cx.toDouble()); put("y", (p.y + p.h * 0.86f).toDouble())
+                    if (p.kind == Kind.NUMBER) {
+                        put("bind", r.id); put("decimals", r.decimals); put("missing", "--")
+                        if (p.showUnit && r.unit.isNotEmpty()) { put("unit", r.unit); put("unitSize", (size * 0.32f).coerceAtLeast(4f).toDouble()) }
+                    } else put("text", p.text.take(DashPack.MAX_TEXT).ifEmpty { " " })
+                    put("size", size.toDouble()); put("font", p.font); put("align", "center")
+                    put("maxWidth", max(4f, p.w).toDouble())
+                    paint(this, p.color, p.color2)
+                    if (p.stroke > 0f) put("stroke", JSONObject().put("color", hex(p.strokeColor)).put("width", p.stroke.toDouble()))
+                    if (p.glow > 0f) put("glow", glow(p.color, p.glow))
+                    put("alpha", p.alpha.toDouble())
+                    turn(this, rot, p.cx, p.cy)
+                })
+            }
+            Kind.RING -> {
+                val rr = min(p.w, p.h) / 2f
+                val width = max(1f, rr * p.thick)
+                listOf(arc(p, r, p.cx, p.cy, max(1f, rr - width / 2f), width, rot))
+            }
+            Kind.NEEDLE -> {
+                val rr = min(p.w, p.h) / 2f
+                val width = max(1f, rr * p.thick * 0.5f)
+                val start = norm(135f + rot)
+                buildList {
+                    add(arc(p, r, p.cx, p.cy, max(1f, rr - width / 2f), width, rot))
+                    if (r.scale != null) add(JSONObject().apply {
+                        put("type", "ticks"); put("scale", r.scale)
+                        put("cx", p.cx.toDouble()); put("cy", p.cy.toDouble()); put("r", max(1f, rr * 0.68f).toDouble())
+                        put("start", start.toDouble()); put("sweep", sweep(p).toDouble())
+                        if (r.scale == "rpm") put("div", 1000.0)
+                        put("size", max(4f, rr * 0.13f).toDouble()); put("font", "archivo-extrabold"); put("color", hex(p.ink))
+                        put("tick", JSONObject().put("r1", (rr * 0.80f).toDouble()).put("r2", (rr * 0.90f).toDouble())
+                            .put("width", max(1f, rr * 0.018f).toDouble()).put("color", hex(p.ink)))
+                        put("minor", JSONObject().put("r1", (rr * 0.85f).toDouble()).put("r2", (rr * 0.90f).toDouble())
+                            .put("width", max(1f, rr * 0.009f).toDouble()).put("color", hex(withAlpha(p.ink, 0.6f))))
+                        put("minorPer", 4)
+                    })
+                    add(JSONObject().apply {
+                        put("type", "needle"); put("cx", p.cx.toDouble()); put("cy", p.cy.toDouble())
+                        range(this, r)
+                        put("start", start.toDouble()); put("sweep", sweep(p).toDouble())
+                        put("length", max(1f, rr * 0.82f).toDouble()); put("tail", (rr * 0.14f).toDouble())
+                        put("width", max(1f, rr * 0.035f).toDouble()); put("color", hex(p.needle))
+                        if (p.glow > 0f) put("glow", glow(p.needle, p.glow))
+                    })
+                }
+            }
+            Kind.BAR -> listOf(JSONObject().apply {
+                put("type", "bar"); put("x", p.x.toDouble()); put("y", p.y.toDouble()); put("w", p.w.toDouble()); put("h", p.h.toDouble())
+                range(this, r)
+                put("dir", if (p.h > p.w) "up" else "right")
+                put("color", hex(p.color)); put("track", hex(p.track))
+                put("radius", (min(p.w, p.h) / 2f * p.round).coerceIn(0f, 200f).toDouble())
+                put("steps", p.steps)
+                if (p.glow > 0f) put("glow", glow(p.color, p.glow))
+                turn(this, rot, p.cx, p.cy)
+            })
+        }
+    }
+
+    private fun arc(p: Piece, r: Reading, cx: Float, cy: Float, radius: Float, width: Float, rot: Float) = JSONObject().apply {
+        put("type", "arc"); put("cx", cx.toDouble()); put("cy", cy.toDouble()); put("r", radius.toDouble()); put("width", width.toDouble())
+        put("start", norm(135f + rot).toDouble()); put("sweep", sweep(p).toDouble())
+        range(this, r)
+        put("colors", JSONArray().apply { put(hex(p.color)); p.color2?.let { put(hex(it)) } })
+        put("track", hex(p.track)); put("cap", "round")
+        if (p.glow > 0f) put("glow", glow(p.color, p.glow))
+    }
+
+    private fun range(o: JSONObject, r: Reading) {
+        o.put("bind", r.id); o.put("min", 0.0)
+        if (r.scale != null) o.put("scale", r.scale) else o.put("max", r.max)
+    }
+
+    private fun sweep(p: Piece) = p.sweep.coerceIn(10f, 360f)
+
+    private fun image(src: String, x: Float, y: Float, w: Float, h: Float, alpha: Float, rot: Float, rx: Float = 0f, ry: Float = 0f) =
+        JSONObject().apply {
+            put("type", "image"); put("src", src)
+            put("x", x.toDouble()); put("y", y.toDouble()); put("w", max(1f, w).toDouble()); put("h", max(1f, h).toDouble())
+            put("alpha", alpha.toDouble())
+            turn(this, rot, rx, ry)
+        }
+
+    private fun paint(o: JSONObject, color: Int, color2: Int?) {
+        if (color2 == null) o.put("color", hex(color))
+        else o.put("gradient", JSONArray().put(hex(color)).put(hex(color2)))
+    }
+
+    private fun glow(color: Int, radius: Float) =
+        JSONObject().put("color", hex(color)).put("radius", radius.coerceIn(1f, 60f).toDouble())
+
+    private fun turn(o: JSONObject, rot: Float, rx: Float, ry: Float) {
+        if (rot != 0f) { o.put("rot", rot.toDouble()); o.put("rx", rx.toDouble()); o.put("ry", ry.toDouble()) }
+    }
+
+    /** -180..180, so it always passes the pack's ±360 check. */
+    fun norm(deg: Float): Float {
+        var d = deg % 360f
+        if (d > 180f) d -= 360f
+        if (d < -180f) d += 360f
+        return d
+    }
+
+    fun withAlpha(color: Int, a: Float): Int = (color and 0x00FFFFFF) or (((((color ushr 24) and 0xFF) * a).toInt().coerceIn(0, 255)) shl 24)
+
+    fun hex(c: Int): String = "#" + String.format(java.util.Locale.ROOT, "%08X", c)
+
+    private fun color(s: String, def: Int): Int = try { DashPack.color(s) } catch (_: Exception) { def }
+}

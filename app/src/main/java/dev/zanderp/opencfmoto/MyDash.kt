@@ -250,6 +250,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var bg: Bitmap? = null
     private var attached = false
     private var shown = 0f
+    private var shownBike: Float? = null
     private var compass = 0f
     private var batteryPct = -1
     /** An OBD adapter is set: engine readings take the place of some GPS ones. */
@@ -422,9 +423,15 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         if (s <= 0f) return
         c.drawColor(Color.BLACK)
         val k = if (mph) KMH_TO_MPH else 1f
-        val v = MyDashGps.liveSpeedKmh() * k * speedK
+        // MotoDash: the bike's own speed when an OBD adapter gives it (no GPS calibration on that one).
+        val obd = ObdLink.speedNow()
+        val v = if (obd != null) obd * k else MyDashGps.liveSpeedKmh() * k * speedK
         shown += (v - shown) * 0.35f
         if (abs(v - shown) < 0.05f) shown = v
+        // "bike_speed" for dashes made in the editor: never GPS (demo mode feeds it so the preview moves).
+        val bike = obd?.toFloat() ?: if (MyDashGps.demo) MyDashGps.speedKmh else null
+        if (bike == null) shownBike = null
+        else shownBike = (shownBike ?: bike).let { old -> if (abs(bike - old) < 0.05f) bike else old + (bike - old) * 0.35f }
         MyDashGps.heading?.let { h ->
             var d = h - compass
             while (d > 180) d -= 360
@@ -484,6 +491,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         if (SystemClock.elapsedRealtime() % 30_000L < FRAME_MS * 2 || batteryPct < 0) readBattery()
         val d = DashPackRenderer.Data(
             speedKmh = (shown / k).toDouble(),          // km/h whatever the units setting: packs label their own units
+            bikeSpeedKmh = shownBike?.toDouble(),
             rpm = ObdLink.rpmNow()?.toDouble(),
             coolant = ObdLink.coolantNow()?.toDouble(),
             volt = ObdLink.voltsNow()?.toDouble(),

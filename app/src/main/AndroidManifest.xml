@@ -152,6 +152,13 @@
             android:name=".MyDashActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <!-- MotoDash: the rider's own dash, built piece by piece -->
+        <activity
+            android:name=".DashEditorActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
         <!-- MotoDash PLAN 8.1 (from RideScreen AA 2.6) · imported designs (.rsdash): "Open with" / "Share" from chat
              apps and file managers. They rarely know the type, so zip and octet-stream files are taken and the
              import itself checks the content. -->

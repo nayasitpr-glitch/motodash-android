@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: the dash editor (DashEditorActivity) and "My own dashes" in My dashboard. -->
+<resources>
+    <string name="de_section">My own dashes</string>
+    <string name="de_section_hint">Put numbers, needle dials, rings, bars, text and your own pictures anywhere, in any colour, at any angle. Speed on these dashes is the bike\'s own, read through the OBD adapter, never GPS: without the adapter it shows --.</string>
+    <string name="de_new">Make a new dash</string>
+    <string name="de_new_name">My dash %d</string>
+    <string name="de_edit">Edit</string>
+    <string name="de_share">Share</string>
+    <string name="de_delete">Delete</string>
+    <string name="de_duplicate">Duplicate</string>
+    <string name="de_copy_name">%s copy</string>
+    <string name="de_delete_confirm">Delete \"%s\"? It can\'t be brought back.</string>
+    <string name="de_not_saved_yet">Save it in the editor first</string>
+
+    <string name="de_title">Dash editor</string>
+    <string name="de_save">Save &amp; use</string>
+    <string name="de_saving">Saving…</string>
+    <string name="de_saved">Saved. The bike shows it now.</string>
+    <string name="de_save_failed">Couldn\'t save: %s</string>
+    <string name="de_unsaved">Save your changes?</string>
+    <string name="de_discard">Don\'t save</string>
+    <string name="de_rename">Dash name</string>
+    <string name="de_undo">Undo</string>
+    <string name="de_test_run">Test run</string>
+    <string name="de_hint">Tap a piece to change it. Drag to move it, the corner dot resizes, the top dot turns it, or use two fingers.</string>
+    <string name="de_too_many">Up to %d pieces</string>
+    <string name="de_pic_failed">Couldn\'t read that picture</string>
+
+    <string name="de_add_number">Number</string>
+    <string name="de_add_text">Text</string>
+    <string name="de_add_needle">Needle</string>
+    <string name="de_add_ring">Ring</string>
+    <string name="de_add_bar">Bar</string>
+    <string name="de_add_image">Picture</string>
+    <string name="de_background">Background</string>
+
+    <string name="de_p_reading">Shows</string>
+    <string name="de_p_text">Text</string>
+    <string name="de_p_color">Colour</string>
+    <string name="de_p_color2">Gradient to</string>
+    <string name="de_p_track">Track</string>
+    <string name="de_p_needle">Needle</string>
+    <string name="de_p_ink">Dial numbers</string>
+    <string name="de_p_font">Font</string>
+    <string name="de_p_unit">Show the unit</string>
+    <string name="de_p_size">Size</string>
+    <string name="de_p_width">Width</string>
+    <string name="de_p_height">Height</string>
+    <string name="de_p_angle">Angle</string>
+    <string name="de_p_sweep">How far round</string>
+    <string name="de_p_thick">Thickness</string>
+    <string name="de_p_steps">Segments</string>
+    <string name="de_p_round">Rounded ends</string>
+    <string name="de_p_glow">Glow</string>
+    <string name="de_p_outline">Outline</string>
+    <string name="de_p_outline_color">Outline colour</string>
+    <string name="de_p_opacity">Opacity</string>
+    <string name="de_p_none">None</string>
+    <string name="de_p_off">Off</string>
+    <string name="de_front">Forward</string>
+    <string name="de_back">Back</string>
+    <string name="de_center">Centre</string>
+    <string name="de_bg_color">Background colour</string>
+    <string name="de_bg_photo">Background photo</string>
+    <string name="de_bg_photo_clear">Remove the photo</string>
+    <string name="de_bg_photo_alpha">Photo strength</string>
+    <string name="de_change_pic">Change picture</string>
+    <string name="de_bg_hint">Tap empty space on the dash to come back here.</string>
+
+    <string name="de_r_bike_speed">Speed (from the bike)</string>
+    <string name="de_r_rpm">RPM</string>
+    <string name="de_r_coolant">Coolant</string>
+    <string name="de_r_volt">Bike battery</string>
+    <string name="de_r_clock">Clock</string>
+    <string name="de_r_trip_km">Trip</string>
+    <string name="de_r_phone_battery">Phone battery</string>
+    <string name="de_r_altitude">Altitude</string>
+    <string name="de_r_heading">Heading</string>
+
+    <string name="de_c_title">Pick a colour</string>
+    <string name="de_c_recent">Recent</string>
+    <string name="de_c_bad_hex">Use #RRGGBB or #AARRGGBB</string>
+</resources>

@@ -32,6 +32,8 @@ internal object DashPackRenderer {
      */
     data class Data(
         val speedKmh: Double? = null, val rpm: Double? = null, val coolant: Double? = null,
+        /** MotoDash: road speed from the bike (OBD PID 0D) only, never GPS. */
+        val bikeSpeedKmh: Double? = null,
         val throttle: Double? = null, val relativeThrottle: Double? = null, val volt: Double? = null,
         val load: Double? = null, val intake: Double? = null, val baro: Double? = null, val absoluteLoad: Double? = null,
         val clockMs: Long? = null, val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
@@ -52,9 +54,12 @@ internal object DashPackRenderer {
     fun draw(
         ctx: Context, c: Canvas, inst: DashPackStore.Installed, d: Data, day: Boolean, still: Boolean,
         speedMax: Int = 240, rpmMax: Int = 14_000,
+        /** MotoDash: where the dash editor's pictures come from (its own cache, not the installed packs' one). */
+        pictures: ((String) -> Bitmap?)? = null,
     ) {
         this.speedMax = speedMax
         this.rpmMax = rpmMax
+        this.pictures = pictures
         for (layer in inst.pack.layers(day)) {
             val turn = layer.turn
             if (turn != null) { c.save(); c.rotate(turn.deg, turn.x, turn.y) }
@@ -119,6 +124,7 @@ internal object DashPackRenderer {
     /** The reading a layer is bound to; null when there is none right now. */
     fun value(d: Data, bind: String): Double? = when (bind) {
         "speed" -> d.speedKmh
+        "bike_speed" -> d.bikeSpeedKmh
         "rpm" -> d.rpm
         "coolant" -> d.coolant
         // The same throttle the built-in designs show: the relative one (PID 0x45, scaled by ThrottleScale);
@@ -156,7 +162,9 @@ internal object DashPackRenderer {
         return (color and 0x00FFFFFF) or (((ca * a).toInt().coerceIn(0, 255)) shl 24)
     }
 
-    private fun bitmap(inst: DashPackStore.Installed, name: String): Bitmap? = DashPackStore.bitmap(inst, name)
+    private var pictures: ((String) -> Bitmap?)? = null
+    private fun bitmap(inst: DashPackStore.Installed, name: String): Bitmap? =
+        pictures.let { if (it != null) it(name) else DashPackStore.bitmap(inst, name) }
 
     // ── layers ──────────────────────────────────────────────────────────────────────────────
 
@@ -168,7 +176,7 @@ internal object DashPackRenderer {
         c.drawBitmap(bmp, null, rect, paint)
     }
 
-    private fun font(ctx: Context, name: String): Typeface = fonts.getOrPut(name) {
+    fun font(ctx: Context, name: String): Typeface = fonts.getOrPut(name) {
         val id = when (name) {
             "archivo-black" -> R.font.archivo_black
             "archivo-extrabold" -> R.font.archivo_extrabold

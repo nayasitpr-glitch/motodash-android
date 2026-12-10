@@ -44,7 +44,7 @@ object DashPack {
 
     /** What a layer can show. Phone readings are null without a fix or a trip, like on the built-in designs. */
     val BINDS = setOf(
-        "speed", "rpm", "coolant", "throttle", "volt", "load", "intake", "baro", "absolute_load", "relative_throttle",
+        "speed", "bike_speed", "rpm", "coolant", "throttle", "volt", "load", "intake", "baro", "absolute_load", "relative_throttle",
         "clock", "trip_km", "avg_kmh", "max_kmh", "phone_battery", "altitude", "heading", "outside", "next_turn_m",
     )
     /** Fonts a pack may use: the ones the app already ships (a pack can't bring its own). */
@@ -99,7 +99,11 @@ object DashPack {
         open val turn: Turn? get() = null
         open val scale: Scale? get() = null
 
-        data class Image(val src: String, val x: Float, val y: Float, val w: Float, val h: Float, val alpha: Float) : Layer() {
+        /** MotoDash: [turn] ("rot"/"rx"/"ry", like text and bars) so the dash editor can tilt pictures. */
+        data class Image(
+            val src: String, val x: Float, val y: Float, val w: Float, val h: Float, val alpha: Float,
+            override val turn: Turn? = null,
+        ) : Layer() {
             override val live get() = false
         }
 
@@ -279,7 +283,7 @@ object DashPack {
         }
         fun optImg(key: String): String? = if (l.has(key)) img(key) else null
         return when (val type = l.optString("type")) {
-            "image" -> Layer.Image(img("src"), num(l, "x"), num(l, "y"), pos(l, "w"), pos(l, "h"), alpha(l))
+            "image" -> Layer.Image(img("src"), num(l, "x"), num(l, "y"), pos(l, "w"), pos(l, "h"), alpha(l), turn(l))
             "text" -> {
                 val bind = l.optString("bind").takeIf { it.isNotEmpty() }?.also { checkBind(it) }
                 val literal = if (bind == null) l.optString("text").takeIf { it.isNotEmpty() }

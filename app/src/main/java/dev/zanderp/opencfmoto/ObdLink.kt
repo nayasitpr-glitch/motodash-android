@@ -38,11 +38,16 @@ object ObdLink {
     @Volatile private var coolantMs = 0L
     @Volatile private var volts: Float? = null
     @Volatile private var voltsMs = 0L
+    // MotoDash: the bike's own road speed (PID 0D), for dashes that must not use GPS.
+    @Volatile private var speed: Int? = null
+    @Volatile private var speedMs = 0L
 
     /** Latest reading, or null when there is none from the last few seconds. */
     fun rpmNow(): Int? = rpm.takeIf { fresh(rpmMs) }
     fun coolantNow(): Int? = coolant.takeIf { fresh(coolantMs) }
     fun voltsNow(): Float? = volts.takeIf { fresh(voltsMs) }
+    /** km/h from the bike (PID 0D); null without an adapter or when the bike doesn't give it. */
+    fun speedNow(): Int? = speed.takeIf { fresh(speedMs) }
 
     private fun fresh(ms: Long) = ms > 0 && SystemClock.elapsedRealtime() - ms < STALE_MS
 
@@ -138,6 +143,9 @@ object ObdLink {
         var gotData = false
         var cycle = 0
         var lastSummaryMs = 0L
+        // MotoDash: stop asking for road speed when the bike never answers it (keeps the poll fast).
+        var speedSeen = false
+        var speedMisses = 0
         while (runId == id) {
             val t0 = SystemClock.elapsedRealtime()
             // Every command and answer goes to the log for the first cycles; after that only answers
@@ -151,6 +159,15 @@ object ObdLink {
             val v1 = ObdParse.rpm(r1)
             if (v1 != null) { rpm = v1; rpmMs = SystemClock.elapsedRealtime(); gotData = true }
             else if (!verbose) logOdd("010C", r1)
+            if (speedSeen || speedMisses < SPEED_GIVE_UP) {
+                val r0 = elm.cmd("010D", 2_000, verbose)
+                val v0 = ObdParse.speedKmh(r0)
+                if (v0 != null) { speed = v0; speedMs = SystemClock.elapsedRealtime(); gotData = true; speedSeen = true }
+                else {
+                    if (!speedSeen && ++speedMisses == SPEED_GIVE_UP) LogBus.log("[OBD] no road speed from the bike (010D) — not asking again this connection")
+                    if (!verbose) logOdd("010D", r0)
+                }
+            }
             val r2 = elm.cmd("0105", 2_000, verbose)
             val v2 = ObdParse.coolantC(r2)
             if (v2 != null) { coolant = v2; coolantMs = SystemClock.elapsedRealtime(); gotData = true }
@@ -167,7 +184,7 @@ object ObdLink {
             val now = SystemClock.elapsedRealtime()
             if (!verbose && now - lastSummaryMs > SUMMARY_MS) {
                 lastSummaryMs = now
-                LogBus.log("[OBD] rpm=${rpmNow() ?: "--"} coolant=${coolantNow() ?: "--"} volt=${voltsNow() ?: "--"}")
+                LogBus.log("[OBD] rpm=${rpmNow() ?: "--"} speed=${speedNow() ?: "--"} coolant=${coolantNow() ?: "--"} volt=${voltsNow() ?: "--"}")
             }
             cycle++
             val rest = POLL_MS - (SystemClock.elapsedRealtime() - t0)
@@ -233,6 +250,7 @@ object ObdLink {
 
     private val SPP: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     private const val POLL_MS = 300L
+    private const val SPEED_GIVE_UP = 10
     private const val STALE_MS = 3_000L
     private const val VERBOSE_CYCLES = 10
     private const val SUMMARY_MS = 15_000L
@@ -269,6 +287,10 @@ object ObdParse {
     /** PID 0C: engine speed = (256·A + B) / 4 rpm. */
     fun rpm(reply: String): Int? =
         pidBytes(reply, 0x0C)?.takeIf { it.size >= 2 }?.let { (it[0] * 256 + it[1]) / 4 }?.takeIf { it in 0..20_000 }
+
+    /** PID 0D: vehicle (road) speed = A km/h. */
+    fun speedKmh(reply: String): Int? =
+        pidBytes(reply, 0x0D)?.firstOrNull()?.takeIf { it in 0..255 }
 
     /** PID 05: coolant temperature = A − 40 °C. */
     fun coolantC(reply: String): Int? =

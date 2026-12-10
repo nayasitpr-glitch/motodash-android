@@ -51,6 +51,7 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var obdBtn: Button
     private lateinit var obdStatus: TextView
     private lateinit var packList: LinearLayout
+    private lateinit var designList: LinearLayout
     private lateinit var packDeleteBtn: Button
     private val obdTick = object : Runnable {
         override fun run() {
@@ -155,6 +156,14 @@ class MyDashActivity : AppCompatActivity() {
             } + List(4 - ids.size) { View(this) }).apply { setPadding(0, 0, 0, dp(8)) })
         }
         cur.addView(hint(getString(R.string.mydash_handlebar_hint)))   // PLAN 8.4
+
+        // MotoDash: dashes the rider made in the dash editor (DashEditorActivity)
+        cur = section(col, R.string.de_section)
+        designList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        cur.addView(designList)
+        cur.addView(row(listOf(chip("＋  " + getString(R.string.de_new)) { DashEditorActivity.start(this, null) }.also { mark(it, false) }))
+            .apply { setPadding(0, dp(6), 0, 0) })
+        cur.addView(hint(getString(R.string.de_section_hint)))
 
         // PLAN 8.1: imported designs (.rsdash) are the fifth style; each installed one gets its own button.
         cur = section(col, R.string.mydash_packs)
@@ -373,6 +382,7 @@ class MyDashActivity : AppCompatActivity() {
         }
         styleButtons.forEach { (id, b) -> mark(b, id == style) }
         renderPacks(style)
+        renderDesigns(style)
         val mode = MyDashPrefs.mode(this)
         modeButtons.forEach { (id, b) -> mark(b, id == mode) }
         val mph = MyDashPrefs.mph(this)
@@ -397,7 +407,8 @@ class MyDashActivity : AppCompatActivity() {
     private fun renderPacks(style: String) {
         packList.removeAllViews()
         val active = MyDashPrefs.packId(this)
-        for (inst in DashPackStore.list(this)) {
+        // MotoDash: the rider's own dashes have their own section (renderDesigns)
+        for (inst in DashPackStore.list(this).filterNot { it.pack.id.startsWith(DashDesign.ID_PREFIX) }) {
             val available = DashPackUi.availableToday(inst)
             val window = inst.pack.window?.takeIf { !available }?.let { DashPackUi.windowText(it) }
             val label = DashPackUi.name(this, inst) + (window?.let { "\n" + getString(R.string.dash_pack_unavailable, it) } ?: "")
@@ -410,10 +421,82 @@ class MyDashActivity : AppCompatActivity() {
                 topMargin = dp(6)
             })
         }
-        val canDelete = active != null && DashPackStore.get(this, active) != null
+        val canDelete = active != null && !active.startsWith(DashDesign.ID_PREFIX) && DashPackStore.get(this, active) != null
         packDeleteBtn.isEnabled = canDelete
         packDeleteBtn.alpha = if (canDelete) 1f else 0.4f
         mark(packDeleteBtn, false)
+    }
+
+    // ── MotoDash: own dashes (dash editor) ─────────────────────────────────────────────────────
+
+    private fun renderDesigns(style: String) {
+        designList.removeAllViews()
+        val active = MyDashPrefs.packId(this)
+        for (d in DashDesignStore.list(this)) {
+            val installed = DashPackStore.get(this, d.packId) != null
+            val name = chip(d.name) {
+                if (installed) { MyDashPrefs.setPack(this, d.packId); refreshButtons() }
+                else Toast.makeText(this, R.string.de_not_saved_yet, Toast.LENGTH_SHORT).show()
+            }
+            name.setOnLongClickListener { duplicateDesign(d); true }
+            mark(name, style == MyDashPrefs.STYLE_PACK && active == d.packId)
+            designList.addView(LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(lineIcon(R.drawable.ic_ln_pencil, R.string.de_edit) { DashEditorActivity.start(this@MyDashActivity, d.id) })
+                addView(lineIcon(R.drawable.ic_ln_share, R.string.de_share) { shareDesign(d) })
+                addView(lineIcon(R.drawable.ic_ln_trash, R.string.de_delete) { deleteDesign(d) })
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(6)
+            })
+        }
+    }
+
+    private fun lineIcon(icon: Int, desc: Int, onClick: () -> Unit) = android.widget.ImageButton(this).apply {
+        setImageResource(icon)
+        setColorFilter(getColor(R.color.brand_gold))
+        background = null
+        contentDescription = getString(desc)
+        tooltipText = getString(desc)
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) }
+    }
+
+    private fun shareDesign(d: DashDesign.Design) {
+        val f = DashPackStore.shareCopy(this, d.packId)
+        if (f == null) { Toast.makeText(this, R.string.de_not_saved_yet, Toast.LENGTH_SHORT).show(); return }
+        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+            type = "application/octet-stream"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_SUBJECT, d.name)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }, getString(R.string.de_share)))
+    }
+
+    private fun deleteDesign(d: DashDesign.Design) {
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.de_delete_confirm, d.name))
+            .setPositiveButton(R.string.de_delete) { _, _ ->
+                DashDesignStore.delete(this, d.id)
+                refreshButtons()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun duplicateDesign(d: DashDesign.Design) {
+        AlertDialog.Builder(this)
+            .setTitle(d.name)
+            .setItems(arrayOf(getString(R.string.de_duplicate))) { _, _ ->
+                val app = applicationContext
+                thread(name = "dash-design-copy") {
+                    val copy = DashDesignStore.duplicate(app, d, getString(R.string.de_copy_name, d.name))
+                    DashDesignStore.install(app, copy)
+                    runOnUiThread { if (!isDestroyed) refreshButtons() }
+                }
+            }
+            .show()
     }
 
     private fun importPack(uri: Uri) {

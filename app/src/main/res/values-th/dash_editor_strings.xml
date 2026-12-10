@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: ตัวแต่งหน้าปัด (DashEditorActivity) และ "หน้าปัดที่แต่งเอง" ในหน้าปัดของฉัน -->
+<resources>
+    <string name="de_section">หน้าปัดที่แต่งเอง</string>
+    <string name="de_section_hint">วางตัวเลข หน้าปัดเข็ม วงแหวน แถบ ข้อความ และรูปของคุณเองได้ทุกที่ สีไหนก็ได้ เอียงกี่องศาก็ได้ ความเร็วบนหน้าปัดเหล่านี้อ่านจากรถผ่านปลั๊ก OBD เท่านั้น ไม่ใช้ GPS ถ้าไม่ได้เสียบปลั๊กจะขึ้น --</string>
+    <string name="de_new">สร้างหน้าปัดใหม่</string>
+    <string name="de_new_name">หน้าปัดของฉัน %d</string>
+    <string name="de_edit">แก้</string>
+    <string name="de_share">แชร์</string>
+    <string name="de_delete">ลบ</string>
+    <string name="de_duplicate">ทำสำเนา</string>
+    <string name="de_copy_name">%s (สำเนา)</string>
+    <string name="de_delete_confirm">ลบ \"%s\" ไหม? ลบแล้วกู้คืนไม่ได้</string>
+    <string name="de_not_saved_yet">กดบันทึกในหน้าแต่งก่อน</string>
+
+    <string name="de_title">แต่งหน้าปัด</string>
+    <string name="de_save">บันทึกและใช้</string>
+    <string name="de_saving">กำลังบันทึก…</string>
+    <string name="de_saved">บันทึกแล้ว ขึ้นจอรถแล้ว</string>
+    <string name="de_save_failed">บันทึกไม่ได้: %s</string>
+    <string name="de_unsaved">บันทึกที่แก้ไว้ไหม?</string>
+    <string name="de_discard">ไม่บันทึก</string>
+    <string name="de_rename">ชื่อหน้าปัด</string>
+    <string name="de_undo">ย้อนกลับ</string>
+    <string name="de_test_run">ทดลองวิ่ง</string>
+    <string name="de_hint">แตะชิ้นไหนเพื่อแก้ชิ้นนั้น ลากเพื่อย้าย จุดมุมใช้ย่อขยาย จุดด้านบนใช้หมุน หรือใช้สองนิ้วก็ได้</string>
+    <string name="de_too_many">ใส่ได้สูงสุด %d ชิ้น</string>
+    <string name="de_pic_failed">อ่านรูปนี้ไม่ได้</string>
+
+    <string name="de_add_number">ตัวเลข</string>
+    <string name="de_add_text">ข้อความ</string>
+    <string name="de_add_needle">เข็ม</string>
+    <string name="de_add_ring">วงแหวน</string>
+    <string name="de_add_bar">แถบ</string>
+    <string name="de_add_image">รูปภาพ</string>
+    <string name="de_background">พื้นหลัง</string>
+
+    <string name="de_p_reading">แสดงค่า</string>
+    <string name="de_p_text">ข้อความ</string>
+    <string name="de_p_color">สี</string>
+    <string name="de_p_color2">ไล่สีไปเป็น</string>
+    <string name="de_p_track">สีราง</string>
+    <string name="de_p_needle">สีเข็ม</string>
+    <string name="de_p_ink">สีตัวเลขหน้าปัด</string>
+    <string name="de_p_font">ฟอนต์</string>
+    <string name="de_p_unit">แสดงหน่วย</string>
+    <string name="de_p_size">ขนาด</string>
+    <string name="de_p_width">กว้าง</string>
+    <string name="de_p_height">สูง</string>
+    <string name="de_p_angle">มุมเอียง</string>
+    <string name="de_p_sweep">องศาของวง</string>
+    <string name="de_p_thick">ความหนา</string>
+    <string name="de_p_steps">แบ่งช่อง</string>
+    <string name="de_p_round">ความมนปลาย</string>
+    <string name="de_p_glow">เรืองแสง</string>
+    <string name="de_p_outline">ขอบตัวอักษร</string>
+    <string name="de_p_outline_color">สีขอบ</string>
+    <string name="de_p_opacity">ความทึบ</string>
+    <string name="de_p_none">ไม่มี</string>
+    <string name="de_p_off">ปิด</string>
+    <string name="de_front">ขึ้นหน้า</string>
+    <string name="de_back">ลงหลัง</string>
+    <string name="de_center">จัดกลาง</string>
+    <string name="de_bg_color">สีพื้นหลัง</string>
+    <string name="de_bg_photo">รูปพื้นหลัง</string>
+    <string name="de_bg_photo_clear">เอารูปออก</string>
+    <string name="de_bg_photo_alpha">ความชัดของรูป</string>
+    <string name="de_change_pic">เปลี่ยนรูป</string>
+    <string name="de_bg_hint">แตะที่ว่างบนหน้าปัดเพื่อกลับมาตั้งค่าพื้นหลัง</string>
+
+    <string name="de_r_bike_speed">ความเร็ว (จากรถ)</string>
+    <string name="de_r_rpm">รอบเครื่อง</string>
+    <string name="de_r_coolant">อุณหภูมิน้ำ</string>
+    <string name="de_r_volt">แบตรถ</string>
+    <string name="de_r_clock">นาฬิกา</string>
+    <string name="de_r_trip_km">ระยะทริป</string>
+    <string name="de_r_phone_battery">แบตมือถือ</string>
+    <string name="de_r_altitude">ความสูง</string>
+    <string name="de_r_heading">ทิศ</string>
+
+    <string name="de_c_title">เลือกสี</string>
+    <string name="de_c_recent">ใช้ล่าสุด</string>
+    <string name="de_c_bad_hex">ใส่แบบ #RRGGBB หรือ #AARRGGBB</string>
+</resources>

@@ -183,6 +183,18 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
   * Auto-connect with phone Wi-Fi off asks with the "turn Wi-Fi on" dialog
     once per app run instead of every time Home comes back to the front;
     Home's connection card keeps showing it with Try again.
+  * Dash editor (DashEditorActivity, DashDesign, DashDesignStore, ColorPicker):
+    the rider builds their own dash from numbers, needle dials, rings, bars,
+    text and gallery pictures, each moved, resized and turned freely, in any
+    colour (HSV picker, hex code, gradient), with glow, outline and any of the
+    bundled fonts, over a background colour or photo. A saved design becomes
+    an ordinary dash pack ("mine-<id>") drawn by DashPackRenderer and can be
+    shared as .rsdash. Image layers now take "rot"/"rx"/"ry" like text and
+    bars. More line icons after Tabler Icons (MIT).
+  * Road speed from the bike through the OBD adapter (PID 0D, ObdLink): the
+    new "bike_speed" binding, which the editor's dashes use (never GPS: "--"
+    without the adapter). The built-in styles use it too when it comes and
+    GPS otherwise.
 
 ================================================================================
 
