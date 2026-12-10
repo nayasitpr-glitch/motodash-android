@@ -16,6 +16,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -23,7 +24,10 @@ import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import android.text.TextPaint
+import android.text.TextUtils
 import android.view.View
+import androidx.appcompat.content.res.AppCompatResources
 import dev.zanderp.opencfmoto.aa.AaInput
 import java.io.File
 import java.util.Calendar
@@ -92,6 +96,14 @@ object MyDashPrefs {
     fun obdName(ctx: Context): String? = sp(ctx).getString("obd_name", null)
     fun setObd(ctx: Context, mac: String?, name: String?) =
         sp(ctx).edit().putString("obd_mac", mac).putString("obd_name", name).apply()
+
+    /** MotoDash: what pops up over the dash ([RideInfo]): ringing calls, chat messages ([RideInfo.MSG_OFF] / SENDER / FULL), new songs. */
+    fun infoCalls(ctx: Context): Boolean = sp(ctx).getBoolean("info_calls", true)
+    fun setInfoCalls(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean("info_calls", on).apply()
+    fun infoMessages(ctx: Context): String = sp(ctx).getString("info_msgs", RideInfo.MSG_SENDER) ?: RideInfo.MSG_SENDER
+    fun setInfoMessages(ctx: Context, mode: String) = sp(ctx).edit().putString("info_msgs", mode).apply()
+    fun infoSongs(ctx: Context): Boolean = sp(ctx).getBoolean("info_songs", true)
+    fun setInfoSongs(ctx: Context, on: Boolean) = sp(ctx).edit().putBoolean("info_songs", on).apply()
 
     /** Tell every open dash view the background picture changed. */
     fun bumpBackground(ctx: Context) = sp(ctx).edit().putLong("bg_rev", SystemClock.elapsedRealtime()).apply()
@@ -265,6 +277,14 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
     private var nameUntil = 0L
     private var keySink: ((Int) -> Unit)? = null
     private var scrollSink: ((Int) -> Unit)? = null
+    /** MotoDash: which pop-ups the rider wants over the dash ([MyDashPrefs.infoCalls] …). */
+    private var infoCalls = true
+    private var infoMsgs = RideInfo.MSG_SENDER
+    private var infoSongs = true
+    private var bannerShown: RideInfo.Banner? = null
+    private var bannerFrom = 0L
+    private val tp = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    private val icons = HashMap<Int, Drawable?>()
 
     /** Phone preview: called when the rider swipes sideways. */
     var onSwipe: ((Int) -> Unit)? = null
@@ -306,6 +326,9 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         dim = MyDashPrefs.dim(context)
         obd = MyDashPrefs.obdMac(context) != null
         speedK = MyDashPrefs.speedFactor(context)
+        infoCalls = MyDashPrefs.infoCalls(context)
+        infoMsgs = MyDashPrefs.infoMessages(context)
+        infoSongs = MyDashPrefs.infoSongs(context)
         pack = if (style == MyDashPrefs.STYLE_PACK) MyDashPrefs.pack(context) else null
         if (pack == null) { packStill = null; packKey = "" }
         if (reloadBg) {
@@ -438,7 +461,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             while (d < -180) d += 360
             compass = (compass + d * 0.3f + 360f) % 360f
         }
-        pack?.let { drawPack(c, it, s, k); drawStyleName(c, s); return }
+        pack?.let { drawPack(c, it, s, k); drawRideInfo(c, s); drawStyleName(c, s); return }
 
         c.save()
         c.translate((width - W * s) / 2f, (height - H * s) / 2f)
@@ -461,7 +484,108 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
         }
         if (!onBike) drawSafeStrip(c)
         c.restore()
+        drawRideInfo(c, s)
         drawStyleName(c, s)
+    }
+
+    // ── MotoDash: calls, messages and music over any dash ──────────────────────────────────────
+
+    /** A ringing call, a new message or a new song ([RideInfo.banner]) across the top, clear of the bike's own strip. */
+    private fun drawRideInfo(c: Canvas, s: Float) {
+        val b = RideInfo.banner(System.currentTimeMillis(), infoCalls, infoMsgs, infoSongs)
+        if (b == null) { bannerShown = null; return }
+        if (b != bannerShown) { bannerShown = b; bannerFrom = SystemClock.elapsedRealtime() }
+        val t = ((SystemClock.elapsedRealtime() - bannerFrom) / 220f).coerceIn(0f, 1f)
+        val a = 1f - (1f - t) * (1f - t)   // slides down and fades in
+        c.save()
+        c.translate((width - W * s) / 2f, (height - H * s) / 2f)
+        c.scale(s, s)
+        c.translate(0f, -(1f - a) * 36f)
+        when (b) {
+            is RideInfo.Banner.Ring -> {
+                card(c, 24f, 16f, 776f, 132f, 0xFF34C759.toInt(), a)
+                // a green phone with a ring pulsing out of it
+                val ph = (SystemClock.elapsedRealtime() % 1200L) / 1200f
+                p.reset(); p.isAntiAlias = true; p.style = Paint.Style.STROKE; p.strokeWidth = 4f
+                p.color = 0xFF34C759.toInt(); p.alpha = ((1f - ph) * 200 * a).toInt()
+                c.drawCircle(88f, 74f, 40f + ph * 22f, p)
+                p.style = Paint.Style.FILL; p.color = 0xFF34C759.toInt(); p.alpha = (255 * a).toInt()
+                c.drawCircle(88f, 74f, 40f, p)
+                icon(c, R.drawable.ic_ln_phone, 88f, 74f, 44f, Color.WHITE, a)
+                line(c, b.name, 150f, 78f, 42f, Color.WHITE, true, 600f, a)
+                line(c, context.getString(R.string.ri_incoming), 150f, 116f, 24f, 0xFF9DDBAE.toInt(), false, 600f, a)
+            }
+            is RideInfo.Banner.Chat -> {
+                val two = b.text != null
+                val bottom = if (two) 128f else 100f
+                val cy = (16f + bottom) / 2f
+                card(c, 24f, 16f, 776f, bottom, getColorCompat(R.color.brand_gold), a)
+                p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL
+                p.color = getColorCompat(R.color.brand_gold); p.alpha = (255 * a).toInt()
+                c.drawCircle(84f, cy, 32f, p)
+                icon(c, R.drawable.ic_ln_message, 84f, cy, 36f, getColorCompat(R.color.on_brand), a)
+                val appW = if (b.app.isEmpty()) 0f else line(c, b.app, 752f, if (two) 58f else cy + 8f, 22f, 0xFF8F9A95.toInt(), false, 160f, a, Paint.Align.RIGHT)
+                line(c, b.sender, 134f, if (two) 62f else cy + 12f, 34f, Color.WHITE, true, 600f - appW, a)
+                b.text?.let { line(c, it, 134f, 106f, 28f, 0xFFDDE3DF.toInt(), false, 620f, a) }
+            }
+            is RideInfo.Banner.Song -> {
+                // title in bold, artist in grey after it, in a pill in the middle; the artist gives way first
+                tp.typeface = Typeface.DEFAULT_BOLD; tp.textSize = 28f
+                val tw = tp.measureText(b.title)
+                tp.typeface = Typeface.DEFAULT; tp.textSize = 24f
+                val aw = if (b.artist.isEmpty()) 0f else tp.measureText(b.artist) + 16f
+                val room = 600f
+                val artistW = if (aw == 0f) 0f else min(aw, max(room - tw, room * 0.4f))
+                val titleW = min(tw, room - artistW)
+                val w = titleW + artistW + 96f
+                val l = 400f - w / 2f
+                card(c, l, 16f, l + w, 76f, 0x55FFFFFF, a, radius = 30f)
+                icon(c, R.drawable.ic_ln_music, l + 40f, 46f, 30f, getColorCompat(R.color.brand_gold), a)
+                line(c, b.title, l + 70f, 56f, 28f, Color.WHITE, true, titleW, a)
+                if (artistW > 0f) line(c, b.artist, l + 70f + titleW + 16f, 55f, 24f, 0xFF8F9A95.toInt(), false, artistW - 16f, a)
+            }
+        }
+        c.restore()
+    }
+
+    private fun getColorCompat(id: Int): Int = context.getColor(id)
+
+    /** A dark card with a coloured edge and a soft shadow, faded by [a]. */
+    private fun card(c: Canvas, l: Float, t: Float, r: Float, b: Float, edge: Int, a: Float, radius: Float = 26f) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL
+        p.color = 0xF2101412.toInt(); p.alpha = (0xF2 * a).toInt()
+        p.setShadowLayer(16f, 0f, 6f, 0x99000000.toInt())
+        c.drawRoundRect(l, t, r, b, radius, radius, p)
+        p.clearShadowLayer()
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f
+        p.color = edge; p.alpha = (Color.alpha(edge) * a).toInt()
+        c.drawRoundRect(l, t, r, b, radius, radius, p)
+    }
+
+    /** A line icon centred on (cx, cy), [size] across. */
+    private fun icon(c: Canvas, res: Int, cx: Float, cy: Float, size: Float, color: Int, a: Float) {
+        val d = icons.getOrPut(res) { AppCompatResources.getDrawable(context, res)?.mutate() } ?: return
+        d.setTint(color)
+        d.alpha = (255 * a).toInt()
+        val h = size / 2f
+        d.setBounds((cx - h).roundToInt(), (cy - h).roundToInt(), (cx + h).roundToInt(), (cy + h).roundToInt())
+        d.draw(c)
+    }
+
+    /** One line of text (any script) cut with "…" to [maxW]; returns the width drawn. */
+    private fun line(
+        c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, bold: Boolean, maxW: Float, a: Float,
+        align: Paint.Align = Paint.Align.LEFT,
+    ): Float {
+        if (maxW <= 0f) return 0f
+        tp.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        tp.textSize = size
+        tp.color = color
+        tp.alpha = (Color.alpha(color) * a).toInt()
+        tp.textAlign = align
+        val fit = TextUtils.ellipsize(s, tp, maxW, TextUtils.TruncateAt.END).toString()
+        c.drawText(fit, x, y, tp)
+        return tp.measureText(fit)
     }
 
     /** After a handlebar press: the new style's name in a pill over the middle of the dash for 1.5 s. */
@@ -502,6 +626,7 @@ class MyDashView(context: Context, private val onBike: Boolean) : View(context) 
             phoneBatteryPct = batteryPct.takeIf { it >= 0 },
             altitudeM = MyDashGps.altitude,
             headingDeg = MyDashGps.heading?.let { compass.toDouble() },
+            trackText = RideInfo.trackText(),
         )
         val ox = (width - W * s) / 2f
         val oy = (height - H * s) / 2f

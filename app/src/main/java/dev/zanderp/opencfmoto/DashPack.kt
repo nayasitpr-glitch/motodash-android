@@ -46,7 +46,10 @@ object DashPack {
     val BINDS = setOf(
         "speed", "bike_speed", "rpm", "coolant", "throttle", "volt", "load", "intake", "baro", "absolute_load", "relative_throttle",
         "clock", "trip_km", "avg_kmh", "max_kmh", "phone_battery", "altitude", "heading", "outside", "next_turn_m",
+        BIND_TRACK,
     )
+    /** MotoDash: text bound to this shows the playing song ([DashPackRenderer.Data.trackText]); gauges get no value from it. */
+    const val BIND_TRACK = "track"
     /** Fonts a pack may use: the ones the app already ships (a pack can't bring its own). */
     val FONTS = setOf(
         "archivo-black", "archivo-extrabold", "archivo-semibold", "archivo-medium", "archivo-regular",

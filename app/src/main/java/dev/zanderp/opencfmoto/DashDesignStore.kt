@@ -146,7 +146,7 @@ object DashDesignStore {
     }
 
     /** Readings for previews: still values, or a ride that speeds up and slows down ([t] seconds into it). */
-    internal fun sample(t: Double?): DashPackRenderer.Data {
+    internal fun sample(t: Double?, song: String? = null): DashPackRenderer.Data {
         val demo = t != null
         val s = t ?: 0.0
         val speed = if (demo) 95 + 88 * sin(s * 0.55) else 88.0
@@ -158,6 +158,7 @@ object DashDesignStore {
             clockMs = System.currentTimeMillis(),
             tripKm = 128.4 + s * 0.03,
             phoneBatteryPct = 76, altitudeM = 142.0, headingDeg = if (demo) (s * 12) % 360 else 48.0,
+            trackText = song,
         )
     }
 

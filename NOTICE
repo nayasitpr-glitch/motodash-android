@@ -203,6 +203,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     the app draws from the icon and colour); a layer list for picking pieces
     that overlap; and locking a piece in place. Thermometer, bolt, bulb and
     open-lock line icons after Tabler Icons (MIT).
+  * Calls, messages and music on the dash (RideInfo, RideInfoListener): with
+    notification access turned on, a ringing caller, a new chat message
+    (sender, or sender + text) and a new song pop up across the top of any
+    dash; the editor gains a "song" piece (pack text bound to the new
+    "track" reading). Kept in memory only, never stored or sent. The editor
+    now shows the bike's own status strip, and its templates keep clear of
+    it. Phone, music and message line icons after Tabler Icons (MIT).
 
 ================================================================================
 

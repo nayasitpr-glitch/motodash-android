@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: calls, messages and music on the dash (RideInfo). -->
+<resources>
+    <string name="ri_listener_label">MotoDash: calls, messages and music on the dash</string>
+    <string name="ri_section">Calls, messages and music on the dash</string>
+    <string name="ri_allow">Allow notification access</string>
+    <string name="ri_allowed">Notification access: on</string>
+    <string name="ri_restricted">Switch greyed out? Android 13 and newer block it for apps installed from a file: open App info, tap ⋮ (top right), choose \"Allow restricted settings\", then come back and tap Allow again.</string>
+    <string name="ri_app_info">App info</string>
+    <string name="ri_calls_on">Incoming calls: on</string>
+    <string name="ri_calls_off">Incoming calls: off</string>
+    <string name="ri_msg_title">Chat messages (LINE, Messenger, SMS…)</string>
+    <string name="ri_msg_off">Off</string>
+    <string name="ri_msg_sender">Who wrote</string>
+    <string name="ri_msg_full">Who + message</string>
+    <string name="ri_songs_on">Song when it changes: on</string>
+    <string name="ri_songs_off">Song when it changes: off</string>
+    <string name="ri_try">Try it on the preview</string>
+    <string name="ri_hint">Shown at the top of any dash: a ringing call until it is answered, a new message for 8 seconds, a new song for 4 seconds. MotoDash reads the phone\'s notifications only to show them on the bike screen; nothing is kept or sent. Answer calls on the phone or your headset.</string>
+    <string name="ri_incoming">Incoming call</string>
+    <string name="ri_demo_caller">Mum</string>
+    <string name="ri_demo_sender">Ton</string>
+    <string name="ri_demo_text">Where are you now? We\'re at the café</string>
+    <string name="ri_demo_song">Night Ride</string>
+    <string name="ri_demo_artist">MotoDash Band</string>
+</resources>

@@ -59,6 +59,7 @@ This document explains what the app can access, why, and where data goes.
 | --- | --- | --- |
 | **Screen-capture approval** | Every time you start mirroring | Android requires you to approve capturing the display or a chosen app; the app cannot approve this silently |
 | **Display over other apps** *(optional)* | Only if you enable seamless auto-resume | Lets the foreground service relaunch Android Auto after a long stop with the screen off. If not granted, you get a tap-to-resume notification instead |
+| **Notification access** *(optional, MotoDash)* | Only if you turn it on in My dashboard → "Calls, messages and music on the dash" | Shows on the bike screen who is calling while the phone rings, a new chat message (who wrote it, and its text only if you choose "Who + message") and the song that is playing. Read on the phone and kept in memory only while it is shown; nothing is stored, written to the log or sent anywhere. Answering calls stays on the phone or headset |
 
 ### Technical permissions granted by Android
 

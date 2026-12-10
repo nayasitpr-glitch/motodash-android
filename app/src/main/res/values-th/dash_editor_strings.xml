@@ -36,6 +36,8 @@
     <string name="de_add_image">รูปภาพ</string>
     <string name="de_background">พื้นหลัง</string>
     <string name="de_add_lamp">ไฟเตือน</string>
+    <string name="de_add_song">เพลง</string>
+    <string name="de_song_sample">ชื่อเพลง · ศิลปิน</string>
     <string name="de_layers">ชั้น</string>
     <string name="de_layers_title">ชั้น (บนสุดอยู่ก่อน)</string>
     <string name="de_lock">ล็อกไม่ให้ขยับ</string>

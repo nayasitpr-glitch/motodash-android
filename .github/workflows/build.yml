@@ -143,6 +143,7 @@ jobs:
           --tests 'dev.zanderp.opencfmoto.DashPackCatalogTest'
           --tests 'dev.zanderp.opencfmoto.OverpassServersTest'
           --tests 'dev.zanderp.opencfmoto.DashDesignTest'
+          --tests 'dev.zanderp.opencfmoto.RideInfoTest'
           --tests 'dev.zanderp.opencfmoto.DashPackTest'
           --tests 'dev.zanderp.opencfmoto.MapsLinkTest'
 

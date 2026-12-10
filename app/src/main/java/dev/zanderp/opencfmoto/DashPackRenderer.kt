@@ -39,6 +39,8 @@ internal object DashPackRenderer {
         val clockMs: Long? = null, val tripKm: Double? = null, val avgKmh: Double? = null, val maxKmh: Double? = null,
         val phoneBatteryPct: Int? = null, val altitudeM: Double? = null, val headingDeg: Double? = null,
         val outsideC: Double? = null, val nextTurnM: Int? = null,
+        /** MotoDash: the playing song ("title · artist") for text bound to "track"; null = nothing playing. */
+        val trackText: String? = null,
     )
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -193,8 +195,9 @@ internal object DashPackRenderer {
 
     private fun text(ctx: Context, c: Canvas, l: DashPack.Layer.Text, d: Data) {
         val v = l.bind?.let { value(d, it) }
-        val main = l.literal ?: DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
-        val unit = if (l.literal == null && v != null) l.unit else ""
+        val song = l.bind == DashPack.BIND_TRACK
+        val main = l.literal ?: if (song) (d.trackText ?: l.missing) else DashPack.format(l.bind!!, v, l.decimals, l.div, l.missing)
+        val unit = if (l.literal == null && v != null && !song) l.unit else ""
         if (main.isEmpty()) return
         val face = font(ctx, l.font)
         // Measured left to right (value, then unit at its own size); the whole run is placed by [align].

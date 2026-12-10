@@ -23,6 +23,8 @@ object DashDesign {
 
     enum class Kind(val id: String) {
         NUMBER("number"), TEXT("text"), NEEDLE("needle"), RING("ring"), BAR("bar"), IMAGE("image"), LAMP("lamp"),
+        /** The song playing on the phone ("title · artist"), empty when nothing plays. */
+        SONG("song"),
     }
 
     /** Warning-lamp icons; the app draws them as pictures ([lampPic]) in the lamp's lit / unlit colour. */
@@ -144,6 +146,7 @@ object DashDesign {
         Kind.BAR -> Piece(kind, 250f, 300f, 300f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f)
         Kind.IMAGE -> Piece(kind, 320f, 128f, 160f, 160f)
         Kind.LAMP -> Piece(kind, 370f, 178f, 60f, 60f, bind = "coolant", color = 0xFFFF4D4D.toInt(), glow = 12f).also { lampDefaults(it) }
+        Kind.SONG -> Piece(kind, 200f, 252f, 400f, 36f, font = "archivo-semibold", color = 0xFFE9EEEB.toInt())
     }
 
     /** A sensible warning level for the lamp's reading (engine hot, battery low, shift light…). */
@@ -170,35 +173,35 @@ object DashDesign {
     /** One of [TEMPLATES] as a new design. */
     fun template(t: String, id: String, name: String): Design = when (t) {
         "sport" -> Design(id, name, bg = 0xFF07090B.toInt()).apply {
-            pieces += Piece(Kind.BAR, 40f, 34f, 720f, 40f, bind = "rpm", color = 0xFFE24B4A.toInt(), track = 0x22FFFFFF, thick = 1f, steps = 30, round = 0.15f)
-            pieces += Piece(Kind.NUMBER, 190f, 96f, 420f, 200f, color = 0xFFFFFFFF.toInt(), color2 = 0xFF8F9A95.toInt())
-            pieces += Piece(Kind.NUMBER, 50f, 326f, 200f, 56f, bind = "coolant", font = "barlow-bold", color = 0xFF8F9A95.toInt())
-            pieces += Piece(Kind.NUMBER, 300f, 326f, 200f, 56f, bind = "volt", font = "barlow-bold", color = 0xFF8F9A95.toInt())
-            pieces += Piece(Kind.NUMBER, 550f, 326f, 200f, 56f, bind = "clock", font = "barlow-bold", showUnit = false)
-            pieces += lamp(694f, 104f, 56f, "rpm", 0xFFFFC53D.toInt())
-            pieces += lamp(694f, 174f, 56f, "coolant", 0xFFFF4D4D.toInt())
-            pieces += lamp(694f, 244f, 56f, "volt", 0xFFFF8A3D.toInt())
+            pieces += Piece(Kind.BAR, 40f, 24f, 720f, 36f, bind = "rpm", color = 0xFFE24B4A.toInt(), track = 0x22FFFFFF, thick = 1f, steps = 30, round = 0.15f)
+            pieces += Piece(Kind.NUMBER, 170f, 72f, 440f, 180f, color = 0xFFFFFFFF.toInt(), color2 = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 40f, 262f, 180f, 52f, bind = "coolant", font = "barlow-bold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 250f, 262f, 180f, 52f, bind = "volt", font = "barlow-bold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 460f, 262f, 180f, 52f, bind = "clock", font = "barlow-bold", showUnit = false)
+            pieces += lamp(698f, 84f, 52f, "rpm", 0xFFFFC53D.toInt())
+            pieces += lamp(698f, 148f, 52f, "coolant", 0xFFFF4D4D.toInt())
+            pieces += lamp(698f, 212f, 52f, "volt", 0xFFFF8A3D.toInt())
         }
         "twin" -> Design(id, name, bg = 0xFF0E1116.toInt()).apply {
-            pieces += Piece(Kind.RING, 40f, 48f, 320f, 320f, color = 0xFF2EE6D6.toInt(), color2 = 0xFF6C8CFF.toInt(), thick = 0.12f)
-            pieces += Piece(Kind.NUMBER, 110f, 162f, 180f, 96f)
-            pieces += Piece(Kind.RING, 440f, 48f, 320f, 320f, bind = "rpm", color = 0xFFD9B25C.toInt(), color2 = 0xFFE24B4A.toInt(), thick = 0.12f)
-            pieces += Piece(Kind.NUMBER, 510f, 166f, 180f, 84f, bind = "rpm")
-            pieces += Piece(Kind.TEXT, 560f, 256f, 80f, 28f, text = "RPM", font = "archivo-semibold", color = 0xFF8F9A95.toInt())
-            pieces += Piece(Kind.NUMBER, 330f, 10f, 140f, 44f, bind = "clock", font = "archivo-extrabold", showUnit = false)
-            pieces += lamp(375f, 350f, 50f, "coolant", 0xFFFF4D4D.toInt())
+            pieces += Piece(Kind.RING, 40f, 24f, 300f, 300f, color = 0xFF2EE6D6.toInt(), color2 = 0xFF6C8CFF.toInt(), thick = 0.12f)
+            pieces += Piece(Kind.NUMBER, 105f, 126f, 170f, 92f)
+            pieces += Piece(Kind.RING, 460f, 24f, 300f, 300f, bind = "rpm", color = 0xFFD9B25C.toInt(), color2 = 0xFFE24B4A.toInt(), thick = 0.12f)
+            pieces += Piece(Kind.NUMBER, 525f, 132f, 170f, 80f, bind = "rpm")
+            pieces += Piece(Kind.TEXT, 570f, 216f, 80f, 26f, text = "RPM", font = "archivo-semibold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 340f, 10f, 120f, 40f, bind = "clock", font = "archivo-extrabold", showUnit = false)
+            pieces += lamp(375f, 252f, 50f, "coolant", 0xFFFF4D4D.toInt())
         }
         "minimal" -> Design(id, name, bg = 0xFF000000.toInt()).apply {
-            pieces += Piece(Kind.NUMBER, 150f, 92f, 500f, 220f, font = "barlow-bold", color = 0xFFFFFFFF.toInt())
-            pieces += Piece(Kind.NUMBER, 330f, 20f, 140f, 46f, bind = "clock", font = "archivo-medium", color = 0xFF8F9A95.toInt(), showUnit = false)
-            pieces += Piece(Kind.BAR, 150f, 342f, 500f, 10f, bind = "rpm", color = 0xFFFFFFFF.toInt(), track = 0x22FFFFFF, thick = 1f)
+            pieces += Piece(Kind.NUMBER, 150f, 66f, 500f, 210f, font = "barlow-bold", color = 0xFFFFFFFF.toInt())
+            pieces += Piece(Kind.NUMBER, 330f, 14f, 140f, 44f, bind = "clock", font = "archivo-medium", color = 0xFF8F9A95.toInt(), showUnit = false)
+            pieces += Piece(Kind.BAR, 150f, 294f, 500f, 10f, bind = "rpm", color = 0xFFFFFFFF.toInt(), track = 0x22FFFFFF, thick = 1f)
         }
         "blank" -> Design(id, name)
         else -> Design(id, name).apply {
-            pieces += Piece(Kind.NEEDLE, 40f, 38f, 340f, 340f, color = 0xFFD9B25C.toInt())
-            pieces += Piece(Kind.NUMBER, 150f, 240f, 120f, 60f)
-            pieces += Piece(Kind.BAR, 440f, 90f, 320f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f, steps = 12, round = 0.3f)
-            pieces += Piece(Kind.NUMBER, 470f, 170f, 260f, 120f, bind = "clock", showUnit = false)
+            pieces += Piece(Kind.NEEDLE, 40f, 8f, 320f, 320f, color = 0xFFD9B25C.toInt())
+            pieces += Piece(Kind.NUMBER, 152f, 200f, 96f, 50f)
+            pieces += Piece(Kind.BAR, 420f, 70f, 320f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f, steps = 12, round = 0.3f)
+            pieces += Piece(Kind.NUMBER, 440f, 140f, 220f, 110f, bind = "clock", showUnit = false)
         }
     }
 
@@ -287,12 +290,14 @@ object DashDesign {
         val rot = norm(p.rot)
         return when (p.kind) {
             Kind.IMAGE -> p.src?.let { listOf(image(it, p.x, p.y, p.w, p.h, p.alpha, rot, p.cx, p.cy)) } ?: emptyList()
-            Kind.NUMBER, Kind.TEXT -> {
+            Kind.NUMBER, Kind.TEXT, Kind.SONG -> {
                 val size = max(4f, p.h).coerceAtMost(400f)
                 listOf(JSONObject().apply {
                     put("type", "text")
                     put("x", p.cx.toDouble()); put("y", (p.y + p.h * 0.86f).toDouble())
-                    if (p.kind == Kind.NUMBER) {
+                    if (p.kind == Kind.SONG) {
+                        put("bind", DashPack.BIND_TRACK); put("missing", "")   // nothing playing: nothing shown
+                    } else if (p.kind == Kind.NUMBER) {
                         put("bind", r.id); put("decimals", r.decimals); put("missing", "--")
                         if (p.showUnit && r.unit.isNotEmpty()) { put("unit", r.unit); put("unitSize", (size * 0.32f).coerceAtLeast(4f).toDouble()) }
                     } else put("text", p.text.take(DashPack.MAX_TEXT).ifEmpty { " " })

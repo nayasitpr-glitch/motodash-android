@@ -124,6 +124,30 @@ class DashDesignTest {
     }
 
     @Test
+    fun songPieceShowsThePlayingSong() {
+        val d = DashDesign.Design("s", "s").apply { pieces += DashDesign.newPiece(DashDesign.Kind.SONG) }
+        val back = DashDesign.parse(d.toJson().toString())
+        assertEquals(DashDesign.Kind.SONG, back.pieces.single().kind)
+        val t = DashPack.parse(DashDesign.toPackJson(back).toString()).layers(false).filterIsInstance<DashPack.Layer.Text>().single()
+        assertEquals(DashPack.BIND_TRACK, t.bind)
+        assertEquals("", t.missing)   // nothing playing: nothing drawn
+    }
+
+    @Test
+    fun templatesStayClearOfTheBikesStrip() {
+        // the bike paints its own status strip over y > 326, and x > 676 below y 284 (MyDashView.SAFE_*)
+        for (t in DashDesign.TEMPLATES) for (p in DashDesign.template(t, "t", t).pieces) {
+            val (bottom, right) = when (p.kind) {
+                // the open bottom of a dial: its arc ends at 45° below the centre
+                DashDesign.Kind.RING, DashDesign.Kind.NEEDLE -> (p.cy + p.w / 2f * 0.71f) to (p.cx + p.w / 2f * 0.71f)
+                else -> (p.y + p.h) to (p.x + p.w)
+            }
+            assertTrue("$t ${p.kind} bottom $bottom", bottom <= 326f)
+            assertTrue("$t ${p.kind} in the corner", bottom <= 284f || right <= 676f)
+        }
+    }
+
+    @Test
     fun obdRoadSpeed() {
         assertEquals(72, ObdParse.speedKmh("410D48"))
         assertEquals(0, ObdParse.speedKmh("41 0D 00"))

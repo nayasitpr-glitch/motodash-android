@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: calls, messages and music on the dash (RideInfo). -->
+<resources>
+    <string name="ri_listener_label">MotoDash: สายเรียกเข้า ข้อความ และเพลงบนหน้าปัด</string>
+    <string name="ri_section">สายเรียกเข้า ข้อความ และเพลงบนหน้าปัด</string>
+    <string name="ri_allow">อนุญาตให้อ่านการแจ้งเตือน</string>
+    <string name="ri_allowed">อ่านการแจ้งเตือน: อนุญาตแล้ว</string>
+    <string name="ri_restricted">ถ้ากดสวิตช์ไม่ได้ (เป็นสีเทา): Android 13 ขึ้นไปจะล็อกไว้สำหรับแอปที่ติดตั้งจากไฟล์ ให้เปิด ข้อมูลแอป → แตะ ⋮ มุมขวาบน → เลือก \"อนุญาตการตั้งค่าที่จำกัด\" แล้วกลับมากดอนุญาตอีกครั้ง</string>
+    <string name="ri_app_info">ข้อมูลแอป</string>
+    <string name="ri_calls_on">สายเรียกเข้า: เปิด</string>
+    <string name="ri_calls_off">สายเรียกเข้า: ปิด</string>
+    <string name="ri_msg_title">ข้อความแชต (LINE, Messenger, SMS ฯลฯ)</string>
+    <string name="ri_msg_off">ปิด</string>
+    <string name="ri_msg_sender">ชื่อคนส่ง</string>
+    <string name="ri_msg_full">ชื่อ + ข้อความ</string>
+    <string name="ri_songs_on">เพลงตอนเปลี่ยนเพลง: เปิด</string>
+    <string name="ri_songs_off">เพลงตอนเปลี่ยนเพลง: ปิด</string>
+    <string name="ri_try">ลองดูบนตัวอย่าง</string>
+    <string name="ri_hint">ขึ้นด้านบนของทุกหน้าปัด: สายเรียกเข้าขึ้นจนกว่าจะรับหรือวาง ข้อความใหม่ขึ้น 8 วินาที เพลงใหม่ขึ้น 4 วินาที MotoDash อ่านการแจ้งเตือนในมือถือเพื่อโชว์บนจอรถเท่านั้น ไม่เก็บและไม่ส่งไปไหน การรับสายยังต้องกดที่มือถือหรือหูฟัง</string>
+    <string name="ri_incoming">สายเรียกเข้า</string>
+    <string name="ri_demo_caller">แม่</string>
+    <string name="ri_demo_sender">ต้น</string>
+    <string name="ri_demo_text">ถึงไหนแล้ว รออยู่ร้านกาแฟนะ</string>
+    <string name="ri_demo_song">ขี่ไปให้สุดทาง</string>
+    <string name="ri_demo_artist">MotoDash Band</string>
+</resources>

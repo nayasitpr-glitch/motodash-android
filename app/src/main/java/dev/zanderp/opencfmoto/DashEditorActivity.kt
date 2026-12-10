@@ -81,6 +81,8 @@ class DashEditorActivity : AppCompatActivity() {
 
     private var packCache: DashPackStore.Installed? = null
     private val pics = HashMap<String, Bitmap?>()
+    /** What a song piece shows in the editor (the bike shows the real song). */
+    private val songSample by lazy { getString(R.string.de_song_sample) }
     /** Design as it was before the text box started changing it (one undo step per edit, not per letter). */
     private var typingFrom: String? = null
     /** Picture piece whose picture is being replaced (index), or -1 for a new picture piece. */
@@ -202,6 +204,7 @@ class DashEditorActivity : AppCompatActivity() {
         tools.addView(tool(R.drawable.ic_ln_bar, R.string.de_add_bar) { add(DashDesign.Kind.BAR) })
         tools.addView(tool(R.drawable.ic_ln_bulb, R.string.de_add_lamp) { add(DashDesign.Kind.LAMP) })
         tools.addView(tool(R.drawable.ic_ln_text, R.string.de_add_text) { add(DashDesign.Kind.TEXT) })
+        tools.addView(tool(R.drawable.ic_ln_music, R.string.de_add_song) { add(DashDesign.Kind.SONG) })
         tools.addView(tool(R.drawable.ic_ln_photo, R.string.de_add_image) { add(DashDesign.Kind.IMAGE) })
         tools.addView(tool(R.drawable.ic_ln_bg, R.string.de_background) { select(null) })
         tools.addView(tool(R.drawable.ic_ln_list, R.string.de_layers) { showLayers() })
@@ -450,7 +453,7 @@ class DashEditorActivity : AppCompatActivity() {
 
     /** Readings for the preview: still values, or a ride for "Test run"; a selected warning lamp is shown lit. */
     private fun sample(): DashPackRenderer.Data {
-        val d = DashDesignStore.sample(if (demo) (SystemClock.elapsedRealtime() - demoStart) / 1000.0 else null)
+        val d = DashDesignStore.sample(if (demo) (SystemClock.elapsedRealtime() - demoStart) / 1000.0 else null, songSample)
         val p = sel
         return if (!demo && p != null && p.kind == DashDesign.Kind.LAMP) DashDesignStore.withValue(d, p.bind, p.threshold.toDouble()) else d
     }
@@ -469,6 +472,9 @@ class DashEditorActivity : AppCompatActivity() {
         private val dotRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2f); color = Color.BLACK }
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
         private val guide = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = dp(1f); color = 0xFF2EE6D6.toInt() }
+        private val strip = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val stripPath = android.graphics.Path()
+        private val stripText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCFFFFFF.toInt(); textAlign = Paint.Align.CENTER }
         private val lockedFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = dp(1.5f)
@@ -510,6 +516,7 @@ class DashEditorActivity : AppCompatActivity() {
                 }
                 c.restore()
             }
+            drawStrip(c)
             guideX?.let { gx -> c.drawLine(gx * s, 0f, gx * s, height.toFloat(), guide) }
             guideY?.let { gy -> c.drawLine(0f, gy * s, width.toFloat(), gy * s, guide) }
             sel?.let { drawFrame(c, it) }
@@ -686,6 +693,23 @@ class DashEditorActivity : AppCompatActivity() {
             return true
         }
 
+        /** Where the bike paints its own status strip over the dash (as on My dashboard's preview): nothing readable there. */
+        private fun drawStrip(c: Canvas) {
+            val b = MyDashView.SAFE_BOTTOM * s
+            val rx = MyDashView.SAFE_RIGHT_X * s
+            val rb = MyDashView.SAFE_RIGHT_BOTTOM * s
+            strip.style = Paint.Style.FILL; strip.color = 0x30FF3355; strip.pathEffect = null
+            c.drawRect(0f, b, width.toFloat(), height.toFloat(), strip)
+            c.drawRect(rx, rb, width.toFloat(), b, strip)
+            strip.style = Paint.Style.STROKE; strip.strokeWidth = dp(1f); strip.color = 0x99FF3355.toInt()
+            strip.pathEffect = DashPathEffect(floatArrayOf(dp(5f), dp(4f)), 0f)
+            stripPath.reset()
+            stripPath.moveTo(0f, b); stripPath.lineTo(rx, b); stripPath.lineTo(rx, rb); stripPath.lineTo(width.toFloat(), rb)
+            c.drawPath(stripPath, strip)
+            stripText.textSize = dp(10f)
+            c.drawText(getString(R.string.mydash_strip_hint), width / 2f, (b + height) / 2f + dp(4f), stripText)
+        }
+
         /** The closest target line within [thr] of any of the piece's anchors: (line, anchor offset). */
         private fun snapLine(pos: Float, anchors: FloatArray, targets: List<Float>, thr: Float): Pair<Float, Float>? {
             var best: Pair<Float, Float>? = null
@@ -781,7 +805,7 @@ class DashEditorActivity : AppCompatActivity() {
         if (p.locked) card.addView(note(getString(R.string.de_locked_hint)))
         val gauge = p.kind == DashDesign.Kind.NEEDLE || p.kind == DashDesign.Kind.RING || p.kind == DashDesign.Kind.BAR
         val lamp = p.kind == DashDesign.Kind.LAMP
-        val text = p.kind == DashDesign.Kind.NUMBER || p.kind == DashDesign.Kind.TEXT
+        val text = p.kind == DashDesign.Kind.NUMBER || p.kind == DashDesign.Kind.TEXT || p.kind == DashDesign.Kind.SONG
 
         if (p.kind == DashDesign.Kind.NUMBER || gauge || lamp) {
             val list = DashDesign.READINGS.filter { !(gauge || lamp) || it.gauge }
@@ -842,7 +866,7 @@ class DashEditorActivity : AppCompatActivity() {
                 val r = p.w / max(1f, p.h)
                 card.addView(slider(R.string.de_p_size, 16f, 1200f, p.w, this::px) { v -> setCentred(p, v, v / r) })
             }
-            DashDesign.Kind.NUMBER, DashDesign.Kind.TEXT -> {
+            DashDesign.Kind.NUMBER, DashDesign.Kind.TEXT, DashDesign.Kind.SONG -> {
                 card.addView(slider(R.string.de_p_size, 12f, 400f, p.h, this::px) { v -> setCentred(p, p.w, v) })
                 card.addView(slider(R.string.de_p_width, 20f, 800f, p.w, this::px) { v -> setCentred(p, v, p.h) })
             }
@@ -900,6 +924,7 @@ class DashEditorActivity : AppCompatActivity() {
         DashDesign.Kind.BAR -> R.string.de_add_bar
         DashDesign.Kind.IMAGE -> R.string.de_add_image
         DashDesign.Kind.LAMP -> R.string.de_add_lamp
+        DashDesign.Kind.SONG -> R.string.de_add_song
     }
 
     private fun kindIcon(k: DashDesign.Kind) = when (k) {
@@ -910,6 +935,7 @@ class DashEditorActivity : AppCompatActivity() {
         DashDesign.Kind.BAR -> R.drawable.ic_ln_bar
         DashDesign.Kind.IMAGE -> R.drawable.ic_ln_photo
         DashDesign.Kind.LAMP -> R.drawable.ic_ln_bulb
+        DashDesign.Kind.SONG -> R.drawable.ic_ln_music
     }
 
     private fun iconName(icon: String) = getString(when (icon) {
@@ -954,7 +980,7 @@ class DashEditorActivity : AppCompatActivity() {
             }, LinearLayout.LayoutParams(dp(22), dp(22)))
             val detail = when (p.kind) {
                 DashDesign.Kind.TEXT -> p.text
-                DashDesign.Kind.IMAGE -> ""
+                DashDesign.Kind.IMAGE, DashDesign.Kind.SONG -> ""
                 else -> readingName(p.bind)
             }
             row.addView(TextView(this).apply {

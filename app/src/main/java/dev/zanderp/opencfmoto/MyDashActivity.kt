@@ -12,7 +12,10 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
@@ -53,6 +56,14 @@ class MyDashActivity : AppCompatActivity() {
     private lateinit var packList: LinearLayout
     private lateinit var designList: LinearLayout
     private lateinit var packDeleteBtn: Button
+    // MotoDash: calls, messages and music on the dash (RideInfo)
+    private lateinit var riAccessBtn: Button
+    private lateinit var riRestricted: TextView
+    private lateinit var riAppInfoRow: View
+    private lateinit var riCallsBtn: Button
+    private lateinit var riSongsBtn: Button
+    private val riMsgButtons = mutableMapOf<String, Button>()
+    private val riDemo = Handler(Looper.getMainLooper())
     private val obdTick = object : Runnable {
         override fun run() {
             showObdStatus()
@@ -146,6 +157,31 @@ class MyDashActivity : AppCompatActivity() {
         obdStatus = hint("")
         cur.addView(obdStatus)
         cur.addView(hint(getString(R.string.mydash_obd_hint)))
+
+        // MotoDash: incoming calls, chat messages and the playing song over the dash (RideInfoListener)
+        cur = section(col, R.string.ri_section)
+        riAccessBtn = chip("") { RideInfoListener.openSettings(this) }
+        cur.addView(row(listOf(riAccessBtn)))
+        riRestricted = hint(getString(R.string.ri_restricted)).apply { setTextColor(getColor(R.color.brand_gold)) }
+        cur.addView(riRestricted)
+        riAppInfoRow = row(listOf(chip(getString(R.string.ri_app_info)) { RideInfoListener.openAppInfo(this) }.also { mark(it, false) }))
+            .apply { setPadding(0, dp(6), 0, 0) }
+        cur.addView(riAppInfoRow)
+        riCallsBtn = chip("") { MyDashPrefs.setInfoCalls(this, !MyDashPrefs.infoCalls(this)); refreshButtons() }
+        cur.addView(row(listOf(riCallsBtn)).apply { setPadding(0, dp(10), 0, 0) })
+        cur.addView(hint(getString(R.string.ri_msg_title)))
+        cur.addView(row(listOf(
+            RideInfo.MSG_OFF to R.string.ri_msg_off,
+            RideInfo.MSG_SENDER to R.string.ri_msg_sender,
+            RideInfo.MSG_FULL to R.string.ri_msg_full,
+        ).map { (id, label) ->
+            chip(getString(label)) { MyDashPrefs.setInfoMessages(this, id); refreshButtons() }.also { riMsgButtons[id] = it }
+        }).apply { setPadding(0, dp(6), 0, 0) })
+        riSongsBtn = chip("") { MyDashPrefs.setInfoSongs(this, !MyDashPrefs.infoSongs(this)); refreshButtons() }
+        cur.addView(row(listOf(riSongsBtn)).apply { setPadding(0, dp(10), 0, 0) })
+        cur.addView(row(listOf(chip(getString(R.string.ri_try)) { tryRideInfo(scroll) }.also { mark(it, false) }))
+            .apply { setPadding(0, dp(8), 0, 0) })
+        cur.addView(hint(getString(R.string.ri_hint)))
 
         cur = section(col, R.string.mydash_style)
         // 10 styles (PLAN 8.3) in rows of four; empty slots keep the last row's buttons the same width
@@ -248,6 +284,8 @@ class MyDashActivity : AppCompatActivity() {
     override fun onDestroy() {
         // never leave a fake ride running on the bike
         if (isFinishing && MyDashGps.demo && !GpxSession.dashOnly) MyDashGps.demo = false
+        riDemo.removeCallbacksAndMessages(null)
+        RideInfo.demoEnd()
         super.onDestroy()
     }
 
@@ -400,6 +438,36 @@ class MyDashActivity : AppCompatActivity() {
         obdBtn.text = if (MyDashPrefs.obdMac(this) == null) getString(R.string.mydash_obd_pick)
         else getString(R.string.mydash_obd_device, obdName ?: "?")
         mark(obdBtn, MyDashPrefs.obdMac(this) != null)
+        val allowed = RideInfoListener.allowed(this)
+        riAccessBtn.text = getString(if (allowed) R.string.ri_allowed else R.string.ri_allow)
+        mark(riAccessBtn, allowed)
+        // Android 13+: an app installed from a file has to be let through "restricted settings" first
+        val blocked = if (!allowed && Build.VERSION.SDK_INT >= 33) View.VISIBLE else View.GONE
+        riRestricted.visibility = blocked
+        riAppInfoRow.visibility = blocked
+        val calls = MyDashPrefs.infoCalls(this)
+        riCallsBtn.text = getString(if (calls) R.string.ri_calls_on else R.string.ri_calls_off)
+        mark(riCallsBtn, calls)
+        val msgs = MyDashPrefs.infoMessages(this)
+        riMsgButtons.forEach { (id, b) -> mark(b, id == msgs) }
+        val songs = MyDashPrefs.infoSongs(this)
+        riSongsBtn.text = getString(if (songs) R.string.ri_songs_on else R.string.ri_songs_off)
+        mark(riSongsBtn, songs)
+    }
+
+    /** "Try it": a made-up call, then a message, then a song on the preview, as the bike would show them. */
+    private fun tryRideInfo(scroll: ScrollView) {
+        scroll.smoothScrollTo(0, 0)
+        riDemo.removeCallbacksAndMessages(null)
+        RideInfo.demoEnd()
+        RideInfo.demoCall(getString(R.string.ri_demo_caller), System.currentTimeMillis())
+        riDemo.postDelayed({
+            RideInfo.demoMessage(getString(R.string.ri_demo_sender), getString(R.string.ri_demo_text), System.currentTimeMillis())
+        }, 4_000L)
+        riDemo.postDelayed({
+            RideInfo.demoSong(getString(R.string.ri_demo_song), getString(R.string.ri_demo_artist), System.currentTimeMillis())
+        }, 9_000L)
+        riDemo.postDelayed({ RideInfo.demoEnd() }, 9_000L + RideInfo.TRACK_MS)
     }
 
     // ── imported designs (PLAN 8.1) ───────────────────────────────────────────────────────────

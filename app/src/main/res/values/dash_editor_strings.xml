@@ -36,6 +36,8 @@
     <string name="de_add_image">Picture</string>
     <string name="de_background">Background</string>
     <string name="de_add_lamp">Warning lamp</string>
+    <string name="de_add_song">Song</string>
+    <string name="de_song_sample">Song title · Artist</string>
     <string name="de_layers">Layers</string>
     <string name="de_layers_title">Layers (top first)</string>
     <string name="de_lock">Lock in place</string>
