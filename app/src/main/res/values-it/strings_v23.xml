@@ -42,11 +42,11 @@ Oggi: %2$d min porta a porta · di solito: %3$d min.</string>
     <string name="arrive_stop">Non avvisare nessuno</string>
     <string name="arrive_no_sms">Senza il permesso SMS si aprirà l\'app dei messaggi con il testo pronto da inviare.</string>
     <string name="pax_entry">👥 Modalità passeggero</string>
-    <string name="pax_title">👥 Modalità passeggero</string>
+    <string name="pax_title">Modalità passeggero</string>
     <string name="pax_intro">Il passeggero controlla Android Auto dal suo telefono: scrive la destinazione, si muove nei menu e cambia la musica. I due telefoni comunicano direttamente via Bluetooth, senza internet, e li abbini una sola volta.</string>
     <string name="pax_as_passenger">Sono il passeggero</string>
     <string name="pax_as_passenger_d">Con il pilota collegato alla moto, tocca Trova e sceglilo. La prima volta, entrambi gli schermi mostreranno lo stesso codice.</string>
-    <string name="pax_search">🔍 Trova la moto</string>
+    <string name="pax_search">Trova la moto</string>
     <string name="pax_known_riders">Abbinato con: %1$s</string>
     <string name="pax_as_rider">Sono il pilota</string>
     <string name="pax_pairing_now">Visibile come «%1$s». Chiedi al passeggero di aprire la Modalità passeggero sul suo telefono e toccare Trova la moto.</string>
@@ -55,7 +55,7 @@ Oggi: %2$d min porta a porta · di solito: %3$d min.</string>
     <string name="pax_none_paired">Ancora nessun passeggero abbinato.</string>
     <string name="pax_visible_when_riding">Quando ti colleghi alla moto, il tuo telefono diventa visibile ai passeggeri abbinati (e solo a loro).</string>
     <string name="pax_stop_pairing">Interrompi l\'abbinamento</string>
-    <string name="pax_pair_new">➕ Abbina il telefono di un passeggero</string>
+    <string name="pax_pair_new">Abbina il telefono di un passeggero</string>
     <string name="pax_forget">Dimentica %1$s</string>
     <string name="pax_forget_confirm">Dimenticare %1$s? Dovrà abbinarsi di nuovo.</string>
     <string name="pax_forget_yes">Dimentica</string>

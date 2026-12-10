@@ -105,15 +105,15 @@ class CompanionActivity : AppCompatActivity() {
     private fun renderHome() {
         root.addView(body(getString(R.string.pax_intro)))
 
-        // ── I'm the passenger
-        root.addView(header(getString(R.string.pax_as_passenger)))
-        root.addView(body(getString(R.string.pax_as_passenger_d)))
-        root.addView(button(getString(R.string.pax_search)) { withPermissions { PaxLink.startSearch(this) } })
+        // ── I'm the passenger (MotoDash: each side in its own panel, main action in gold)
+        val asPax = panel(getString(R.string.pax_as_passenger))
+        asPax.addView(body(getString(R.string.pax_as_passenger_d)))
+        asPax.addView(primary(getString(R.string.pax_search), R.drawable.ic_ln_search) { withPermissions { PaxLink.startSearch(this) } })
         val riders = PaxLink.riders(this)
-        if (riders.isNotEmpty()) root.addView(body(getString(R.string.pax_known_riders, riders.joinToString(", ") { it.name })))
+        if (riders.isNotEmpty()) asPax.addView(body(getString(R.string.pax_known_riders, riders.joinToString(", ") { it.name })))
 
         // ── I'm the rider
-        root.addView(header(getString(R.string.pax_as_rider)))
+        val asRider = panel(getString(R.string.pax_as_rider))
         val pax = PaxLink.passengers(this)
         val state = when {
             PaxLink.mode == PaxLink.Mode.RIDER_PAIRING -> getString(R.string.pax_pairing_now, PaxLink.myName(this))
@@ -122,14 +122,14 @@ class CompanionActivity : AppCompatActivity() {
             pax.isEmpty() -> getString(R.string.pax_none_paired)
             else -> getString(R.string.pax_visible_when_riding)
         }
-        root.addView(body(state))
+        asRider.addView(body(state))
         if (PaxLink.mode == PaxLink.Mode.RIDER_PAIRING) {
-            root.addView(button(getString(R.string.pax_stop_pairing)) { PaxLink.stopAll() })
+            asRider.addView(button(getString(R.string.pax_stop_pairing)) { PaxLink.stopAll() })
         } else {
-            root.addView(button(getString(R.string.pax_pair_new)) { withPermissions { PaxLink.startRider(this, pairing = true) } })
+            asRider.addView(primary(getString(R.string.pax_pair_new), R.drawable.ic_ln_plus) { withPermissions { PaxLink.startRider(this, pairing = true) } })
         }
         for (p in pax) {
-            root.addView(button(getString(R.string.pax_forget, p.name)) {
+            asRider.addView(button(getString(R.string.pax_forget, p.name)) {
                 MaterialAlertDialogBuilder(this).setMessage(getString(R.string.pax_forget_confirm, p.name))
                     .setPositiveButton(R.string.pax_forget_yes) { _, _ -> PaxLink.forgetPassenger(this, p.id); render() }
                     .setNegativeButton(android.R.string.cancel, null).show()
@@ -210,12 +210,42 @@ class CompanionActivity : AppCompatActivity() {
     private fun color(id: Int) = ContextCompat.getColor(this, id)
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun toast(s: String) = android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show()
-    private fun title(s: String) = TextView(this).apply { text = s; textSize = 24f; setTextColor(color(R.color.text_primary)); typeface = android.graphics.Typeface.DEFAULT_BOLD }
-    private fun header(s: String) = TextView(this).apply { text = s; textSize = 16f; setTextColor(color(R.color.text_primary)); typeface = android.graphics.Typeface.DEFAULT_BOLD; setPadding(0, dp(18), 0, dp(4)) }
+    private fun title(s: String) = TextView(this).apply { text = s; textSize = 24f; setTextColor(color(R.color.text_primary)); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) }
+    private fun header(s: String) = TextView(this).apply { text = s; textSize = 16f; setTextColor(color(R.color.text_primary)); typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL); setPadding(0, dp(18), 0, dp(4)) }
+
+    /** MotoDash: a flat panel (bg_panel) with its heading, added to the page; fill it with addView. */
+    private fun panel(heading: String): LinearLayout {
+        val p = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_panel)
+            setPadding(dp(16), dp(14), dp(16), dp(16))
+            addView(header(heading).apply { setPadding(0, 0, 0, dp(2)) })
+        }
+        root.addView(p, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        return p
+    }
+
+    /** MotoDash: the panel's main action — gold, with a line icon. */
+    private fun primary(label: String, icon: Int, onClick: () -> Unit) = MaterialButton(this).apply {
+        text = label; isAllCaps = false
+        setIconResource(icon)
+        iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+        iconSize = dp(20)
+        backgroundTintList = android.content.res.ColorStateList.valueOf(color(R.color.brand_gold))
+        setTextColor(color(R.color.on_brand))
+        iconTint = android.content.res.ColorStateList.valueOf(color(R.color.on_brand))
+        cornerRadius = dp(14); minHeight = dp(52)
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) }
+        setOnClickListener { onClick() }
+    }
     private fun body(s: String) = TextView(this).apply { text = s; textSize = 13f; setTextColor(color(R.color.text_secondary)); setPadding(0, dp(6), 0, 0) }
     private fun button(label: String, onClick: () -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = label; isAllCaps = false; setOnClickListener { onClick() }
+            // MotoDash: hairline edge and light text like the other outlined buttons (was gold text).
+            strokeColor = android.content.res.ColorStateList.valueOf(color(R.color.outline))
+            setTextColor(color(R.color.text_primary))
+            cornerRadius = dp(14)
         }
     private fun small(label: String, onClick: () -> Unit) = button(label, onClick).apply {
         textSize = 18f; minHeight = dp(56)

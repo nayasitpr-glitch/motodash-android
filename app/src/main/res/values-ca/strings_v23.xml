@@ -42,11 +42,11 @@ Avui: %2$d min de porta a porta · l\'habitual: %3$d min.</string>
     <string name="arrive_stop">No avisar ningú</string>
     <string name="arrive_no_sms">Sense permís d\'SMS s\'obrirà l\'app de missatges amb el text a punt per enviar.</string>
     <string name="pax_entry">👥 Mode passatger</string>
-    <string name="pax_title">👥 Mode passatger</string>
+    <string name="pax_title">Mode passatger</string>
     <string name="pax_intro">El teu passatger controla Android Auto des del seu propi mòbil: escriu la destinació, es mou pels menús i canvia la música. Els dos mòbils parlen directament per Bluetooth, sense internet, i només cal vincular-los un cop.</string>
     <string name="pax_as_passenger">Sóc el passatger</string>
     <string name="pax_as_passenger_d">Amb el conductor connectat a la moto, toca Cercar i tria\'l. La primera vegada, les dues pantalles mostraran el mateix codi.</string>
-    <string name="pax_search">🔍 Cercar la moto</string>
+    <string name="pax_search">Cercar la moto</string>
     <string name="pax_known_riders">Vinculat amb: %1$s</string>
     <string name="pax_as_rider">Sóc el conductor</string>
     <string name="pax_pairing_now">Visible com a «%1$s». Demana al teu passatger que obri el Mode passatger al seu mòbil i toqui Cercar la moto.</string>
@@ -55,7 +55,7 @@ Avui: %2$d min de porta a porta · l\'habitual: %3$d min.</string>
     <string name="pax_none_paired">Encara no hi ha passatgers vinculats.</string>
     <string name="pax_visible_when_riding">En connectar-te a la moto, el teu mòbil es fa visible per als teus passatgers vinculats (i només per a ells).</string>
     <string name="pax_stop_pairing">Deixar de vincular</string>
-    <string name="pax_pair_new">➕ Vincular el mòbil d\'un passatger</string>
+    <string name="pax_pair_new">Vincular el mòbil d\'un passatger</string>
     <string name="pax_forget">Oblidar %1$s</string>
     <string name="pax_forget_confirm">Oblidar %1$s? S\'haurà de tornar a vincular.</string>
     <string name="pax_forget_yes">Oblidar</string>

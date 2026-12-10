@@ -176,6 +176,10 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     now opens where the phone is, not on Barcelona), Map (16 dp page margins:
     upstream added 16 px; rounded search box like the Routes tab). Lock and
     warning line icons after Tabler Icons (MIT).
+  * Passenger mode (each side in a panel, gold main buttons with line icons,
+    no emoji in its title and buttons) and the Home / Work / navigation-app /
+    calendar chips (line icons instead of emoji). Home, briefcase, compass
+    and plus line icons after Tabler Icons (MIT).
 
 ================================================================================
 

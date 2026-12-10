@@ -42,11 +42,11 @@ Hoy: %2$d min de puerta a puerta · lo habitual: %3$d min.</string>
     <string name="arrive_stop">No avisar a nadie</string>
     <string name="arrive_no_sms">Sin permiso de SMS se abrirá la app de mensajes con el texto listo para enviar.</string>
     <string name="pax_entry">👥 Modo pasajero</string>
-    <string name="pax_title">👥 Modo pasajero</string>
+    <string name="pax_title">Modo pasajero</string>
     <string name="pax_intro">Tu pasajero controla Android Auto desde su propio móvil: escribe el destino, se mueve por los menús y cambia la música. Los dos móviles hablan directamente por Bluetooth, sin internet, y solo hay que vincularlos una vez.</string>
     <string name="pax_as_passenger">Soy el pasajero</string>
     <string name="pax_as_passenger_d">Con el conductor conectado a la moto, toca Buscar y elígelo. La primera vez, las dos pantallas mostrarán el mismo código.</string>
-    <string name="pax_search">🔍 Buscar la moto</string>
+    <string name="pax_search">Buscar la moto</string>
     <string name="pax_known_riders">Vinculado con: %1$s</string>
     <string name="pax_as_rider">Soy el conductor</string>
     <string name="pax_pairing_now">Visible como «%1$s». Pide a tu pasajero que abra el Modo pasajero en su móvil y toque Buscar la moto.</string>
@@ -55,7 +55,7 @@ Hoy: %2$d min de puerta a puerta · lo habitual: %3$d min.</string>
     <string name="pax_none_paired">Aún no hay pasajeros vinculados.</string>
     <string name="pax_visible_when_riding">Al conectarte a la moto, tu móvil se hace visible para tus pasajeros vinculados (y solo para ellos).</string>
     <string name="pax_stop_pairing">Dejar de vincular</string>
-    <string name="pax_pair_new">➕ Vincular el móvil de un pasajero</string>
+    <string name="pax_pair_new">Vincular el móvil de un pasajero</string>
     <string name="pax_forget">Olvidar a %1$s</string>
     <string name="pax_forget_confirm">¿Olvidar a %1$s? Tendrá que volver a vincularse.</string>
     <string name="pax_forget_yes">Olvidar</string>

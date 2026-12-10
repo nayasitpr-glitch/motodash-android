@@ -72,10 +72,21 @@ object QuickDestinations {
     ) {
         fun again() = render(activity, row, navigate, askCalendar, pickContact)
         row.removeAllViews()
-        fun chip(label: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
+        // MotoDash: outlined pill with a gold line icon (was an emoji in the label), like the
+        // trips list chips.
+        fun chip(icon: Int, label: String, onClick: () -> Unit, onLong: (() -> Unit)? = null) {
+            val d = activity.resources.displayMetrics.density
             val b = MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 text = label
                 isAllCaps = false
+                setIconResource(icon)
+                iconTint = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.brand_gold))
+                iconSize = (18 * d).toInt()
+                iconPadding = (6 * d).toInt()
+                cornerRadius = (22 * d).toInt()
+                minHeight = (44 * d).toInt()
+                strokeColor = android.content.res.ColorStateList.valueOf(ContextCompat.getColor(activity, R.color.outline))
+                setTextColor(ContextCompat.getColor(activity, R.color.text_primary))
                 setOnClickListener { onClick() }
                 onLong?.let { l -> setOnLongClickListener { l(); true } }
             }
@@ -83,30 +94,30 @@ object QuickDestinations {
                 marginEnd = (8 * activity.resources.displayMetrics.density).toInt()
             })
         }
-        for ((slot, emoji, nameRes) in listOf(Triple(SLOT_HOME, "🏠", R.string.dest_home), Triple(SLOT_WORK, "💼", R.string.dest_work))) {
-            val label = "$emoji ${activity.getString(nameRes)}"
+        for ((slot, icon, nameRes) in listOf(Triple(SLOT_HOME, R.drawable.ic_ln_home, R.string.dest_home), Triple(SLOT_WORK, R.drawable.ic_ln_briefcase, R.string.dest_work))) {
+            val label = activity.getString(nameRes)
             if (SavedPlaces.isSet(activity, slot)) {
                 // 📨 marks a place that tells someone you're on your way.
                 val tag = if (ArrivalNotice.contact(activity, slot) != null) " 📨" else ""
-                chip(label + tag, {
+                chip(icon, label + tag, {
                     ArrivalNotice.onDepart(activity, slot)
                     navigate(SavedPlaces.query(activity, slot))
                 }, {
                     editPlace(activity, slot, nameRes, pickContact) { again() }
                 })
             } else {
-                chip("$label +", { editPlace(activity, slot, nameRes, pickContact) { again() } })
+                chip(icon, "$label +", { editPlace(activity, slot, nameRes, pickContact) { again() } })
             }
         }
         // Which app opens the route; tap to change it.
-        chip("🧭 " + NavApps.label(activity), { NavApps.choose(activity) { again() } })
+        chip(R.drawable.ic_ln_compass, NavApps.label(activity), { NavApps.choose(activity) { again() } })
         if (!hasCalendar(activity)) {
-            chip("📅 " + activity.getString(R.string.dest_calendar), askCalendar)
+            chip(R.drawable.ic_ln_calendar, activity.getString(R.string.dest_calendar), askCalendar)
         } else {
             val fmt = DateFormat.getTimeInstance(DateFormat.SHORT)
             for (e in upcoming(activity)) {
                 val title = e.title.ifBlank { e.location }.take(22)
-                chip("📅 $title · ${fmt.format(Date(e.begin))}", { navigate(e.location) })
+                chip(R.drawable.ic_ln_calendar, "$title · ${fmt.format(Date(e.begin))}", { navigate(e.location) })
             }
         }
     }

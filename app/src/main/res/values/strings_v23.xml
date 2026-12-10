@@ -42,11 +42,11 @@ Today: %2$d min door to door · usual: %3$d min.</string>
     <string name="arrive_stop">Don\'t tell anyone</string>
     <string name="arrive_no_sms">Without SMS permission the messages app will open with the text ready to send.</string>
     <string name="pax_entry">👥 Passenger mode</string>
-    <string name="pax_title">👥 Passenger mode</string>
+    <string name="pax_title">Passenger mode</string>
     <string name="pax_intro">Your passenger controls Android Auto from their own phone: they type the destination, move through the menus and change the music. The two phones talk directly over Bluetooth, without internet, and you only pair them once.</string>
     <string name="pax_as_passenger">I\'m the passenger</string>
     <string name="pax_as_passenger_d">With the rider connected to the bike, tap Find and choose them. The first time, both screens will show the same code.</string>
-    <string name="pax_search">🔍 Find the bike</string>
+    <string name="pax_search">Find the bike</string>
     <string name="pax_known_riders">Paired with: %1$s</string>
     <string name="pax_as_rider">I\'m the rider</string>
     <string name="pax_pairing_now">Visible as «%1$s». Ask your passenger to open Passenger mode on their phone and tap Find the bike.</string>
@@ -55,7 +55,7 @@ Today: %2$d min door to door · usual: %3$d min.</string>
     <string name="pax_none_paired">No passengers paired yet.</string>
     <string name="pax_visible_when_riding">When you connect to the bike, your phone becomes visible to your paired passengers (and only to them).</string>
     <string name="pax_stop_pairing">Stop pairing</string>
-    <string name="pax_pair_new">➕ Pair a passenger\'s phone</string>
+    <string name="pax_pair_new">Pair a passenger\'s phone</string>
     <string name="pax_forget">Forget %1$s</string>
     <string name="pax_forget_confirm">Forget %1$s? They will have to pair again.</string>
     <string name="pax_forget_yes">Forget</string>

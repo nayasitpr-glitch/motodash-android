@@ -42,11 +42,11 @@
     <string name="arrive_stop">ไม่ต้องบอกใคร</string>
     <string name="arrive_no_sms">ถ้าไม่อนุญาต SMS แอปข้อความจะเปิดพร้อมข้อความที่พร้อมส่ง</string>
     <string name="pax_entry">👥 โหมดคนซ้อน</string>
-    <string name="pax_title">👥 โหมดคนซ้อน</string>
+    <string name="pax_title">โหมดคนซ้อน</string>
     <string name="pax_intro">คนซ้อนคุม Android Auto จากมือถือของเขาเอง: พิมพ์ปลายทาง เลื่อนเมนู และเปลี่ยนเพลง มือถือสองเครื่องคุยกันตรงผ่าน Bluetooth ไม่ต้องใช้อินเทอร์เน็ต และจับคู่แค่ครั้งเดียว</string>
     <string name="pax_as_passenger">ฉันเป็นคนซ้อน</string>
     <string name="pax_as_passenger_d">เมื่อคนขี่ต่อรถอยู่ แตะค้นหาแล้วเลือกเขา ครั้งแรกทั้งสองจอจะขึ้นรหัสเดียวกัน</string>
-    <string name="pax_search">🔍 หารถ</string>
+    <string name="pax_search">หารถ</string>
     <string name="pax_known_riders">จับคู่กับ: %1$s</string>
     <string name="pax_as_rider">ฉันเป็นคนขี่</string>
     <string name="pax_pairing_now">มองเห็นในชื่อ “%1$s” ให้คนซ้อนเปิดโหมดคนซ้อนบนมือถือของเขาแล้วแตะหารถ</string>
@@ -55,7 +55,7 @@
     <string name="pax_none_paired">ยังไม่มีคนซ้อนที่จับคู่ไว้</string>
     <string name="pax_visible_when_riding">เมื่อต่อรถ มือถือของคุณจะมองเห็นได้โดยคนซ้อนที่จับคู่ไว้ (และเฉพาะพวกเขาเท่านั้น)</string>
     <string name="pax_stop_pairing">หยุดจับคู่</string>
-    <string name="pax_pair_new">➕ จับคู่มือถือคนซ้อน</string>
+    <string name="pax_pair_new">จับคู่มือถือคนซ้อน</string>
     <string name="pax_forget">ลืม %1$s</string>
     <string name="pax_forget_confirm">ลืม %1$s? ต้องจับคู่ใหม่อีกครั้ง</string>
     <string name="pax_forget_yes">ลืม</string>
