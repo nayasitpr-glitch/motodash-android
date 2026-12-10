@@ -51,14 +51,23 @@ jobs:
 
       - name: Find or create the D1 database
         if: steps.check.outputs.skip != '1'
+        # Cloudflare's API directly: `wrangler d1 list --json` can print a banner before the JSON.
         run: |
-          find_id() { npx wrangler d1 list --json 2>/dev/null | jq -r --arg n "$DB_NAME" '.[] | select(.name==$n) | .uuid' | head -1; }
-          ID="$(find_id)"
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          cf_ok() {  # $1 = response file; prints Cloudflare's errors and fails when not success
+            jq -e '.success == true' "$1" > /dev/null 2>&1 && return 0
+            jq -r '.errors[]? | "::error::Cloudflare \(.code): \(.message)"' "$1" 2>/dev/null || echo "::error::Unexpected answer from Cloudflare: $(head -c 300 "$1")"
+            return 1
+          }
+          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API?name=$DB_NAME" > list.json
+          cf_ok list.json
+          ID="$(jq -r --arg n "$DB_NAME" '.result[]? | select(.name==$n) | .uuid' list.json | head -1)"
           if [ -z "$ID" ]; then
-            npx wrangler d1 create "$DB_NAME" > create.log 2>&1 || { sed 's/^/::error::/' create.log | head -5; exit 1; }
-            ID="$(find_id)"
+            curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' -d "{\"name\":\"$DB_NAME\"}" "$API" > create.json
+            cf_ok create.json
+            ID="$(jq -r '.result.uuid' create.json)"
           fi
-          [ -n "$ID" ] || { echo "::error::Could not find or create D1 database $DB_NAME"; exit 1; }
+          [ -n "$ID" ] && [ "$ID" != null ] || { echo "::error::Could not find or create D1 database $DB_NAME"; exit 1; }
           sed -i "s/^database_id = .*/database_id = \"$ID\"/" wrangler.toml
           echo "D1 $DB_NAME = $ID"
 
