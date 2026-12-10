@@ -193,9 +193,9 @@ project's service ([opencfmoto-telemetry](https://github.com/zanderp/opencfmoto-
   emergency services by itself. The detector can be wrong: it is not a certified safety device. The
   contacts and the recordings stay on the phone and are excluded from Android backups.
 - **Traffic lights and road data.** The app downloads traffic-signal positions from OpenStreetMap through
-  the public Overpass service (`overpass-api.de`, with `overpass.kumi.systems` as a fallback), one request
-  per ~5 km map cell you ride through, and caches them on the phone. Offline map areas and nearby speed
-  limits or points of interest use the same service. The requests contain the map area (or a position),
+  the public Overpass service (`ovp.dresel.systems`, with `overpass.private.coffee` as a fallback), one request
+  per ~5 km map cell you ride through, and caches them on the phone. Offline map areas, nearby speed
+  limits, points of interest and the fuel station list use the same service. The requests contain the map area (or a position),
   no ID and no history; Overpass sees them like any website would, including your IP address. The street
   name of each junction shown in *Your traffic lights* is looked up on Nominatim from the junction's
   coordinates (about 1 m precision, only for the few junctions shown, then cached on the phone); the

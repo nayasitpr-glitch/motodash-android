@@ -15,12 +15,33 @@ import kotlin.math.min
  * Phone internet required; results can be cached for the ride.
  */
 object OverpassClient {
-    // MotoDash: the main public instance is often "at capacity" (502); fall back to the second
-    // public instance the traffic-light layer already uses (TrafficLights.OVERPASS).
-    private val ENDPOINTS = listOf(
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
+    /**
+     * MotoDash: public Overpass servers whose usage policy allows apps (OSM wiki, Overpass API →
+     * public instances, read 2026-12-10). dresel.systems: "Free to use, no API key", up to 4
+     * parallel queries per IP, asks for an identifying User-Agent (AppHttp.USER_AGENT); it serves one
+     * region per address, picked from where the query is. private.coffee (formerly
+     * overpass.kumi.systems, which now only answers with an error page): "Feel free to use our
+     * service in any project, there is no rate limit". The main overpass-api.de (FOSSGIS) is left
+     * out: its policy discourages apps and it was answering "at capacity" (502).
+     */
+    fun endpointsFor(lat: Double, lon: Double): List<String> = listOf(
+        "https://ovp.dresel.systems/" + dreselRegion(lat, lon) + "/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
     )
+
+    /** dresel.systems' path for the region that holds (lat, lon); rough boxes are enough here. */
+    internal fun dreselRegion(lat: Double, lon: Double): String = when {
+        lon >= -170 && lon < -30 -> when {
+            lat >= 15 -> "api-na"
+            lat >= 7 && lon < -77 -> "api-ca"
+            else -> "api-sa"
+        }
+        lat < -10 && lon >= 110 -> "api-oc"
+        lat >= 35 && lon >= -30 && lon < 45 -> "api"          // Europe
+        lon >= -30 && lon < 52 && lat < 37 -> "api-af"
+        lat >= 35 && lon >= 45 && lon < 60 -> "api"           // Caucasus / western Russia: Europe extract
+        else -> "api-as"
+    }
 
     data class SpeedLimit(val kmh: Int?, val label: String)
 
@@ -109,7 +130,7 @@ object OverpassClient {
             );
             out center ${maxResults * 2};
         """.trimIndent()
-        val els = post(q).optJSONArray("elements") ?: return emptyList()
+        val els = post(q, lat, lon).optJSONArray("elements") ?: return emptyList()
         val scored = ArrayList<Pair<MapPlace, Double>>(els.length())
         for (i in 0 until els.length()) {
             val o = els.getJSONObject(i)
@@ -168,7 +189,7 @@ object OverpassClient {
             way(around:$radiusM,$lat,$lon)["maxspeed"];
             out tags center 1;
         """.trimIndent()
-        val els = post(q).optJSONArray("elements")
+        val els = post(q, lat, lon).optJSONArray("elements")
         val result = if (els == null || els.length() == 0) {
             SpeedLimit(null, "—")
         } else {
@@ -207,7 +228,7 @@ object OverpassClient {
             );
             out body $maxResults;
         """.trimIndent()
-        val els = post(q).optJSONArray("elements") ?: return emptyList()
+        val els = post(q, (south + north) / 2, (west + east) / 2).optJSONArray("elements") ?: return emptyList()
         return buildList {
             for (i in 0 until els.length()) {
                 val o = els.getJSONObject(i)
@@ -257,19 +278,23 @@ object OverpassClient {
         return points.filterIndexed { i, _ -> i % step == 0 || i == points.lastIndex }
     }
 
-    private fun post(query: String): JSONObject {
+    private fun post(query: String, lat: Double, lon: Double): JSONObject {
         val body = "data=" + AppHttp.encode(query)
         var last: Exception? = null
-        for (url in ENDPOINTS) {
-            val host = url.substringAfter("://").substringBefore('/')
-            // Overpass fair-use: keep the request rate modest from a single client.
-            AppHttp.throttle(host, 1_000)
-            try {
-                // A busy or broken instance can answer 200 with an HTML error page: that fails to parse too.
-                return JSONObject(AppHttp.postForm(url, body))
-            } catch (e: Exception) {
-                LogBus.log("[OVERPASS] $host failed: ${e.message?.take(120)}")
-                last = e
+        // MotoDash: busy servers ask clients to retry with a growing wait, so one more round after 2 s.
+        for (round in 0 until 2) {
+            if (round > 0) Thread.sleep(2_000)
+            for (url in endpointsFor(lat, lon)) {
+                val host = url.substringAfter("://").substringBefore('/')
+                // Overpass fair-use: keep the request rate modest from a single client.
+                AppHttp.throttle(host, 1_000)
+                try {
+                    // A busy or broken instance can answer 200 with an HTML error page: that fails to parse too.
+                    return JSONObject(AppHttp.postForm(url, body))
+                } catch (e: Exception) {
+                    LogBus.log("[OVERPASS] $host failed: ${e.message?.take(120)}")
+                    last = e
+                }
             }
         }
         throw last ?: java.io.IOException("Overpass unavailable")

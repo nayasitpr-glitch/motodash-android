@@ -34,7 +34,6 @@ object OfflineRoadGraph {
     private const val MAGIC = 0x4F43524F // 'OCRO'
     private const val VERSION = 1
     private const val DIR = "offline_routing"
-    private const val OVERPASS = "https://overpass-api.de/api/interpreter"
     private const val MAX_ROADS_BYTES = 64 * 1024 * 1024 // road JSON can be large for a big area
     private const val SNAP_MAX_M = 3_000.0              // give up if start/dest is off-network
 
@@ -143,11 +142,19 @@ object OfflineRoadGraph {
             >;
             out skel qt;
         """.trimIndent()
-        AppHttp.throttle("overpass-api.de", 1_000)
         val body = "data=" + AppHttp.encode(q)
-        return JSONObject(
-            AppHttp.postForm(OVERPASS, body, readTimeoutMs = 120_000, maxBytes = MAX_ROADS_BYTES),
-        )
+        // MotoDash: the same permitted servers as the rest of the app (OverpassClient.endpointsFor).
+        var last: Exception? = null
+        for (url in OverpassClient.endpointsFor((south + north) / 2, (west + east) / 2)) {
+            AppHttp.throttle(java.net.URI(url).host, 1_000)
+            try {
+                return JSONObject(AppHttp.postForm(url, body, readTimeoutMs = 120_000, maxBytes = MAX_ROADS_BYTES))
+            } catch (e: Exception) {
+                LogBus.log("[ROADS] ${java.net.URI(url).host} failed: ${e.message?.take(120)}")
+                last = e
+            }
+        }
+        throw last ?: IOException("Overpass unavailable")
     }
 
     private class Built(

@@ -162,6 +162,13 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     button), fuel (Try again state when the list can't load, line-icon
     station cards), My dashboard (each section in a panel, outlined chips).
     Four more line icons after Tabler Icons (MIT).
+  * Overpass (OpenStreetMap) servers: every Overpass request (fuel stations,
+    traffic lights, speed limits, points of interest, offline roads) now goes
+    to ovp.dresel.systems (the regional address for where the query is) with
+    overpass.private.coffee as fallback, one more round after 2 s; both say
+    on the OSM wiki that apps may use them. overpass-api.de (policy
+    discourages apps, often "at capacity") and overpass.kumi.systems (now
+    only an error page) are no longer called. PRIVACY.md updated.
 
 ================================================================================
 

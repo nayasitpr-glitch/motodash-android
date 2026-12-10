@@ -89,10 +89,6 @@ object TrafficLights {
 
     private const val CACHE_MAX_AGE_MS = 60L * 24 * 3600_000L
     private const val FAIL_BACKOFF_MS = 30L * 60_000L
-    private val OVERPASS = listOf(
-        "https://overpass-api.de/api/interpreter",
-        "https://overpass.kumi.systems/api/interpreter",
-    )
 
     private fun readCell(f: File): List<DoubleArray>? {
         if (!f.isFile || System.currentTimeMillis() - f.lastModified() >= CACHE_MAX_AGE_MS) return null
@@ -132,8 +128,10 @@ object TrafficLights {
                     String.format(Locale.ROOT, "node[\"highway\"=\"traffic_signals\"](%.4f,%.4f,%.4f,%.4f);", sLat, w, sLat + CELL_DEG, w + CELL_DEG)
                 }
                 val q = "[out:json][timeout:40];($parts);out skel;"
+                // MotoDash: the same permitted servers as the rest of the app (OverpassClient.endpointsFor).
+                val (y0, x0) = missing.first().split('_').map { it.toInt() }
                 var body: String? = null
-                for (url in OVERPASS) {
+                for (url in OverpassClient.endpointsFor((y0 + 0.5) * CELL_DEG, (x0 + 0.5) * CELL_DEG)) {
                     try {
                         AppHttp.throttle(java.net.URI(url).host, 1_000)
                         body = AppHttp.postForm(url, "data=" + AppHttp.encode(q), connectTimeoutMs = 10_000, readTimeoutMs = 45_000)

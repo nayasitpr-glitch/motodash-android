@@ -141,6 +141,7 @@ jobs:
           --tests 'dev.zanderp.opencfmoto.FindBikeTest'
           --tests 'dev.zanderp.opencfmoto.BatteryAlertTest'
           --tests 'dev.zanderp.opencfmoto.DashPackCatalogTest'
+          --tests 'dev.zanderp.opencfmoto.OverpassServersTest'
           --tests 'dev.zanderp.opencfmoto.DashPackTest'
           --tests 'dev.zanderp.opencfmoto.MapsLinkTest'
 
