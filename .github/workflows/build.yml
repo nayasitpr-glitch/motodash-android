@@ -10,6 +10,8 @@ on:
   push:
     branches: ['**']
     tags: ['v*']
+    # Text-only and website pushes build nothing (root *.md = CHANGELOG, PRIVACY, README; site/ is published by pages.yml).
+    paths-ignore: ['*.md', 'docs/**', 'site/**']
 
 permissions:
   contents: write
@@ -24,6 +26,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+        with:
+          # No workflow pushes to the repository: the token is not left in .git/config for later steps to read.
+          persist-credentials: false
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -159,7 +164,7 @@ jobs:
 
       - name: Create release
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ github.ref_name }}
           name: MotoDash ${{ github.ref_name }}
