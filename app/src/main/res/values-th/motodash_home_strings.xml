@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: first-run setup, bike-screen choice and the Home connection card. -->
+<resources>
+    <string name="cm_screen_label">จอรถ</string>
+    <string name="cm_mydash">หน้าปัดของฉัน</string>
+    <string name="cm_mydash_sub">ความเร็ว รอบ แบต ใช้แค่ Wi-Fi รถ</string>
+    <string name="cm_aa">Android Auto</string>
+    <string name="cm_aa_sub">แผนที่ เพลง · ต้องมีแอป Android Auto และเปิดบลูทูธมือถือ (ไม่ต้องจับคู่กับรถ)</string>
+    <string name="cm_mirror">สะท้อนจอมือถือ</string>
+    <string name="cm_mirror_sub">เห็นจอมือถือบนจอรถ · ต้องกดอนุญาตบันทึกหน้าจอทุกครั้ง</string>
+    <string name="cm_recommended">แนะนำ</string>
+    <string name="cm_pick_title">จอรถจะแสดงอะไร</string>
+    <string name="cm_pick_hint">เปลี่ยนทีหลังได้ที่หน้าแรก</string>
+    <string name="cm_busy">หยุดเชื่อมต่อก่อนแล้วค่อยเปลี่ยน</string>
+    <string name="cs_step_aa">เปิด Android Auto</string>
+    <string name="cs_step_wifi">ต่อ Wi-Fi รถ</string>
+    <string name="cs_step_dash">เชื่อมกับหน้าปัด</string>
+    <string name="cs_step_show">ขึ้นภาพบนจอรถ</string>
+    <string name="main_retry">ลองใหม่</string>
+    <string name="hint_ready_saved">ติดเครื่องรถแล้วกดเชื่อมต่อ</string>
+    <string name="hint_waiting">ติดเครื่องรถแล้วรอให้จอหน้าปัดขึ้น แอปจะต่อให้เอง</string>
+    <string name="tile_walk">เดินไปที่รถ</string>
+    <string name="tile_walk_none">จำจุดจอดให้ตอนเลิกเชื่อมต่อ</string>
+    <string name="wl_step">ตั้งค่าครั้งแรก · %1$d จาก %2$d</string>
+    <string name="wl_title1">ยินดีต้อนรับสู่ MotoDash</string>
+    <string name="wl_body1">MotoDash แสดงหน้าปัดบนจอรถมอเตอร์ไซค์ของคุณ อนุญาตสิ่งเหล่านี้เพื่อให้แอปหารถเจอและทำงานต่อระหว่างขี่</string>
+    <string name="wl_perm_location">ตำแหน่ง: หา Wi-Fi ของรถ และวัดความเร็วจาก GPS</string>
+    <string name="wl_perm_camera">กล้อง: สแกน QR บนหน้าปัด</string>
+    <string name="wl_perm_notif">การแจ้งเตือน: ให้แอปทำงานต่อระหว่างขี่</string>
+    <string name="wl_perm_nearby">อุปกรณ์ใกล้เคียง: เข้าถึงหน้าปัดรถ</string>
+    <string name="wl_allow">อนุญาต</string>
+    <string name="wl_all_set">อนุญาตครบแล้ว</string>
+    <string name="wl_next">ถัดไป</string>
+    <string name="wl_back">ย้อนกลับ</string>
+    <string name="wl_title3">เพิ่มรถของคุณ</string>
+    <string name="wl_body3">ติดเครื่องรถ รอให้จอหน้าปัดขึ้น QR แล้วกดสแกน แอปจะต่อ Wi-Fi ของรถให้เอง</string>
+    <string name="wl_scan">สแกน QR หน้าปัด</string>
+    <string name="wl_later">ทำทีหลัง</string>
+    <string name="wl_have_bike">มีรถที่บันทึกไว้แล้ว: %1$s</string>
+    <string name="wl_done">เสร็จ</string>
+    <string name="wl_advanced">ตั้งค่าขั้นสูงอยู่ที่แท็บรถ → ตั้งค่า</string>
+</resources>

@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- MotoDash 10.1 "instrument" home: four pages (Home / Rides / Routes / Bike) switched by the bottom
-     tabs, rows instead of emoji tiles, the live dash preview on Home, Connect pinned above the tabs
-     (Home only). Every id the code uses is kept; rows are filled in by MainActivity.buildRow(). -->
+     tabs, rows instead of emoji tiles, the live dash preview on Home. MotoDash home redesign: Connect
+     lives in the connection card at the top of Home, shortcuts are a 2×2 grid. Every id the code uses
+     is kept; rows are filled in by MainActivity.buildRow(), tiles by buildTile(). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -105,115 +106,122 @@
                         android:contentDescription="@null" />
                 </FrameLayout>
 
+                <!-- MotoDash: the connection card. Status in plain words, what the bike screen will show
+                     (tap to change), the steps while connecting, and Connect / Stop / Try again. -->
                 <LinearLayout
+                    android:id="@+id/conn_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="4dp">
-
-                    <ImageView
-                        android:id="@+id/status_icon"
-                        android:layout_width="10dp"
-                        android:layout_height="10dp"
-                        android:contentDescription="@string/main_connection_status"
-                        android:src="@drawable/ic_status_dot" />
-
-                    <TextView
-                        android:id="@+id/status_view"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_weight="1"
-                        android:text="@string/main_ready"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp" />
-
-                    <ProgressBar
-                        android:id="@+id/status_progress"
-                        style="?android:attr/progressBarStyleSmall"
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:indeterminateTint="@color/brand_gold"
-                        android:visibility="gone" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/bike_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="22dp"
-                    android:layout_marginTop="1dp"
-                    android:text="@string/main_no_bike_paired_yet"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
-
-                <!-- The dash: live preview of the chosen My dash style (added in code while Home is on screen). -->
-                <LinearLayout
-                    android:id="@+id/dash_card"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:background="@drawable/bg_panel"
                     android:orientation="vertical"
-                    android:padding="12dp">
-
+                    android:padding="14dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingStart="4dp"
-                        android:paddingEnd="4dp"
-                        android:paddingBottom="8dp">
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/status_icon"
+                            android:layout_width="10dp"
+                            android:layout_height="10dp"
+                            android:contentDescription="@string/main_connection_status"
+                            android:src="@drawable/ic_status_dot" />
 
                         <TextView
+                            android:id="@+id/status_view"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
                             android:layout_weight="1"
-                            android:text="@string/home_dash_label"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp" />
+                            android:text="@string/main_ready"
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp" />
 
-                        <TextView
-                            android:id="@+id/dash_style_name"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/brand_gold"
-                            android:textSize="13sp" />
+                        <ProgressBar
+                            android:id="@+id/status_progress"
+                            style="?android:attr/progressBarStyleSmall"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:indeterminateTint="@color/brand_gold"
+                            android:visibility="gone" />
                     </LinearLayout>
 
-                    <FrameLayout
-                        android:id="@+id/dash_preview_box"
+                    <TextView
+                        android:id="@+id/bike_view"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_dash_preview" />
-
+                        android:layout_marginStart="18dp"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/main_no_bike_paired_yet"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
                     <LinearLayout
+                        android:id="@+id/conn_mode_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/bg_conn_mode_row"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/cm_screen_label"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/conn_mode_value"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:ellipsize="end"
+                            android:gravity="end"
+                            android:maxLines="1"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginStart="6dp"
+                            android:alpha="0.6"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_ln_chevron"
+                            app:tint="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <!-- Filled by MainActivity.renderConnSteps() while connecting. -->
+                    <LinearLayout
+                        android:id="@+id/conn_steps"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:paddingStart="4dp"
+                        android:visibility="gone" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_dash_style"
-                            style="@style/Widget.OpenCfMoto.Segment"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="5dp"
-                            android:layout_weight="1"
-                            android:text="@string/home_dash_style" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_dash_view"
-                            style="@style/Widget.OpenCfMoto.Segment"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="5dp"
-                            android:layout_weight="1"
-                            android:text="@string/home_dash_view" />
-                    </LinearLayout>
+                    <!-- Connect becomes Stop while linking or projecting, Try again after an error. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_connect"
+                        style="@style/Widget.OpenCfMoto.Button.Connect"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:letterSpacing="0"
+                        android:minHeight="56dp"
+                        android:text="@string/main_connect"
+                        android:textAllCaps="false"
+                        android:textSize="16sp" />
                 </LinearLayout>
 
                 <!-- Today: km, top speed (live speed while projecting), dash clock. -->
@@ -581,7 +589,112 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout style="@style/TabGroup">
+                <!-- MotoDash: shortcuts as a 2×2 grid (filled by MainActivity.buildTile()). -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/tile_fuel"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/tile_walk"
+                        style="@style/HomeGridTile" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginHorizontal="-5dp"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/tile_live"
+                        style="@style/HomeGridTile" />
+
+                    <LinearLayout
+                        android:id="@+id/tile_maint"
+                        style="@style/HomeGridTile" />
+                </LinearLayout>
+
+                <!-- The dash: live preview of the chosen My dash style (added in code while Home is on screen). -->
+                <LinearLayout
+                    android:id="@+id/dash_card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="12dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingBottom="8dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/home_dash_label"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/dash_style_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/brand_gold"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+
+                    <FrameLayout
+                        android:id="@+id/dash_preview_box"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_dash_preview" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_dash_style"
+                            style="@style/Widget.OpenCfMoto.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1"
+                            android:text="@string/home_dash_style" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_dash_view"
+                            style="@style/Widget.OpenCfMoto.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="1"
+                            android:text="@string/home_dash_view" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- The old fuel / maintenance rows, now the tiles above (kept hidden for code refs). -->
+                <LinearLayout
+                    style="@style/TabGroup"
+                    android:visibility="gone">
 
                     <LinearLayout android:id="@+id/btn_fuel" style="@style/TabRow" />
                     <LinearLayout android:id="@+id/btn_maint" style="@style/TabRow" />
@@ -817,21 +930,6 @@
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
     </FrameLayout>
-
-    <!-- Connect becomes Disconnect while linking or projecting. Home tab only. -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_connect"
-        style="@style/Widget.OpenCfMoto.Button.Connect"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        android:letterSpacing="0"
-        android:minHeight="56dp"
-        android:text="@string/main_connect"
-        android:textAllCaps="false"
-        android:textSize="16sp" />
 
     <View
         android:layout_width="match_parent"

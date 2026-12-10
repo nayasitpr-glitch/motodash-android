@@ -42,8 +42,14 @@ object DependencyPrompt {
         OPEN_SETUP,
     }
 
-    fun audit(ctx: android.content.Context, forScan: Boolean = false): List<Issue> = buildList {
-        if (!SetupHelper.isAndroidAutoInstalled(ctx)) {
+    // MotoDash: Android Auto / Play services are only required when Connect starts Android Auto
+    // (the "Bike screen" choice); My dashboard and Mirror work without them.
+    fun audit(
+        ctx: android.content.Context,
+        forScan: Boolean = false,
+        needsAa: Boolean = ConnectMode.needsAndroidAuto(ctx),
+    ): List<Issue> = buildList {
+        if (needsAa && !SetupHelper.isAndroidAutoInstalled(ctx)) {
             add(
                 Issue(
                     id = "aa",
@@ -54,7 +60,7 @@ object DependencyPrompt {
                 ),
             )
         }
-        if (!SetupHelper.isPlayServicesPresent(ctx)) {
+        if (needsAa && !SetupHelper.isPlayServicesPresent(ctx)) {
             add(
                 Issue(
                     id = "gms",

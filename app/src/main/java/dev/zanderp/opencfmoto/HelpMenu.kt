@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Part of RideScreen AA (fork of OpenCfMoto). Free software under the GNU AGPL v3 or later.
+// MotoDash: What's new / telemetry notice no longer pop up on launch (see below).
 package dev.zanderp.opencfmoto
 
 import android.app.Activity
@@ -59,19 +60,12 @@ object WhatsNew {
     private const val PREFS = "whats_new"
     private const val KEY_SEEN = "seen"
 
-    /** True when the sheet was shown (so other one-time notices can wait for the next launch). */
-    fun maybeShow(activity: Activity): Boolean {
-        val p = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val seen = p.getString(KEY_SEEN, null)
-        if (seen == RELEASE) return false
-        val freshInstall = try {
-            val info = activity.packageManager.getPackageInfo(activity.packageName, 0)
-            info.firstInstallTime == info.lastUpdateTime
-        } catch (_: Exception) { false }
-        p.edit().putString(KEY_SEEN, RELEASE).apply()
-        if (!freshInstall) show(activity)
-        return !freshInstall
-    }
+    /**
+     * MotoDash: these are RideScreen AA's release notes (v2.3), not ours (ours are on GitHub
+     * Releases), so the sheet no longer pops up on launch; it is still under Help. Returns false.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun maybeShow(activity: Activity): Boolean = false
 
     fun show(activity: Activity) {
         if (activity.isFinishing || activity.isDestroyed) return
@@ -92,6 +86,8 @@ object TelemetryNotice {
     private const val KEY = "telemetry_notice_seen"
 
     fun maybeShow(activity: Activity) {
+        // MotoDash: builds without a telemetry server send no reports, so there is nothing to announce.
+        if (!AnonymousTelemetry.enabledInBuild) return
         val p = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         if (p.getBoolean(KEY, false) || activity.isFinishing || activity.isDestroyed) return
         p.edit().putBoolean(KEY, true).apply()

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: first-run setup, bike-screen choice and the Home connection card. -->
+<resources>
+    <string name="cm_screen_label">Bike screen</string>
+    <string name="cm_mydash">My dashboard</string>
+    <string name="cm_mydash_sub">Speed, revs, battery. Uses only the bike\'s Wi-Fi</string>
+    <string name="cm_aa">Android Auto</string>
+    <string name="cm_aa_sub">Maps and music. Needs the Android Auto app and the phone\'s Bluetooth on (no pairing with the bike)</string>
+    <string name="cm_mirror">Mirror the phone</string>
+    <string name="cm_mirror_sub">Your phone\'s screen on the bike. Asks to allow screen recording each time</string>
+    <string name="cm_recommended">Recommended</string>
+    <string name="cm_pick_title">What should the bike screen show?</string>
+    <string name="cm_pick_hint">You can change this later on Home</string>
+    <string name="cm_busy">Stop the connection first, then change it</string>
+    <string name="cs_step_aa">Start Android Auto</string>
+    <string name="cs_step_wifi">Join the bike\'s Wi-Fi</string>
+    <string name="cs_step_dash">Link to the dash</string>
+    <string name="cs_step_show">Show it on the bike screen</string>
+    <string name="main_retry">Try again</string>
+    <string name="hint_ready_saved">Turn the bike on, then tap Connect</string>
+    <string name="hint_waiting">Turn the bike on and wait for the dash. The app connects by itself</string>
+    <string name="tile_walk">Walk to the bike</string>
+    <string name="tile_walk_none">Saved when you disconnect</string>
+    <string name="wl_step">First setup · %1$d of %2$d</string>
+    <string name="wl_title1">Welcome to MotoDash</string>
+    <string name="wl_body1">MotoDash puts a dash on your motorcycle\'s screen. Allow these so it can find the bike and keep running while you ride.</string>
+    <string name="wl_perm_location">Location: find the bike\'s Wi-Fi, speed from GPS</string>
+    <string name="wl_perm_camera">Camera: scan the QR on the dash</string>
+    <string name="wl_perm_notif">Notifications: keep running while you ride</string>
+    <string name="wl_perm_nearby">Nearby devices: reach the bike\'s dash</string>
+    <string name="wl_allow">Allow</string>
+    <string name="wl_all_set">All allowed</string>
+    <string name="wl_next">Next</string>
+    <string name="wl_back">Back</string>
+    <string name="wl_title3">Add your bike</string>
+    <string name="wl_body3">Turn the bike on and wait for the QR code on the dash, then scan it. The app joins the bike\'s Wi-Fi by itself.</string>
+    <string name="wl_scan">Scan the dash QR</string>
+    <string name="wl_later">Later</string>
+    <string name="wl_have_bike">Saved bike: %1$s</string>
+    <string name="wl_done">Done</string>
+    <string name="wl_advanced">Advanced settings: Bike tab → Settings</string>
+</resources>

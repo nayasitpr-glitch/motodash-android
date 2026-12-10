@@ -69,4 +69,19 @@
         <item name="android:textSize">22sp</item>
         <item name="autoSizeMaxTextSize">22sp</item>
     </style>
+
+    <!-- MotoDash home redesign: one shortcut in Home's 2×2 grid (filled by MainActivity.buildTile). -->
+    <style name="HomeGridTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginHorizontal">5dp</item>
+        <item name="android:minHeight">92dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:background">@drawable/bg_panel</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>

@@ -6,7 +6,7 @@
     <string name="trips_logging_enable">เปิด</string>
     <string name="trips_logging_enabled">เปิดการบันทึกทริปแล้ว — ทริปถัดไปจะถูกบันทึก</string>
     <string name="conn_detail_need_nearby">อนุญาตอุปกรณ์ใกล้เคียง — Android Auto ต้องใช้เพื่อเริ่มบนหน้าปัด</string>
-    <string name="conn_detail_need_bt_on">เปิด Bluetooth — Android Auto ต้องใช้เพื่อเริ่มบนหน้าปัด</string>
+    <string name="conn_detail_need_bt_on">เปิดบลูทูธของมือถือ (ไม่ต้องจับคู่กับรถ) Android Auto ใช้เพื่อเริ่มบนจอรถ</string>
     <string name="conn_detail_wifi_off">Wi‑Fi ของมือถือปิดอยู่ — เปิดก่อนเชื่อมต่อ</string>
     <string name="conn_detail_bike_wifi_not_found">หา Wi‑Fi ของรถไม่เจอ: เปิดรถ แล้วให้หน้าปัดอยู่ที่หน้าสะท้อนจอ (หน้าที่ 3 บน 125X) จากนั้นกดเชื่อมต่อ</string>
     <string name="wifi_picker_hint">ถ้า Android ถามว่าจะต่อ %1$s ไหม ให้กดเชื่อมต่อ: นั่นคือ Wi‑Fi ของรถคุณ</string>

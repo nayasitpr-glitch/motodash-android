@@ -519,7 +519,7 @@
     <string name="conn_detail_aa_dropped">Android Auto ต่อเข้ามาแล้วหลุด Wi-Fi ของรถยังต่ออยู่ — กดเชื่อมต่ออีกครั้ง และปล่อยแถบเชื่อมต่อของ Android Auto ไว้ (SoftAP/สะท้อนจอใช้เช็กได้ว่ายังต่อรถอยู่)</string>
     <string name="main_aa_need_nearby_title">ต้องอนุญาตอุปกรณ์ใกล้เคียง</string>
     <string name="main_aa_need_nearby_message">การเชื่อมต่อ Android Auto ต้องใช้สิทธิ์อุปกรณ์ใกล้เคียง (Bluetooth) เพื่อเริ่มส่งภาพไร้สาย อนุญาตสิทธิ์ เปิด Bluetooth แล้วกดเชื่อมต่ออีกครั้ง\n\nสะท้อนจอและแผนที่ไม่ต้องใช้สิทธิ์นี้</string>
-    <string name="main_aa_need_bt_on_message">เปิด Bluetooth แล้วกดเชื่อมต่ออีกครั้ง Android Auto รุ่นใหม่ใช้ Bluetooth เริ่มการส่งภาพไร้สาย\n\nสะท้อนจอและแผนที่ไม่ต้องใช้</string>
+    <string name="main_aa_need_bt_on_message">เปิดบลูทูธของมือถือแล้วกดเชื่อมต่ออีกครั้ง ไม่ต้องจับคู่มือถือกับรถ Android Auto รุ่นใหม่ใช้บลูทูธของมือถือตอนเริ่มส่งภาพขึ้นจอรถ\n\nหน้าปัดของฉันและสะท้อนจอไม่ต้องใช้</string>
     <string name="main_aa_need_nearby_settings">เปิดการตั้งค่า</string>
     <string name="conn_detail_wifi_picker">กดยืนยันหน้าต่างเลือก Wi‑Fi / อุปกรณ์ของมือถือ (อย่าเปิดค้างไว้) แล้วกดเชื่อมต่อใหม่</string>
     <string name="conn_detail_easyconn_offline">Wi‑Fi ของรถต่ออยู่ แต่ EasyConn ไม่ตอบ — เปิดหน้า QR จับคู่บนหน้าปัดค้างไว้</string>

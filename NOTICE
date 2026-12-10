@@ -136,6 +136,17 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     Cloudflare account, with a Node test against the real schema. The app reads
     its address from LIVE_URL (app/build.gradle.kts, build.yml) instead of
     TELEMETRY_URL, which stays empty; without it the live-share tile is hidden.
+  * Home and first-run redesign: WelcomeActivity (3 steps: permissions incl.
+    Nearby devices, what the bike screen shows, add the bike) replaces opening
+    the long Setup screen on first launch; ConnectMode (My dashboard / Android
+    Auto / Mirror, one choice kept with MyDashPrefs.dashOnConnect) with a "Bike
+    screen" row on Home; the connect button, a step list while connecting and
+    the error with "Try again" live in one connection card; a 2x2 shortcut grid
+    (fuel, walk to the bike, share live, maintenance). DependencyPrompt asks for
+    Android Auto / Play services only in Android Auto mode. Bluetooth wording
+    says it is the phone's Bluetooth, only for Android Auto, with no pairing.
+    RideScreen AA's own "What's new" sheet and the telemetry notice (no
+    telemetry server in our builds) no longer pop up on launch.
 
 ================================================================================
 

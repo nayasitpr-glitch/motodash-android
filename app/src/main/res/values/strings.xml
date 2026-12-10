@@ -527,7 +527,7 @@
     <string name="dash_cancel">Cancel</string>
 
     <!-- Connection phases (Main status line) -->
-    <string name="conn_ready">Ready</string>
+    <string name="conn_ready">Not connected</string>
     <string name="conn_starting_aa">Starting Android Auto…</string>
     <string name="conn_aa_video_live">Android Auto live — joining bike…</string>
     <string name="conn_joining_wifi">Connecting to bike Wi-Fi…</string>
@@ -537,7 +537,7 @@
     <string name="conn_reconnecting">Link dropped — reconnecting…</string>
     <string name="conn_waiting_for_bike">Bike out of range — waiting…</string>
     <string name="conn_stopped">Stopped</string>
-    <string name="conn_error">Error — see logs</string>
+    <string name="conn_error">Couldn\'t connect</string>
     <string name="conn_detail_connect_failed">Connect failed — see Logs / Share Logs</string>
     <string name="conn_detail_auto_connect_failed">Auto-connect failed — see Logs</string>
     <string name="conn_detail_need_bluetooth">Grant Nearby devices / Bluetooth, then tap Connect again</string>
@@ -545,7 +545,7 @@
     <string name="conn_detail_aa_dropped">Android Auto attached then dropped. Bike Wi-Fi is up — tap Connect again and leave the Android Auto connect banner. SoftAP/Mirror still prove the bike link.</string>
     <string name="main_aa_need_nearby_title">Nearby devices required</string>
     <string name="main_aa_need_nearby_message">Android Auto Connect needs Nearby devices (Bluetooth) so the phone can start wireless projection. Grant Nearby, turn Bluetooth on, then tap Connect again.\n\nMirror and Map do not need this.</string>
-    <string name="main_aa_need_bt_on_message">Turn Bluetooth on, then tap Connect again. Android Auto Connect uses Bluetooth to start wireless projection on newer Android Auto builds.\n\nMirror and Map do not need this.</string>
+    <string name="main_aa_need_bt_on_message">Turn on the phone\'s Bluetooth, then tap Connect again. You don\'t need to pair the phone with the bike: newer Android Auto versions use the phone\'s Bluetooth to start on the dash.\n\nMy dashboard and Mirror don\'t need it.</string>
     <string name="main_aa_need_nearby_settings">Open settings</string>
     <string name="conn_detail_wifi_picker">Approve the phone\'s Wi‑Fi / device picker (don\'t leave it open), then Connect again</string>
     <string name="conn_detail_easyconn_offline">Bike Wi‑Fi is up but EasyConn is offline — keep the pairing QR open on the dash</string>

@@ -117,7 +117,9 @@ class MyDashActivity : AppCompatActivity() {
         section(col, R.string.mydash_connect_section)
         autoBtn = chip("") {
             val on = !(MyDashPrefs.dashOnConnect(this) && AppSettings.autoConnect(this))
-            MyDashPrefs.setDashOnConnect(this, on)
+            // MotoDash home redesign: on = the bike screen shows My dashboard (ConnectMode) and the
+            // app connects by itself; off only stops connecting by itself (keeps the bike screen choice).
+            if (on) ConnectMode.set(this, ConnectMode.Mode.MY_DASH) else AppSettings.setAutoConnect(this, false)
             if (on) {
                 AppSettings.setAutoConnect(this, true)
                 BikeWaitStarter.startLongWait(this, "auto-connect switched on")

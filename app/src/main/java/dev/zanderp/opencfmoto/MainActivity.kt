@@ -61,6 +61,16 @@ class MainActivity : AppCompatActivity() {
     /** Guards the VPN kill-switch prompt so it shows once per error, not every redraw. */
     private var vpnPromptShown = false
 
+    // MotoDash: first-run setup (3 steps). "Scan now" at its end runs Connect, which scans the QR.
+    private val welcomeLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        renderConnectMode()
+        renderStatus(ConnectionState.phase, ConnectionState.detail)
+        if (result.data?.getBooleanExtra(WelcomeActivity.EXTRA_SCAN, false) == true) connectBtn.performClick()
+        else maybeAutoConnect()
+    }
+
     private val scanLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -183,6 +193,12 @@ class MainActivity : AppCompatActivity() {
     /** Start the Android Auto → bike projection for [qr]. Shared by the one-tap Connect reconnect
      *  and a fresh scan, so both paths behave identically. */
     private fun startAaFlow(qr: QrData) {
+        // MotoDash: "Bike screen" = Mirror → the screen-mirror path (asks for screen-capture consent).
+        if (ConnectMode.get(this) == ConnectMode.Mode.MIRROR && !GpxSession.active) {
+            log("→ Connect: mirror the phone (bike screen choice)")
+            onMirrorPressed()
+            return
+        }
         // Fork: every connect path (button, widget, Bluetooth trigger, auto-connect on launch, bike
         // switched back on after BikeWatchService) lands here — open My dashboard if the rider chose it.
         if (MyDashPrefs.dashOnConnect(this) && !GpxSession.active) {
@@ -1031,7 +1047,7 @@ class MainActivity : AppCompatActivity() {
 
         // First launch: walk the user through the one-time prerequisites.
         try {
-            if (!SetupActivity.hasSeen(this)) SetupActivity.start(this)
+            if (!SetupActivity.hasSeen(this)) welcomeLauncher.launch(Intent(this, WelcomeActivity::class.java))
             else {
                 maybeAutoConnect()
                 if (!maybeAskNearbyUpfront() && !maybeAskXiaomiAutostart() && !WhatsNew.maybeShow(this)) TelemetryNotice.maybeShow(this)
@@ -1519,6 +1535,17 @@ class MainActivity : AppCompatActivity() {
         // Home (parked + riding)
         buildRow(R.id.btn_fuel, R.drawable.ic_ln_fuel, getString(R.string.home_tile_fuel), getString(R.string.home_tile_fuel_osm_sub))
         buildRow(R.id.btn_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
+        buildTile(R.id.tile_fuel, R.drawable.ic_ln_fuel, getString(R.string.home_tile_fuel))
+        buildTile(R.id.tile_walk, R.drawable.ic_ln_walk, getString(R.string.tile_walk))
+        buildTile(R.id.tile_live, R.drawable.ic_ln_pin, getString(R.string.home_tile_live))
+        buildTile(R.id.tile_maint, R.drawable.ic_ln_tool, getString(R.string.home_tile_maint))
+        findViewById<View>(R.id.tile_fuel)?.setOnClickListener { FuelActivity.start(this) }
+        findViewById<View>(R.id.tile_walk)?.setOnClickListener {
+            if (Parking.get(this) != null) FindBikeActivity.start(this)
+            else Toast.makeText(this, R.string.fb_no_spot, Toast.LENGTH_SHORT).show()
+        }
+        findViewById<View>(R.id.tile_maint)?.setOnClickListener { MaintenanceActivity.start(this) }
+        findViewById<View>(R.id.conn_mode_row)?.setOnClickListener { onConnModeRow() }
         buildRow(R.id.btn_park_photo, R.drawable.ic_ln_camera, getString(R.string.home_big_park), getString(R.string.home_big_park_sub))
         buildRow(R.id.btn_trip, R.drawable.ic_ln_flag, getString(R.string.home_big_trip), getString(R.string.home_big_trip_sub))
         buildRow(R.id.btn_hud_view, R.drawable.ic_ln_screen, getString(R.string.hud_dash_view), getString(R.string.home_big_hud_sub))
@@ -1677,6 +1704,98 @@ class MainActivity : AppCompatActivity() {
         placeLiveShare(big = live)
         renderParked()
         renderPkeCard()
+        renderConnectMode()
+        renderWalkTile()
+    }
+
+    // ── MotoDash home redesign: connection card + 2×2 shortcuts ─────────────────────────────────────
+
+    /** "Bike screen: …" row; the dash preview only matters when the bike shows My dashboard. */
+    private fun renderConnectMode() {
+        val mode = ConnectMode.get(this)
+        findViewById<TextView?>(R.id.conn_mode_value)?.setText(mode.title)
+        findViewById<View?>(R.id.dash_card)?.visibility =
+            if (mode == ConnectMode.Mode.MY_DASH) View.VISIBLE else View.GONE
+    }
+
+    private fun onConnModeRow() {
+        val p = ConnectionState.phase
+        if (p.busy || p == Phase.STREAMING || p == Phase.MIRRORING) {
+            Toast.makeText(this, R.string.cm_busy, Toast.LENGTH_SHORT).show()
+            return
+        }
+        ConnectMode.choose(this) {
+            renderConnectMode()
+            renderStatus(ConnectionState.phase, ConnectionState.detail)
+        }
+    }
+
+    /** While connecting: the steps, done ones ticked, the current one in gold. */
+    private fun renderConnSteps(phase: Phase) {
+        val box = findViewById<android.widget.LinearLayout?>(R.id.conn_steps) ?: return
+        val aa = ConnectMode.get(this) == ConnectMode.Mode.ANDROID_AUTO
+        val current = when (phase) {
+            Phase.STARTING_AA, Phase.AA_VIDEO_LIVE -> 0
+            Phase.JOINING_WIFI -> 1
+            Phase.PXC_CONNECTING -> 2
+            else -> -1
+        }
+        if (current < 0) { box.visibility = View.GONE; return }
+        val steps = buildList {
+            if (aa || current == 0) add(0 to R.string.cs_step_aa)
+            add(1 to R.string.cs_step_wifi)
+            add(2 to R.string.cs_step_dash)
+            add(3 to R.string.cs_step_show)
+        }
+        box.removeAllViews()
+        for ((i, res) in steps) {
+            val (mark, color) = when {
+                i < current -> "\u2713" to R.color.status_live
+                i == current -> "\u25CF" to R.color.brand_gold
+                else -> "\u25CB" to R.color.text_secondary
+            }
+            box.addView(TextView(this).apply {
+                text = mark + "  " + getString(res) + if (i == current) "\u2026" else ""
+                textSize = 14f
+                setTextColor(ContextCompat.getColor(this@MainActivity, color))
+                setPadding(0, (3 * resources.displayMetrics.density).toInt(), 0, (3 * resources.displayMetrics.density).toInt())
+            })
+        }
+        box.visibility = View.VISIBLE
+    }
+
+    /** One shortcut tile: icon in gold, title, optional status line (setTileSub works on it). */
+    private fun buildTile(id: Int, icon: Int, title: String) {
+        val box = findViewById<android.widget.LinearLayout?>(id) ?: return
+        box.removeAllViews()
+        val dp = resources.displayMetrics.density
+        box.addView(android.widget.ImageView(this).apply {
+            setImageResource(icon)
+            setColorFilter(ContextCompat.getColor(this@MainActivity, R.color.brand_gold))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, android.widget.LinearLayout.LayoutParams((24 * dp).toInt(), (24 * dp).toInt()))
+        val t = TextView(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            maxLines = 2
+        }
+        box.addView(t, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = (10 * dp).toInt() })
+        val st = TextView(this).apply {
+            textSize = 12.5f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            visibility = View.GONE
+        }
+        box.addView(st)
+        tiles[id] = Tile(st, t)
+    }
+
+    private fun renderWalkTile() {
+        setTileSub(R.id.tile_walk, if (Parking.get(this) == null) getString(R.string.tile_walk_none) else null)
     }
 
     /**
@@ -1805,6 +1924,7 @@ class MainActivity : AppCompatActivity() {
         val s = try { Maintenance.mostUrgent(this) } catch (_: Exception) { null }
         val maintSub = s?.let { "${it.task.name}: ${Maintenance.statusText(this, it)}" }
         setTileSub(R.id.btn_maint, maintSub)
+        setTileSub(R.id.tile_maint, maintSub)
         setTileSub(R.id.row_bike_maint, maintSub)
         val all = try { TripStore.summaries(this) } catch (_: Exception) { emptyList() }
         val trips = all.count { android.text.format.DateUtils.isToday(it.start) }
@@ -1818,19 +1938,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderLive() {
-        val box = findViewById<View?>(R.id.btn_live) ?: return
+        renderLive(R.id.btn_live)
+        renderLive(R.id.tile_live)
+    }
+
+    private fun renderLive(id: Int) {
+        val box = findViewById<View?>(id) ?: return
         // MotoDash: live share needs our own server (live-server/; RideScreen AA's Worker isn't ours
         // to use), so a build without LIVE_URL hides the tile instead of greying it out.
         if (!LiveShare.available) {
             box.visibility = View.GONE
             box.setOnClickListener(null)
-            setTileSub(R.id.btn_live, null)
+            setTileSub(id, null)
             return
         }
         box.visibility = View.VISIBLE
         box.alpha = 1f
         if (LiveShare.active) {
-            setTileSub(R.id.btn_live, getString(R.string.home_tile_live_on))
+            setTileSub(id, getString(R.string.home_tile_live_on))
             box.setOnClickListener {
                 LiveShare.stop()
                 Toast.makeText(this, R.string.live_stopped, Toast.LENGTH_SHORT).show()
@@ -1838,7 +1963,7 @@ class MainActivity : AppCompatActivity() {
             }
             box.setOnLongClickListener { LiveShare.shareLink(this); true }
         } else {
-            setTileSub(R.id.btn_live, null)
+            setTileSub(id, null)
             box.setOnClickListener { LiveShare.begin(this) }
             box.setOnLongClickListener(null)
         }
@@ -1910,7 +2035,19 @@ class MainActivity : AppCompatActivity() {
                 " · " + getString(R.string.clock_resyncing) else "") +
             (if ((phase == Phase.STREAMING || phase == Phase.MIRRORING) && engineState() == true)
                 " · " + getString(R.string.engine_running) else "")
-        bikeView.text = if (detail.isNotBlank()) detail else bikeLabelText()
+        // MotoDash: under the status, what to do next in plain words. The link code's own details
+        // (often technical English) only show for errors and while projecting; while connecting
+        // the steps say where it is.
+        bikeView.text = when {
+            detail.isNotBlank() && (phase == Phase.ERROR || phase == Phase.STREAMING || phase == Phase.MIRRORING) -> detail
+            phase == Phase.RECONNECTING || phase == Phase.WAITING_FOR_BIKE -> getString(R.string.hint_waiting)
+            phase.busy -> ""
+            else -> bikeLabelText()
+        }
+        bikeView.visibility = if (bikeView.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        bikeView.setTextColor(ContextCompat.getColor(this,
+            if (phase == Phase.ERROR) R.color.status_error else R.color.text_secondary))
+        renderConnSteps(phase)
         if (phase == Phase.ERROR && detail.isNotBlank() && !isHusConnectNoise(detail)) {
             try {
                 AnonymousTelemetry.reportError(this, detail)
@@ -1947,6 +2084,7 @@ class MainActivity : AppCompatActivity() {
         connectBtn.text = when {
             phase.busy -> getString(R.string.main_stop)
             phase == Phase.STREAMING || phase == Phase.MIRRORING -> getString(R.string.main_stop)
+            phase == Phase.ERROR -> getString(R.string.main_retry)
             BikeMemory.hasSaved(this) ->
                 getString(R.string.main_connect_to, BikeMemory.lastBikeName(this) ?: "")
             else -> getString(R.string.main_connect)
@@ -2017,6 +2155,7 @@ class MainActivity : AppCompatActivity() {
     /** Show which bike (if any) is remembered, under the status header. */
     private fun refreshBikeLabel() {
         bikeView.text = bikeLabelText()
+        bikeView.visibility = View.VISIBLE
     }
 
     /**
@@ -2080,7 +2219,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun bikeLabelText(): String {
         val name = BikeMemory.lastBikeName(this)
-        return if (name != null) getString(R.string.main_paired, name)
+        return if (name != null) getString(R.string.hint_ready_saved)
         else getString(R.string.main_no_bike_paired)
     }
 

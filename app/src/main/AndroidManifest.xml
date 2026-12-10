@@ -225,6 +225,10 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".WelcomeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".TripVideoActivity"
             android:exported="false" />
         <activity

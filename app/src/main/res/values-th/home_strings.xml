@@ -3,11 +3,11 @@
 <!-- MotoDash 10.1: Thai for every upstream string the home tabs show (status, today, parking, tiles). -->
 <resources>
     <string name="conn_aa_video_live">Android Auto ทำงานแล้ว · กำลังต่อรถ…</string>
-    <string name="conn_error">ผิดพลาด · ดูใน log</string>
+    <string name="conn_error">เชื่อมต่อไม่สำเร็จ</string>
     <string name="conn_joining_wifi">กำลังต่อ Wi‑Fi ของรถ…</string>
     <string name="conn_mirroring">กำลังสะท้อนจอไปที่หน้าปัด</string>
     <string name="conn_pxc_connecting">กำลังต่อหน้าปัด…</string>
-    <string name="conn_ready">พร้อม</string>
+    <string name="conn_ready">ยังไม่ได้เชื่อม</string>
     <string name="conn_reconnecting">สัญญาณหลุด · กำลังต่อใหม่…</string>
     <string name="conn_starting_aa">กำลังเปิด Android Auto…</string>
     <string name="conn_stopped">หยุดแล้ว</string>
