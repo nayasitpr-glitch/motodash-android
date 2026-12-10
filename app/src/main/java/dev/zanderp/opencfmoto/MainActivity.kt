@@ -451,6 +451,8 @@ class MainActivity : AppCompatActivity() {
         val hasPhoto = Parking.hasPhoto(this)
         val labels = ArrayList<String>()
         val actions = ArrayList<() -> Unit>()
+        labels += getString(R.string.parked_find) // MotoDash: live arrow (PLAN 10)
+        actions += { FindBikeActivity.start(this) }
         labels += getString(R.string.parked_walk)
         actions += {
             try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {
@@ -1548,11 +1550,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.row_bike_maint)?.setOnClickListener { MaintenanceActivity.start(this) }
         findViewById<View>(R.id.btn_dash_style)?.setOnClickListener { MyDashActivity.start(this) }
         findViewById<View>(R.id.btn_dash_view)?.setOnClickListener { ScreenMarginsActivity.start(this) }
+        // MotoDash: "Walk there" opens the live arrow; Google Maps walking directions are one tap
+        // further, on that screen (PLAN 10).
         findViewById<View>(R.id.parked_walk)?.setOnClickListener {
-            val spot = Parking.get(this) ?: return@setOnClickListener
-            try { startActivity(Parking.walkIntent(spot)) } catch (_: Exception) {
-                Toast.makeText(this, R.string.open_failed, Toast.LENGTH_SHORT).show()
-            }
+            if (Parking.get(this) != null) FindBikeActivity.start(this)
         }
         findViewById<View>(R.id.parked_view_photo)?.setOnClickListener {
             if (Parking.hasPhoto(this)) ParkingPhotoActivity.start(this) else takeParkingPhoto(thenStop = false)

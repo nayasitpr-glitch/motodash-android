@@ -108,6 +108,11 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     DependencyPrompt, TripActivity, ControlsActivity, ManualWifiPairing and a
     few others. Costs show the currency from money_unit (€ in English, ฿ in
     Thai) in MaintenanceActivity and YearInReview.
+  * Find your bike (10, parking arrow): new FindBikeActivity with a live arrow
+    and distance to the parking spot (rotation-vector compass corrected to true
+    north, GPS course as fallback) and FindBike/FindBikeTest for the maths. The
+    home card's "Walk there" opens it; Google Maps walking directions moved
+    onto that screen and stay in the card's options.
 
 ================================================================================
 

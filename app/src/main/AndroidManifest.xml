@@ -210,6 +210,11 @@
         <activity
             android:name=".ParkingPhotoActivity"
             android:exported="false" />
+        <!-- MotoDash: arrow to the parked bike (PLAN 10) -->
+        <activity
+            android:name=".FindBikeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".TripVideoActivity"
             android:exported="false" />

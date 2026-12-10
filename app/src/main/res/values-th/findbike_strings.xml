@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/findbike_strings.xml (PLAN 8.4). -->
+<resources>
+    <string name="fb_title">หารถ</string>
+    <string name="fb_parked">จอดไว้ %1$s · จุดจอดคลาดเคลื่อน ±%2$d ม.</string>
+    <string name="fb_parked_noacc">จอดไว้ %1$s</string>
+    <string name="fb_m">%1$d ม.</string>
+    <string name="fb_km">%1$s กม.</string>
+    <string name="fb_clock">อยู่ทาง %1$d นาฬิกา</string>
+    <string name="fb_here">ถึงรถแล้ว — มองหารอบ ๆ</string>
+    <string name="fb_waiting_gps">รอสัญญาณ GPS…</string>
+    <string name="fb_gps_acc">GPS ±%1$d ม.</string>
+    <string name="fb_calibrate">เข็มทิศยังไม่แม่น: โบกมือถือเป็นรูปเลข 8</string>
+    <string name="fb_flat">ถือมือถือให้แบนราบตรงหน้า</string>
+    <string name="fb_no_compass">มือถือนี้ไม่มีเข็มทิศ: ลูกศรวาดโดยให้ทิศเหนืออยู่ด้านบน เริ่มเดินแล้วลูกศรจะหมุนตามทิศที่เดิน</string>
+    <string name="fb_walk_maps">🚶 เส้นทางเดินใน Google Maps</string>
+    <string name="fb_no_spot">ยังไม่มีจุดจอดรถที่บันทึกไว้</string>
+    <string name="fb_need_location">อนุญาตตำแหน่งเพื่อให้ลูกศรชี้ไปที่รถ</string>
+    <string name="parked_find">🧭 ลูกศรชี้ไปที่รถ</string>
+</resources>

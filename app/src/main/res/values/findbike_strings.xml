@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: find-your-bike screen (PLAN 10, parking arrow) (PLAN 8.4). -->
+<resources>
+    <string name="fb_title">Find your bike</string>
+    <string name="fb_parked">Parked %1$s · spot ±%2$d m</string>
+    <string name="fb_parked_noacc">Parked %1$s</string>
+    <string name="fb_m">%1$d m</string>
+    <string name="fb_km">%1$s km</string>
+    <string name="fb_clock">At %1$d o\'clock</string>
+    <string name="fb_here">You\'re at the bike — look around</string>
+    <string name="fb_waiting_gps">Waiting for GPS…</string>
+    <string name="fb_gps_acc">GPS ±%1$d m</string>
+    <string name="fb_calibrate">Compass unsure: wave the phone in a figure 8</string>
+    <string name="fb_flat">Hold the phone flat in front of you</string>
+    <string name="fb_no_compass">No compass on this phone: the arrow is drawn with north up. Start walking and it turns with you.</string>
+    <string name="fb_walk_maps">🚶 Walking route in Google Maps</string>
+    <string name="fb_no_spot">No parking spot saved</string>
+    <string name="fb_need_location">Allow location so the arrow can point to the bike</string>
+    <string name="parked_find">🧭 Arrow to the bike</string>
+</resources>
