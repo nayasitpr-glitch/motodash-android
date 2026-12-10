@@ -199,6 +199,11 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+        <!-- MotoDash: 12 h bike-battery check from the keyless box (PLAN 10) -->
+        <service
+            android:name=".BatteryCheckJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <service
             android:name=".BikeWatchService"
             android:exported="false"

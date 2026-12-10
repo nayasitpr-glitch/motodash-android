@@ -11,6 +11,7 @@ class OpenCfMotoApp : Application() {
     override fun onCreate() {
         super.onCreate()
         NavText.init(this) // MotoDash: turn-cue text in the app language
+        try { BatteryCheckJob.ensure(this) } catch (_: Exception) {} // MotoDash: 12 h battery check
         try {
             LogBus.includeSecrets = AppSettings.includeSecretsInLogs(this)
         } catch (_: Exception) {

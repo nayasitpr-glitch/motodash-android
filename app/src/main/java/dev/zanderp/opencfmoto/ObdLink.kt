@@ -157,7 +157,10 @@ object ObdLink {
             else if (!verbose) logOdd("0105", r2)
             val r3 = elm.cmd("ATRV", 2_000, verbose)
             val v3 = ObdParse.volts(r3)
-            if (v3 != null) { volts = v3; voltsMs = SystemClock.elapsedRealtime(); gotData = true }
+            if (v3 != null) {
+                volts = v3; voltsMs = SystemClock.elapsedRealtime(); gotData = true
+                BatteryAlert.onObd(ctx, v3, rpmNow()) // PLAN 10: low-battery / charging warning
+            }
             else if (!verbose) logOdd("ATRV", r3)
 
             if (gotData && runId == id) state = State.ON

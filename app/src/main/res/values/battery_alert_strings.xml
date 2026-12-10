@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: low bike battery notification (PLAN 10) (PLAN 8.4). -->
+<resources>
+    <string name="batt_channel">Bike battery</string>
+    <string name="batt_title_low">🔋 Bike battery low · %1$s V</string>
+    <string name="batt_title_very_low">🔋 Bike battery very low · %1$s V</string>
+    <string name="batt_text_parked">If the bike has been parked a while, give it a run or charge the battery before it won’t start.</string>
+    <string name="batt_text_running">Low even with the engine running: the charging system may have a problem. Have it checked.</string>
+    <string name="batt_source_pke">Keyless box</string>
+    <string name="batt_source_obd">OBD</string>
+</resources>

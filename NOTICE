@@ -113,6 +113,12 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     north, GPS course as fallback) and FindBike/FindBikeTest for the maths. The
     home card's "Walk there" opens it; Google Maps walking directions moved
     onto that screen and stay in the card's options.
+  * Bike battery alert (10): new BatteryAlert (notification when the voltage
+    falls under the Home battery card's lines, which now come from it; OBD
+    readings must stay low for 30 s), BatteryCheckJob (keyless-box reading
+    every 12 h while a PKE code is saved) and BatteryAlertTest. Hooked into
+    MainActivity's battery card refresh, ObdLink's ATRV reading and
+    OpenCfMotoApp.
 
 ================================================================================
 

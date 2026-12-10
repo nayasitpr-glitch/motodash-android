@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- MotoDash: Thai translation of values/battery_alert_strings.xml (PLAN 8.4). -->
+<resources>
+    <string name="batt_channel">แบตเตอรี่รถ</string>
+    <string name="batt_title_low">🔋 แบตรถต่ำ · %1$s V</string>
+    <string name="batt_title_very_low">🔋 แบตรถต่ำมาก · %1$s V</string>
+    <string name="batt_text_parked">ถ้าจอดรถไว้นาน ติดเครื่องวิ่งสักพักหรือชาร์จแบต ก่อนที่จะสตาร์ทไม่ติด</string>
+    <string name="batt_text_running">แบตต่ำทั้งที่เครื่องติดอยู่: ระบบชาร์จไฟอาจมีปัญหา ควรให้ร้านตรวจ</string>
+    <string name="batt_source_pke">กล่องกุญแจรีโมต</string>
+    <string name="batt_source_obd">OBD</string>
+</resources>

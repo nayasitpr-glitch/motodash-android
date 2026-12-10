@@ -1749,6 +1749,9 @@ class MainActivity : AppCompatActivity() {
                 pkeBusy = false
                 if (res?.reading != null) pkeFails = 0 else pkeFails++
                 res?.reading?.volts?.let { updateEngine(it) }
+                // MotoDash: low-battery notification + the 12 h background check (PLAN 10).
+                res?.reading?.volts?.let { BatteryAlert.onPke(app, it, engineState()) }
+                BatteryCheckJob.ensure(app)
                 renderPkeCard()
             }
         }, "pke-card").start()
@@ -1768,8 +1771,8 @@ class MainActivity : AppCompatActivity() {
         val volts = findViewById<TextView>(R.id.pke_volts)
         volts.text = if (v != null) String.format(java.util.Locale.getDefault(), "%.1f", v) else "--"
         // Manel (22 Oct): orange < 11.5 V parked / < 12.1 V running; red < 11.2 V parked / < 11.8 V running.
-        val red = if (running) 11.8f else 11.2f
-        val orange = if (running) 12.1f else 11.5f
+        val red = if (running) BatteryAlert.VERY_LOW_RUNNING else BatteryAlert.VERY_LOW_PARKED
+        val orange = if (running) BatteryAlert.LOW_RUNNING else BatteryAlert.LOW_PARKED
         volts.setTextColor(
             when {
                 v == null -> getColor(R.color.text_primary)
