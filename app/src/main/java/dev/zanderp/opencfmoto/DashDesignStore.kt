@@ -4,8 +4,11 @@ package dev.zanderp.opencfmoto
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.ImageDecoder
+import android.graphics.Paint
 import android.graphics.Rect
 import android.net.Uri
 import java.io.File
@@ -14,6 +17,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * `filesDir/dash_designs/<id>/` holds `design.json` and the design's pictures. Saving also installs it as an
@@ -50,11 +54,12 @@ object DashDesignStore {
      */
     fun save(ctx: Context, d: DashDesign.Design, prune: Boolean = true) {
         val f = folder(ctx, d.id).apply { mkdirs() }
-        val tile = File(f, DashDesign.bgTile(d.bg))
-        if (!tile.isFile) {
-            val b = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { eraseColor(d.bg) }
-            tile.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            b.recycle()
+        // the pictures the app draws itself (background colour, lamp icons) are written once per name
+        for (name in d.pictures()) {
+            val out = File(f, name)
+            if (out.isFile) continue
+            val b = generated(ctx, name) ?: continue
+            out.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         val tmp = File(f, DashDesign.FILE + ".tmp")
         tmp.writeText(d.toJson().toString())
@@ -105,6 +110,92 @@ object DashDesignStore {
             zip.delete()
         }
     }
+
+    // ── pictures the app draws itself ───────────────────────────────────────────────────────
+
+    /** The background colour's tile or a warning-lamp icon, drawn from its name; null for the rider's own pictures. */
+    fun generated(ctx: Context, name: String): Bitmap? {
+        DashDesign.bgTileColor(name)?.let { c -> return Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { eraseColor(c) } }
+        val (icon, color, glow) = DashDesign.lampPicParts(name) ?: return null
+        val d = androidx.appcompat.content.res.AppCompatResources.getDrawable(ctx, lampIconRes(icon))?.mutate() ?: return null
+        val size = LAMP_PX
+        val pad = (size * 0.16f).roundToInt()
+        val shape = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        d.setTint(color)
+        d.setBounds(pad, pad, size - pad, size - pad)
+        d.draw(Canvas(shape))
+        if (!glow) return shape
+        // a soft halo in the lamp's colour behind the icon
+        val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        val off = IntArray(2)
+        val halo = shape.extractAlpha(Paint().apply { maskFilter = BlurMaskFilter(size * 0.07f, BlurMaskFilter.Blur.NORMAL) }, off)
+        c.drawBitmap(halo, off[0].toFloat(), off[1].toFloat(), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
+        c.drawBitmap(shape, 0f, 0f, null)
+        halo.recycle(); shape.recycle()
+        return out
+    }
+
+    fun lampIconRes(icon: String): Int = when (icon) {
+        "battery" -> R.drawable.ic_ln_battery
+        "bolt" -> R.drawable.ic_ln_bolt
+        "alert" -> R.drawable.ic_ln_alert
+        "gauge" -> R.drawable.ic_ln_gauge
+        "flag" -> R.drawable.ic_ln_flag
+        else -> R.drawable.ic_ln_temp
+    }
+
+    /** Readings for previews: still values, or a ride that speeds up and slows down ([t] seconds into it). */
+    internal fun sample(t: Double?): DashPackRenderer.Data {
+        val demo = t != null
+        val s = t ?: 0.0
+        val speed = if (demo) 95 + 88 * sin(s * 0.55) else 88.0
+        return DashPackRenderer.Data(
+            speedKmh = speed, bikeSpeedKmh = speed,
+            rpm = if (demo) 1400 + speed * 52 + 900 * sin(s * 2.1) else 6200.0,
+            coolant = if (demo) 80 + 12 * sin(s * 0.2) else 86.0,
+            volt = if (demo) 13.6 + 0.4 * sin(s * 0.3) else 13.8,
+            clockMs = System.currentTimeMillis(),
+            tripKm = 128.4 + s * 0.03,
+            phoneBatteryPct = 76, altitudeM = 142.0, headingDeg = if (demo) (s * 12) % 360 else 48.0,
+        )
+    }
+
+    /** [d] with reading [bind] set to [v] (to show a lamp lit in the editor). */
+    internal fun withValue(d: DashPackRenderer.Data, bind: String, v: Double): DashPackRenderer.Data = when (bind) {
+        "bike_speed" -> d.copy(bikeSpeedKmh = v, speedKmh = v)
+        "rpm" -> d.copy(rpm = v)
+        "coolant" -> d.copy(coolant = v)
+        "volt" -> d.copy(volt = v)
+        "trip_km" -> d.copy(tripKm = v)
+        "phone_battery" -> d.copy(phoneBatteryPct = v.roundToInt())
+        "altitude" -> d.copy(altitudeM = v)
+        "heading" -> d.copy(headingDeg = v)
+        else -> d
+    }
+
+    /** A still picture of [d] [width] px wide (template previews). Call on the UI thread, like every dash drawing. */
+    fun preview(ctx: Context, d: DashDesign.Design, width: Int): Bitmap? = try {
+        val pack = DashPack.parse(DashDesign.toPackJson(d).toString())
+        val inst = DashPackStore.Installed(pack, folder(ctx, d.id))
+        val h = (width * DashPack.H / DashPack.W).roundToInt()
+        val pics = HashMap<String, Bitmap?>()
+        val source = { n: String ->
+            pics.getOrPut(n) { generated(ctx, n) ?: BitmapFactory.decodeFile(File(folder(ctx, d.id), n).path) }
+        }
+        Bitmap.createBitmap(width, h, Bitmap.Config.ARGB_8888).also { b ->
+            val c = Canvas(b)
+            c.scale(width / DashPack.W, width / DashPack.W)
+            val data = sample(null)
+            DashPackRenderer.draw(ctx, c, inst, data, false, still = true, speedMax = 200, rpmMax = 12_000, pictures = source)
+            DashPackRenderer.draw(ctx, c, inst, data, false, still = false, speedMax = 200, rpmMax = 12_000, pictures = source)
+        }
+    } catch (e: Exception) {
+        LogBus.log("[DASHEDIT] preview: ${e.message}")
+        null
+    }
+
+    private const val LAMP_PX = 160
 
     /** Removes the design and its installed pack (the dash goes back to a built-in style if it was in use). */
     fun delete(ctx: Context, id: String) {

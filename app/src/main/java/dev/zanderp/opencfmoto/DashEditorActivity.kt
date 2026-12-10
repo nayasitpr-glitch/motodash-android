@@ -98,7 +98,8 @@ class DashEditorActivity : AppCompatActivity() {
         val id = intent.getStringExtra(EXTRA_ID)
         val saved = savedInstanceState?.getString(STATE_DESIGN)?.let { runCatching { DashDesign.parse(it) }.getOrNull() }
         val loaded = saved ?: id?.let { DashDesignStore.load(this, it) }
-        design = loaded ?: DashDesign.starter(
+        design = loaded ?: DashDesign.template(
+            intent.getStringExtra(EXTRA_TEMPLATE) ?: "classic",
             DashDesignStore.newId(), getString(R.string.de_new_name, DashDesignStore.list(this).size + 1),
         ).also { isNew = true }
         if (savedInstanceState != null) {
@@ -199,9 +200,11 @@ class DashEditorActivity : AppCompatActivity() {
         tools.addView(tool(R.drawable.ic_ln_gauge, R.string.de_add_needle) { add(DashDesign.Kind.NEEDLE) })
         tools.addView(tool(R.drawable.ic_ln_donut, R.string.de_add_ring) { add(DashDesign.Kind.RING) })
         tools.addView(tool(R.drawable.ic_ln_bar, R.string.de_add_bar) { add(DashDesign.Kind.BAR) })
+        tools.addView(tool(R.drawable.ic_ln_bulb, R.string.de_add_lamp) { add(DashDesign.Kind.LAMP) })
         tools.addView(tool(R.drawable.ic_ln_text, R.string.de_add_text) { add(DashDesign.Kind.TEXT) })
         tools.addView(tool(R.drawable.ic_ln_photo, R.string.de_add_image) { add(DashDesign.Kind.IMAGE) })
         tools.addView(tool(R.drawable.ic_ln_bg, R.string.de_background) { select(null) })
+        tools.addView(tool(R.drawable.ic_ln_list, R.string.de_layers) { showLayers() })
         tools.addView(tool(R.drawable.ic_ln_play, R.string.de_test_run) { toggleDemo() }.also { demoIcon = it.findViewWithTag("icon") })
         root.addView(HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
@@ -440,27 +443,16 @@ class DashEditorActivity : AppCompatActivity() {
     }
 
     private fun picture(name: String): Bitmap? = pics.getOrPut(name) {
-        if (name.startsWith("bg-") && name.endsWith(".png")) {
-            val c = name.removePrefix("bg-").removeSuffix(".png").toLongOrNull(16)?.toInt() ?: Color.BLACK
-            Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888).apply { eraseColor(c) }
-        } else try {
+        DashDesignStore.generated(this, name) ?: try {
             BitmapFactory.decodeFile(File(DashDesignStore.folder(this, design.id), name).path)
         } catch (_: Throwable) { null }
     }
 
-    /** Readings for the preview: still values, or a ride that speeds up and slows down for "Test run". */
+    /** Readings for the preview: still values, or a ride for "Test run"; a selected warning lamp is shown lit. */
     private fun sample(): DashPackRenderer.Data {
-        val t = (SystemClock.elapsedRealtime() - demoStart) / 1000.0
-        val speed = if (demo) 95 + 88 * sin(t * 0.55) else 88.0
-        val rpm = if (demo) 1400 + speed * 52 + 900 * sin(t * 2.1) else 6200.0
-        return DashPackRenderer.Data(
-            speedKmh = speed, bikeSpeedKmh = speed, rpm = rpm,
-            coolant = if (demo) 80 + 12 * sin(t * 0.2) else 86.0,
-            volt = if (demo) 13.6 + 0.4 * sin(t * 0.3) else 13.8,
-            clockMs = System.currentTimeMillis(),
-            tripKm = 128.4 + (if (demo) t * 0.03 else 0.0),
-            phoneBatteryPct = 76, altitudeM = 142.0, headingDeg = if (demo) (t * 12) % 360 else 48.0,
-        )
+        val d = DashDesignStore.sample(if (demo) (SystemClock.elapsedRealtime() - demoStart) / 1000.0 else null)
+        val p = sel
+        return if (!demo && p != null && p.kind == DashDesign.Kind.LAMP) DashDesignStore.withValue(d, p.bind, p.threshold.toDouble()) else d
     }
 
     /** The preview: the dash as the bike draws it, plus the selected piece's frame and dots. */
@@ -476,6 +468,16 @@ class DashEditorActivity : AppCompatActivity() {
         private val dotFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = getColor(R.color.brand_gold) }
         private val dotRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = dp(2f); color = Color.BLACK }
         private val slop = ViewConfiguration.get(context).scaledTouchSlop
+        private val guide = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = dp(1f); color = 0xFF2EE6D6.toInt() }
+        private val lockedFrame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = dp(1.5f)
+            color = getColor(R.color.text_secondary)
+            pathEffect = DashPathEffect(floatArrayOf(dp(3f), dp(3f)), 0f)
+        }
+        /** Where the dragged piece would be without snapping; the guide lines it snapped to. */
+        private var rawX = 0f; private var rawY = 0f
+        private var guideX: Float? = null; private var guideY: Float? = null
 
         private var mode = NONE
         private var startJson: String? = null
@@ -508,6 +510,8 @@ class DashEditorActivity : AppCompatActivity() {
                 }
                 c.restore()
             }
+            guideX?.let { gx -> c.drawLine(gx * s, 0f, gx * s, height.toFloat(), guide) }
+            guideY?.let { gy -> c.drawLine(0f, gy * s, width.toFloat(), gy * s, guide) }
             sel?.let { drawFrame(c, it) }
             if (demo) postInvalidateOnAnimation()
         }
@@ -517,8 +521,9 @@ class DashEditorActivity : AppCompatActivity() {
             c.save()
             c.translate(p.cx * s, p.cy * s)
             c.rotate(p.rot)
-            c.drawRect(-hw, -hh, hw, hh, frame)
+            c.drawRect(-hw, -hh, hw, hh, if (p.locked) lockedFrame else frame)
             c.restore()
+            if (p.locked) return   // no handles: it can't be moved here
             val (dot, base) = rotDot(p)
             c.drawLine(base.x * s, base.y * s, dot.x * s, dot.y * s, line)
             for (d in listOf(dot, sizeDot(p))) {
@@ -576,6 +581,7 @@ class DashEditorActivity : AppCompatActivity() {
         private fun hit(x: Float, y: Float): DashDesign.Piece? {
             val pad = dp(10f) / s
             for (p in design.pieces.asReversed()) {
+                if (p.locked) continue   // taps go through a locked piece
                 if (p.kind == DashDesign.Kind.RING || p.kind == DashDesign.Kind.NEEDLE) {
                     if (hypot(x - p.cx, y - p.cy) <= min(p.w, p.h) / 2f + pad) return p
                     continue
@@ -599,20 +605,21 @@ class DashEditorActivity : AppCompatActivity() {
                     val p = sel
                     val tol = dp(26f) / s
                     mode = when {
-                        p != null && rotDot(p).first.let { hypot(it.x - x, it.y - y) } < tol -> ROTATE
-                        p != null && sizeDot(p).let { hypot(it.x - x, it.y - y) } < tol -> RESIZE
+                        p != null && !p.locked && rotDot(p).first.let { hypot(it.x - x, it.y - y) } < tol -> ROTATE
+                        p != null && !p.locked && sizeDot(p).let { hypot(it.x - x, it.y - y) } < tol -> RESIZE
                         else -> {
                             val h = hit(x, y)
                             if (h !== sel) select(h)
                             if (h != null) MOVE else NONE
                         }
                     }
-                    sel?.let { w0 = it.w; h0 = it.h; rot0 = it.rot; cx0 = it.cx; cy0 = it.cy; a0 = angleTo(it, x, y) }
+                    sel?.let { w0 = it.w; h0 = it.h; rot0 = it.rot; cx0 = it.cx; cy0 = it.cy; a0 = angleTo(it, x, y); rawX = it.x; rawY = it.y }
                 }
                 MotionEvent.ACTION_POINTER_DOWN -> {
                     val p = sel
-                    if (p != null && e.pointerCount == 2) {
+                    if (p != null && !p.locked && e.pointerCount == 2) {
                         mode = PINCH
+                        guideX = null; guideY = null
                         moved = true
                         d0 = max(1f, hypot(e.getX(1) - e.getX(0), e.getY(1) - e.getY(0)))
                         a0 = Math.toDegrees(atan2((e.getY(1) - e.getY(0)).toDouble(), (e.getX(1) - e.getX(0)).toDouble())).toFloat()
@@ -626,14 +633,28 @@ class DashEditorActivity : AppCompatActivity() {
                     moved = true
                     when (mode) {
                         MOVE -> {
-                            p.x = (p.x + x - lastX).coerceIn(-p.w / 2f, DashPack.W - p.w / 2f)
-                            p.y = (p.y + y - lastY).coerceIn(-p.h / 2f, DashPack.H - p.h / 2f)
+                            rawX += x - lastX; rawY += y - lastY
+                            var nx = rawX.coerceIn(-p.w / 2f, DashPack.W - p.w / 2f)
+                            var ny = rawY.coerceIn(-p.h / 2f, DashPack.H - p.h / 2f)
+                            // snap the piece's edges / centre to the dash's centre lines and to the other pieces
+                            val thr = dp(7f) / s
+                            val others = design.pieces.filter { it !== p }
+                            val ax = if (p.rot == 0f) floatArrayOf(0f, p.w / 2f, p.w) else floatArrayOf(p.w / 2f)
+                            val ay = if (p.rot == 0f) floatArrayOf(0f, p.h / 2f, p.h) else floatArrayOf(p.h / 2f)
+                            val tx = listOf(DashPack.W / 2f) + others.flatMap { if (it.rot == 0f) listOf(it.x, it.cx, it.x + it.w) else listOf(it.cx) }
+                            val ty = listOf(DashPack.H / 2f) + others.flatMap { if (it.rot == 0f) listOf(it.y, it.cy, it.y + it.h) else listOf(it.cy) }
+                            val sx = snapLine(nx, ax, tx, thr)
+                            val sy = snapLine(ny, ay, ty, thr)
+                            if (sx != null) nx = sx.first - sx.second
+                            if (sy != null) ny = sy.first - sy.second
+                            guideX = sx?.first; guideY = sy?.first
+                            p.x = nx; p.y = ny
                         }
                         RESIZE -> {
                             val l = local(p, x, y)
                             var nw = max(MIN_SIDE, abs(l.x) * 2f); var nh = max(MIN_SIDE, abs(l.y) * 2f)
                             when (p.kind) {
-                                DashDesign.Kind.RING, DashDesign.Kind.NEEDLE -> { val n = max(nw, nh); nw = n; nh = n }
+                                DashDesign.Kind.RING, DashDesign.Kind.NEEDLE, DashDesign.Kind.LAMP -> { val n = max(nw, nh); nw = n; nh = n }
                                 DashDesign.Kind.IMAGE -> { val r = w0 / h0; if (nw / nh > r) nh = nw / r else nw = nh * r }
                                 else -> {}
                             }
@@ -658,10 +679,22 @@ class DashEditorActivity : AppCompatActivity() {
                     startJson = null
                     val wasEditing = mode != NONE && moved
                     mode = NONE
+                    if (guideX != null || guideY != null) { guideX = null; guideY = null; invalidate() }
                     if (from != null && wasEditing && json() != from) { pushUndo(from); refreshProps() }
                 }
             }
             return true
+        }
+
+        /** The closest target line within [thr] of any of the piece's anchors: (line, anchor offset). */
+        private fun snapLine(pos: Float, anchors: FloatArray, targets: List<Float>, thr: Float): Pair<Float, Float>? {
+            var best: Pair<Float, Float>? = null
+            var bd = thr
+            for (a in anchors) for (t in targets) {
+                val d = abs(pos + a - t)
+                if (d < bd) { bd = d; best = t to a }
+            }
+            return best
         }
 
         private fun setSize(p: DashDesign.Piece, w: Float, h: Float, cx: Float, cy: Float) {
@@ -728,15 +761,13 @@ class DashEditorActivity : AppCompatActivity() {
     }
 
     private fun pieceProps(p: DashDesign.Piece) {
-        val title = getString(when (p.kind) {
-            DashDesign.Kind.NUMBER -> R.string.de_add_number
-            DashDesign.Kind.TEXT -> R.string.de_add_text
-            DashDesign.Kind.NEEDLE -> R.string.de_add_needle
-            DashDesign.Kind.RING -> R.string.de_add_ring
-            DashDesign.Kind.BAR -> R.string.de_add_bar
-            DashDesign.Kind.IMAGE -> R.string.de_add_image
-        })
+        val title = getString(kindName(p.kind))
         val card = panel(title, listOf(
+            iconButton(
+                if (p.locked) R.drawable.ic_ln_lock else R.drawable.ic_ln_lock_open,
+                getString(if (p.locked) R.string.de_unlock else R.string.de_lock),
+                tint = if (p.locked) R.color.brand_gold else R.color.text_secondary,
+            ) { edit { p.locked = !p.locked }; board.invalidate(); refreshProps() },
             iconButton(R.drawable.ic_ln_arrow_up, getString(R.string.de_front)) { move(p, +1) },
             iconButton(R.drawable.ic_ln_arrow_down, getString(R.string.de_back)) { move(p, -1) },
             iconButton(R.drawable.ic_ln_center, getString(R.string.de_center)) {
@@ -747,14 +778,32 @@ class DashEditorActivity : AppCompatActivity() {
                 edit { design.pieces.remove(p) }; select(null)
             },
         ))
+        if (p.locked) card.addView(note(getString(R.string.de_locked_hint)))
         val gauge = p.kind == DashDesign.Kind.NEEDLE || p.kind == DashDesign.Kind.RING || p.kind == DashDesign.Kind.BAR
+        val lamp = p.kind == DashDesign.Kind.LAMP
         val text = p.kind == DashDesign.Kind.NUMBER || p.kind == DashDesign.Kind.TEXT
 
-        if (p.kind == DashDesign.Kind.NUMBER || gauge) {
-            val list = DashDesign.READINGS.filter { !gauge || it.gauge }
+        if (p.kind == DashDesign.Kind.NUMBER || gauge || lamp) {
+            val list = DashDesign.READINGS.filter { !(gauge || lamp) || it.gauge }
             card.addView(choice(R.string.de_p_reading, list.map { readingName(it.id) }, list.indexOfFirst { it.id == p.bind }) { i ->
                 p.bind = list[i].id
+                if (lamp) DashDesign.lampDefaults(p)   // a level that makes sense for the new reading
             })
+        }
+        if (lamp) {
+            val icons = DashDesign.LAMP_ICONS
+            card.addView(choice(R.string.de_p_icon, icons.map { iconName(it) }, icons.indexOf(p.icon), icons = icons.map { DashDesignStore.lampIconRes(it) }) { i ->
+                p.icon = icons[i]
+            })
+            card.addView(choice(R.string.de_p_when, listOf(getString(R.string.de_p_above), getString(R.string.de_p_below)), if (p.below) 1 else 0) { i ->
+                p.below = i == 1
+            })
+            val r = DashDesign.reading(p.bind)
+            card.addView(slider(R.string.de_p_threshold, if (r.id == "volt") 9f else 0f, r.max.toFloat(), p.threshold, { v -> level(r, v) }) { v ->
+                p.threshold = roundLevel(r, v)
+            })
+            card.addView(colorRow(R.string.de_p_lamp_on, { p.color }) { p.color = it ?: p.color })
+            card.addView(colorRow(R.string.de_p_lamp_off, { p.track.takeIf { (it ushr 24) != 0 } }, allowNone = true) { p.track = it ?: 0 })
         }
         if (p.kind == DashDesign.Kind.TEXT) card.addView(textBox(p))
         if (p.kind == DashDesign.Kind.IMAGE) {
@@ -773,7 +822,7 @@ class DashEditorActivity : AppCompatActivity() {
         }
 
         // colours
-        if (p.kind != DashDesign.Kind.IMAGE) {
+        if (p.kind != DashDesign.Kind.IMAGE && !lamp) {
             card.addView(colorRow(R.string.de_p_color, { p.color }) { p.color = it ?: p.color })
             if (p.kind != DashDesign.Kind.BAR) card.addView(colorRow(R.string.de_p_color2, { p.color2 }, allowNone = true) { p.color2 = it })
             if (gauge) card.addView(colorRow(R.string.de_p_track, { p.track }) { p.track = it ?: p.track })
@@ -787,6 +836,8 @@ class DashEditorActivity : AppCompatActivity() {
         when (p.kind) {
             DashDesign.Kind.NEEDLE, DashDesign.Kind.RING ->
                 card.addView(slider(R.string.de_p_size, 40f, 600f, p.w, this::px) { v -> setCentred(p, v, v) })
+            DashDesign.Kind.LAMP ->
+                card.addView(slider(R.string.de_p_size, 16f, 240f, p.w, this::px) { v -> setCentred(p, v, v) })
             DashDesign.Kind.IMAGE -> {
                 val r = p.w / max(1f, p.h)
                 card.addView(slider(R.string.de_p_size, 16f, 1200f, p.w, this::px) { v -> setCentred(p, v, v / r) })
@@ -839,6 +890,103 @@ class DashEditorActivity : AppCompatActivity() {
         val cx = p.cx; val cy = p.cy
         p.w = max(MIN_SIDE, w); p.h = max(MIN_SIDE, h)
         p.x = cx - p.w / 2f; p.y = cy - p.h / 2f
+    }
+
+    private fun kindName(k: DashDesign.Kind) = when (k) {
+        DashDesign.Kind.NUMBER -> R.string.de_add_number
+        DashDesign.Kind.TEXT -> R.string.de_add_text
+        DashDesign.Kind.NEEDLE -> R.string.de_add_needle
+        DashDesign.Kind.RING -> R.string.de_add_ring
+        DashDesign.Kind.BAR -> R.string.de_add_bar
+        DashDesign.Kind.IMAGE -> R.string.de_add_image
+        DashDesign.Kind.LAMP -> R.string.de_add_lamp
+    }
+
+    private fun kindIcon(k: DashDesign.Kind) = when (k) {
+        DashDesign.Kind.NUMBER -> R.drawable.ic_ln_number
+        DashDesign.Kind.TEXT -> R.drawable.ic_ln_text
+        DashDesign.Kind.NEEDLE -> R.drawable.ic_ln_gauge
+        DashDesign.Kind.RING -> R.drawable.ic_ln_donut
+        DashDesign.Kind.BAR -> R.drawable.ic_ln_bar
+        DashDesign.Kind.IMAGE -> R.drawable.ic_ln_photo
+        DashDesign.Kind.LAMP -> R.drawable.ic_ln_bulb
+    }
+
+    private fun iconName(icon: String) = getString(when (icon) {
+        "battery" -> R.string.de_i_battery
+        "bolt" -> R.string.de_i_bolt
+        "alert" -> R.string.de_i_alert
+        "gauge" -> R.string.de_i_gauge
+        "flag" -> R.string.de_i_flag
+        else -> R.string.de_i_temp
+    })
+
+    /** A lamp's level as the reading shows it ("105 °C", "12.0 V", "9000"). */
+    private fun level(r: DashDesign.Reading, v: Float): String =
+        String.format(java.util.Locale.ROOT, "%.${r.decimals}f", roundLevel(r, v)) + if (r.unit.isNotEmpty()) " ${r.unit}" else ""
+
+    private fun roundLevel(r: DashDesign.Reading, v: Float): Float = when {
+        r.id == "rpm" -> (v / 100f).roundToInt() * 100f
+        r.decimals > 0 -> (v * 10f).roundToInt() / 10f
+        else -> v.roundToInt().toFloat()
+    }
+
+    /** Every piece, top first: tap one to select it (locked ones too), or lock / unlock it. */
+    private fun showLayers() {
+        commitTyping()
+        if (design.pieces.isEmpty()) { select(null); return }
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(4), dp(12), 0) }
+        var dialog: androidx.appcompat.app.AlertDialog? = null
+        for (p in design.pieces.asReversed()) {
+            val row = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(52)
+                setPadding(dp(10), 0, 0, 0)
+                if (p === sel) background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setStroke(dp(1), getColor(R.color.brand_gold))
+                } else setBackgroundResource(android.R.drawable.list_selector_background)
+                setOnClickListener { dialog?.dismiss(); select(p) }
+            }
+            row.addView(ImageView(this).apply {
+                setImageResource(kindIcon(p.kind))
+                setColorFilter(getColor(R.color.brand_gold))
+            }, LinearLayout.LayoutParams(dp(22), dp(22)))
+            val detail = when (p.kind) {
+                DashDesign.Kind.TEXT -> p.text
+                DashDesign.Kind.IMAGE -> ""
+                else -> readingName(p.bind)
+            }
+            row.addView(TextView(this).apply {
+                text = getString(kindName(p.kind)) + if (detail.isNotEmpty()) " · $detail" else ""
+                textSize = 15f
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                setTextColor(getColor(if (p.locked) R.color.text_secondary else R.color.text_primary))
+                setPadding(dp(12), 0, dp(4), 0)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            val lock = iconButton(R.drawable.ic_ln_lock_open, getString(R.string.de_lock)) {}
+            fun showLock() {
+                lock.setImageResource(if (p.locked) R.drawable.ic_ln_lock else R.drawable.ic_ln_lock_open)
+                lock.setColorFilter(getColor(if (p.locked) R.color.brand_gold else R.color.text_secondary))
+                lock.contentDescription = getString(if (p.locked) R.string.de_unlock else R.string.de_lock)
+            }
+            showLock()
+            lock.setOnClickListener {
+                edit { p.locked = !p.locked }
+                showLock()
+                if (p === sel) refreshProps()
+            }
+            row.addView(lock)
+            col.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(2)
+            })
+        }
+        dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.de_layers_title)
+            .setView(ScrollView(this).apply { addView(col) })
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun readingName(id: String): String = getString(when (id) {
@@ -942,7 +1090,7 @@ class DashEditorActivity : AppCompatActivity() {
         return row
     }
 
-    private fun choice(res: Int, options: List<String>, current: Int, fonts: List<String>? = null, set: (Int) -> Unit): View {
+    private fun choice(res: Int, options: List<String>, current: Int, fonts: List<String>? = null, icons: List<Int>? = null, set: (Int) -> Unit): View {
         val row = lineRow()
         row.addView(label(res), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(TextView(this).apply {
@@ -961,6 +1109,11 @@ class DashEditorActivity : AppCompatActivity() {
                 override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
                     super.getView(position, convertView, parent).also { v ->
                         if (fonts != null && v is TextView) v.typeface = DashPackRenderer.font(context, fonts[position])
+                        if (icons != null && v is TextView) {
+                            v.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[position], 0, 0, 0)
+                            v.compoundDrawablePadding = dp(14)
+                            v.compoundDrawableTintList = ColorStateList.valueOf(getColor(R.color.brand_gold))
+                        }
                     }
             }
             MaterialAlertDialogBuilder(this)
@@ -1019,6 +1172,7 @@ class DashEditorActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_ID = "design_id"
+        private const val EXTRA_TEMPLATE = "template"
         private const val STATE_DESIGN = "design"
         private const val STATE_SAVED = "saved"
         private const val STATE_NEW = "new"
@@ -1036,9 +1190,12 @@ class DashEditorActivity : AppCompatActivity() {
         private const val ROTATE = 3
         private const val PINCH = 4
 
-        /** [id] null = a new design. */
-        fun start(ctx: Context, id: String?) {
-            ctx.startActivity(Intent(ctx, DashEditorActivity::class.java).apply { if (id != null) putExtra(EXTRA_ID, id) })
+        /** [id] null = a new design, started from [template] ([DashDesign.TEMPLATES]). */
+        fun start(ctx: Context, id: String?, template: String? = null) {
+            ctx.startActivity(Intent(ctx, DashEditorActivity::class.java).apply {
+                if (id != null) putExtra(EXTRA_ID, id)
+                if (template != null) putExtra(EXTRA_TEMPLATE, template)
+            })
         }
     }
 }

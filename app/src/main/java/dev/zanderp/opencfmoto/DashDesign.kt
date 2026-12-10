@@ -21,7 +21,15 @@ object DashDesign {
     const val ID_PREFIX = "mine-"
     const val MAX_PIECES = 60
 
-    enum class Kind(val id: String) { NUMBER("number"), TEXT("text"), NEEDLE("needle"), RING("ring"), BAR("bar"), IMAGE("image") }
+    enum class Kind(val id: String) {
+        NUMBER("number"), TEXT("text"), NEEDLE("needle"), RING("ring"), BAR("bar"), IMAGE("image"), LAMP("lamp"),
+    }
+
+    /** Warning-lamp icons; the app draws them as pictures ([lampPic]) in the lamp's lit / unlit colour. */
+    val LAMP_ICONS = listOf("temp", "battery", "bolt", "alert", "gauge", "flag")
+
+    /** Starting points offered for a new dash ([template]). */
+    val TEMPLATES = listOf("classic", "sport", "twin", "minimal", "blank")
 
     /** A reading a piece can show. [scale] = follows the bike's speed / rpm scale instead of [max]. */
     data class Reading(val id: String, val unit: String, val decimals: Int, val max: Double, val scale: String? = null, val gauge: Boolean = true)
@@ -76,6 +84,12 @@ object DashDesign {
         /** Bar: segments (0 = smooth) and corner roundness 0..1. */
         var steps: Int = 0,
         var round: Float = 1f,
+        /** Locked pieces can't be tapped or dragged on the preview (pick them in the layer list). */
+        var locked: Boolean = false,
+        /** Warning lamp: icon ([LAMP_ICONS]), and it lights when the reading reaches [threshold] (or falls to it, [below]). */
+        var icon: String = "temp",
+        var threshold: Float = 105f,
+        var below: Boolean = false,
     ) {
         val cx get() = x + w / 2f
         val cy get() = y + h / 2f
@@ -88,6 +102,8 @@ object DashDesign {
             put("font", font); put("glow", glow.toDouble()); put("stroke", stroke.toDouble()); put("strokeColor", hex(strokeColor))
             put("alpha", alpha.toDouble()); src?.let { put("src", it) }; put("showUnit", showUnit)
             put("sweep", sweep.toDouble()); put("thick", thick.toDouble()); put("steps", steps); put("round", round.toDouble())
+            put("locked", locked)
+            if (kind == Kind.LAMP) { put("icon", icon); put("threshold", threshold.toDouble()); put("below", below) }
         }
     }
 
@@ -110,7 +126,10 @@ object DashDesign {
         /** Every picture the design uses (the background colour's tile included). */
         fun pictures(): Set<String> = buildSet {
             add(bgTile(bg)); bgImage?.let { add(it) }
-            pieces.forEach { p -> p.src?.let { add(it) } }
+            pieces.forEach { p ->
+                if (p.kind == Kind.IMAGE) p.src?.let { add(it) }
+                if (p.kind == Kind.LAMP) { add(lampOn(p)); lampOff(p)?.let { add(it) } }
+            }
         }
     }
 
@@ -124,14 +143,63 @@ object DashDesign {
         Kind.RING -> Piece(kind, 280f, 88f, 240f, 240f, color = 0xFF5DCAA5.toInt(), thick = 0.14f)
         Kind.BAR -> Piece(kind, 250f, 300f, 300f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f)
         Kind.IMAGE -> Piece(kind, 320f, 128f, 160f, 160f)
+        Kind.LAMP -> Piece(kind, 370f, 178f, 60f, 60f, bind = "coolant", color = 0xFFFF4D4D.toInt(), glow = 12f).also { lampDefaults(it) }
+    }
+
+    /** A sensible warning level for the lamp's reading (engine hot, battery low, shift light…). */
+    fun lampDefaults(p: Piece) {
+        val (t, low, icon) = when (p.bind) {
+            "coolant" -> Triple(105f, false, "temp")
+            "volt" -> Triple(12f, true, "battery")
+            "rpm" -> Triple(9000f, false, "bolt")
+            "bike_speed" -> Triple(120f, false, "alert")
+            "phone_battery" -> Triple(20f, true, "battery")
+            "trip_km" -> Triple(300f, false, "flag")
+            "altitude" -> Triple(2000f, false, "gauge")
+            else -> Triple(180f, false, "alert")
+        }
+        p.threshold = t; p.below = low; p.icon = icon
     }
 
     /** What a brand-new design starts with: a dial with the speed in it and the clock. */
-    fun starter(id: String, name: String): Design = Design(id, name).apply {
-        pieces += Piece(Kind.NEEDLE, 40f, 38f, 340f, 340f, color = 0xFFD9B25C.toInt())
-        pieces += Piece(Kind.NUMBER, 150f, 240f, 120f, 60f)
-        pieces += Piece(Kind.BAR, 440f, 90f, 320f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f, steps = 12, round = 0.3f)
-        pieces += Piece(Kind.NUMBER, 470f, 170f, 260f, 120f, bind = "clock", showUnit = false)
+    fun starter(id: String, name: String): Design = template("classic", id, name)
+
+    private fun lamp(x: Float, y: Float, size: Float, bind: String, color: Int) =
+        Piece(Kind.LAMP, x, y, size, size, bind = bind, color = color, glow = 12f).also { lampDefaults(it) }
+
+    /** One of [TEMPLATES] as a new design. */
+    fun template(t: String, id: String, name: String): Design = when (t) {
+        "sport" -> Design(id, name, bg = 0xFF07090B.toInt()).apply {
+            pieces += Piece(Kind.BAR, 40f, 34f, 720f, 40f, bind = "rpm", color = 0xFFE24B4A.toInt(), track = 0x22FFFFFF, thick = 1f, steps = 30, round = 0.15f)
+            pieces += Piece(Kind.NUMBER, 190f, 96f, 420f, 200f, color = 0xFFFFFFFF.toInt(), color2 = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 50f, 326f, 200f, 56f, bind = "coolant", font = "barlow-bold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 300f, 326f, 200f, 56f, bind = "volt", font = "barlow-bold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 550f, 326f, 200f, 56f, bind = "clock", font = "barlow-bold", showUnit = false)
+            pieces += lamp(694f, 104f, 56f, "rpm", 0xFFFFC53D.toInt())
+            pieces += lamp(694f, 174f, 56f, "coolant", 0xFFFF4D4D.toInt())
+            pieces += lamp(694f, 244f, 56f, "volt", 0xFFFF8A3D.toInt())
+        }
+        "twin" -> Design(id, name, bg = 0xFF0E1116.toInt()).apply {
+            pieces += Piece(Kind.RING, 40f, 48f, 320f, 320f, color = 0xFF2EE6D6.toInt(), color2 = 0xFF6C8CFF.toInt(), thick = 0.12f)
+            pieces += Piece(Kind.NUMBER, 110f, 162f, 180f, 96f)
+            pieces += Piece(Kind.RING, 440f, 48f, 320f, 320f, bind = "rpm", color = 0xFFD9B25C.toInt(), color2 = 0xFFE24B4A.toInt(), thick = 0.12f)
+            pieces += Piece(Kind.NUMBER, 510f, 166f, 180f, 84f, bind = "rpm")
+            pieces += Piece(Kind.TEXT, 560f, 256f, 80f, 28f, text = "RPM", font = "archivo-semibold", color = 0xFF8F9A95.toInt())
+            pieces += Piece(Kind.NUMBER, 330f, 10f, 140f, 44f, bind = "clock", font = "archivo-extrabold", showUnit = false)
+            pieces += lamp(375f, 350f, 50f, "coolant", 0xFFFF4D4D.toInt())
+        }
+        "minimal" -> Design(id, name, bg = 0xFF000000.toInt()).apply {
+            pieces += Piece(Kind.NUMBER, 150f, 92f, 500f, 220f, font = "barlow-bold", color = 0xFFFFFFFF.toInt())
+            pieces += Piece(Kind.NUMBER, 330f, 20f, 140f, 46f, bind = "clock", font = "archivo-medium", color = 0xFF8F9A95.toInt(), showUnit = false)
+            pieces += Piece(Kind.BAR, 150f, 342f, 500f, 10f, bind = "rpm", color = 0xFFFFFFFF.toInt(), track = 0x22FFFFFF, thick = 1f)
+        }
+        "blank" -> Design(id, name)
+        else -> Design(id, name).apply {
+            pieces += Piece(Kind.NEEDLE, 40f, 38f, 340f, 340f, color = 0xFFD9B25C.toInt())
+            pieces += Piece(Kind.NUMBER, 150f, 240f, 120f, 60f)
+            pieces += Piece(Kind.BAR, 440f, 90f, 320f, 34f, bind = "rpm", color = 0xFF5DCAA5.toInt(), thick = 1f, steps = 12, round = 0.3f)
+            pieces += Piece(Kind.NUMBER, 470f, 170f, 260f, 120f, bind = "clock", showUnit = false)
+        }
     }
 
     // ── storage ───────────────────────────────────────────────────────────────────────────────
@@ -164,6 +232,10 @@ object DashDesign {
             f("alpha", 1f).coerceIn(0f, 1f), o.optString("src").takeIf { it.isNotEmpty() }, o.optBoolean("showUnit", true),
             f("sweep", 270f).coerceIn(10f, 360f), f("thick", 0.12f).coerceIn(0.02f, 1f), o.optInt("steps", 0).coerceIn(0, 40),
             f("round", 1f).coerceIn(0f, 1f),
+            o.optBoolean("locked", false),
+            o.optString("icon").takeIf { it in LAMP_ICONS } ?: "temp",
+            f("threshold", 105f).coerceIn(-10_000f, 100_000f),
+            o.optBoolean("below", false),
         )
     }
 
@@ -171,6 +243,25 @@ object DashDesign {
 
     /** Name of the tiny one-colour picture that paints the background colour (the editor writes it). */
     fun bgTile(color: Int): String = "bg-" + String.format(java.util.Locale.ROOT, "%08x", color) + ".png"
+
+    /** The colour a [bgTile] name stands for; null for any other name. */
+    fun bgTileColor(name: String): Int? =
+        Regex("^bg-([0-9a-f]{8})\\.png$").find(name)?.groupValues?.get(1)?.toLong(16)?.toInt()
+
+    /** Name of a lamp icon picture the app draws: icon, colour and whether it glows. */
+    fun lampPic(icon: String, color: Int, glow: Boolean): String =
+        "lamp-$icon-" + String.format(java.util.Locale.ROOT, "%08x", color) + (if (glow) "-g" else "") + ".png"
+
+    /** (icon, colour, glow) of a [lampPic] name; null for any other name. */
+    fun lampPicParts(name: String): Triple<String, Int, Boolean>? {
+        val m = Regex("^lamp-([a-z]+)-([0-9a-f]{8})(-g)?\\.png$").find(name) ?: return null
+        val icon = m.groupValues[1].takeIf { it in LAMP_ICONS } ?: return null
+        return Triple(icon, m.groupValues[2].toLong(16).toInt(), m.groupValues[3].isNotEmpty())
+    }
+
+    fun lampOn(p: Piece): String = lampPic(p.icon, p.color, p.glow > 0f)
+    /** Null when the unlit colour is see-through: the lamp disappears when off. */
+    fun lampOff(p: Piece): String? = if ((p.track ushr 24) == 0) null else lampPic(p.icon, p.track, false)
 
     /**
      * dash.json for [d]: one variant used day and night. Every value in it is inside what [DashPack.parse] accepts
@@ -247,6 +338,16 @@ object DashDesign {
                     })
                 }
             }
+            Kind.LAMP -> listOf(JSONObject().apply {
+                // one lamp, lit once the value reaches max; with min above max it lights when the value falls to max
+                put("type", "lamps"); put("bind", r.id)
+                put("min", (if (p.below) p.threshold + 1f else p.threshold - 1f).toDouble())
+                put("max", p.threshold.toDouble())
+                put("items", JSONArray().put(JSONObject().apply {
+                    put("x", p.x.toDouble()); put("y", p.y.toDouble()); put("w", max(1f, p.w).toDouble()); put("h", max(1f, p.h).toDouble())
+                    put("rot", rot.toDouble()); put("on", lampOn(p)); lampOff(p)?.let { put("off", it) }
+                }))
+            })
             Kind.BAR -> listOf(JSONObject().apply {
                 put("type", "bar"); put("x", p.x.toDouble()); put("y", p.y.toDouble()); put("w", p.w.toDouble()); put("h", p.h.toDouble())
                 range(this, r)

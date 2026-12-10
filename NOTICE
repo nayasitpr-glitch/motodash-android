@@ -195,6 +195,14 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     new "bike_speed" binding, which the editor's dashes use (never GPS: "--"
     without the adapter). The built-in styles use it too when it comes and
     GPS otherwise.
+  * Dash editor additions: a new dash starts from a template (classic needle,
+    sport, twin rings, minimal or blank) picked from previews; dragged pieces
+    snap to the dash's centre lines and to other pieces' edges and centres,
+    with guide lines; warning lamps (an icon that lights when a reading is at
+    or above / at or below a level, as a "lamps" layer whose on/off pictures
+    the app draws from the icon and colour); a layer list for picking pieces
+    that overlap; and locking a piece in place. Thermometer, bolt, bulb and
+    open-lock line icons after Tabler Icons (MIT).
 
 ================================================================================
 

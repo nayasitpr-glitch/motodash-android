@@ -161,7 +161,7 @@ class MyDashActivity : AppCompatActivity() {
         cur = section(col, R.string.de_section)
         designList = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         cur.addView(designList)
-        cur.addView(row(listOf(chip("＋  " + getString(R.string.de_new)) { DashEditorActivity.start(this, null) }.also { mark(it, false) }))
+        cur.addView(row(listOf(chip("＋  " + getString(R.string.de_new)) { pickTemplate() }.also { mark(it, false) }))
             .apply { setPadding(0, dp(6), 0, 0) })
         cur.addView(hint(getString(R.string.de_section_hint)))
 
@@ -450,6 +450,47 @@ class MyDashActivity : AppCompatActivity() {
                 topMargin = dp(6)
             })
         }
+    }
+
+    /** A new dash starts from one of the editor's templates, each shown as the bike would draw it. */
+    private fun pickTemplate() {
+        val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(4), dp(20), 0) }
+        var dialog: androidx.appcompat.app.AlertDialog? = null
+        val names = mapOf(
+            "classic" to R.string.de_t_classic, "sport" to R.string.de_t_sport, "twin" to R.string.de_t_twin,
+            "minimal" to R.string.de_t_minimal, "blank" to R.string.de_t_blank,
+        )
+        val width = resources.displayMetrics.widthPixels - dp(120)
+        for (t in DashDesign.TEMPLATES) {
+            val pic = DashDesignStore.preview(this, DashDesign.template(t, "template-preview", ""), width)
+            col.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(6), 0, dp(6))
+                isClickable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                setOnClickListener { dialog?.dismiss(); DashEditorActivity.start(this@MyDashActivity, null, t) }
+                addView(android.widget.ImageView(context).apply {
+                    setImageBitmap(pic)
+                    adjustViewBounds = true
+                    clipToOutline = true
+                    outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(v: View, o: android.graphics.Outline) = o.setRoundRect(0, 0, v.width, v.height, dp(10).toFloat())
+                    }
+                    setBackgroundColor(Color.BLACK)
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                addView(TextView(context).apply {
+                    text = getString(names.getValue(t))
+                    textSize = 15f
+                    setTextColor(getColor(R.color.text_primary))
+                    setPadding(dp(2), dp(6), 0, 0)
+                })
+            })
+        }
+        dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.de_pick_template)
+            .setView(ScrollView(this).apply { addView(col) })
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun lineIcon(icon: Int, desc: Int, onClick: () -> Unit) = android.widget.ImageButton(this).apply {

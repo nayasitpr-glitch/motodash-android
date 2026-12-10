@@ -73,6 +73,57 @@ class DashDesignTest {
     }
 
     @Test
+    fun everyTemplateParses() {
+        for (t in DashDesign.TEMPLATES) {
+            val d = DashDesign.template(t, "t-$t", t)
+            val pack = DashPack.parse(DashDesign.toPackJson(d).toString())
+            // every picture the app has to draw is one it knows how to draw
+            for (name in pack.images) assertTrue(name, DashDesign.bgTileColor(name) != null || DashDesign.lampPicParts(name) != null)
+        }
+    }
+
+    private fun lit(p: DashDesign.Piece, v: Double): Boolean {
+        val l = DashPack.parse(DashDesign.toPackJson(DashDesign.Design("l", "l").apply { pieces += p }).toString())
+            .layers(false).filterIsInstance<DashPack.Layer.Lamps>().single()
+        return DashPack.litCount(DashPack.fraction(v, l.min, l.max), l.items.size) == 1
+    }
+
+    @Test
+    fun lampLightsAtItsLevel() {
+        val hot = DashDesign.newPiece(DashDesign.Kind.LAMP)   // coolant, 105 °C and above
+        assertEquals("coolant", hot.bind)
+        assertTrue(lit(hot, 105.0)); assertTrue(lit(hot, 118.0))
+        assertTrue(!lit(hot, 104.0)); assertTrue(!lit(hot, 20.0))
+        val low = DashDesign.newPiece(DashDesign.Kind.LAMP).apply { bind = "volt"; DashDesign.lampDefaults(this) }   // 12 V and below
+        assertTrue(low.below)
+        assertTrue(lit(low, 12.0)); assertTrue(lit(low, 11.2))
+        assertTrue(!lit(low, 12.4)); assertTrue(!lit(low, 14.1))
+        assertTrue(!lit(hot.apply { threshold = 50f }, Double.NaN))
+    }
+
+    @Test
+    fun lampPictures() {
+        val p = DashDesign.newPiece(DashDesign.Kind.LAMP).apply { color = 0xFFFF4D4D.toInt(); track = 0x33FFFFFF; glow = 12f }
+        assertEquals(Triple("temp", 0xFFFF4D4D.toInt(), true), DashDesign.lampPicParts(DashDesign.lampOn(p)))
+        assertEquals(Triple("temp", 0x33FFFFFF, false), DashDesign.lampPicParts(DashDesign.lampOff(p)!!))
+        p.track = 0   // see-through when off: no unlit picture at all
+        assertNull(DashDesign.lampOff(p))
+        assertEquals(0xFF101312.toInt(), DashDesign.bgTileColor(DashDesign.bgTile(0xFF101312.toInt())))
+        assertNull(DashDesign.lampPicParts("lamp-rocket-ffffffff.png"))
+        assertNull(DashDesign.bgTileColor("img-abc.png"))
+    }
+
+    @Test
+    fun lockAndLampSurviveSaving() {
+        val d = DashDesign.Design("k", "k")
+        d.pieces += DashDesign.newPiece(DashDesign.Kind.LAMP).apply { locked = true; icon = "bolt"; threshold = 9500f; below = false }
+        val back = DashDesign.parse(d.toJson().toString()).pieces.single()
+        assertTrue(back.locked)
+        assertEquals("bolt", back.icon)
+        assertEquals(9500f, back.threshold, 0.01f)
+    }
+
+    @Test
     fun obdRoadSpeed() {
         assertEquals(72, ObdParse.speedKmh("410D48"))
         assertEquals(0, ObdParse.speedKmh("41 0D 00"))

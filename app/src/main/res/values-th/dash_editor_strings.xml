@@ -24,7 +24,7 @@
     <string name="de_rename">ชื่อหน้าปัด</string>
     <string name="de_undo">ย้อนกลับ</string>
     <string name="de_test_run">ทดลองวิ่ง</string>
-    <string name="de_hint">แตะชิ้นไหนเพื่อแก้ชิ้นนั้น ลากเพื่อย้าย จุดมุมใช้ย่อขยาย จุดด้านบนใช้หมุน หรือใช้สองนิ้วก็ได้</string>
+    <string name="de_hint">แตะชิ้นไหนเพื่อแก้ชิ้นนั้น ลากเพื่อย้าย (ดูดเข้าแนวกลางและแนวชิ้นอื่นให้เอง) จุดมุมใช้ย่อขยาย จุดด้านบนใช้หมุน หรือใช้สองนิ้วก็ได้</string>
     <string name="de_too_many">ใส่ได้สูงสุด %d ชิ้น</string>
     <string name="de_pic_failed">อ่านรูปนี้ไม่ได้</string>
 
@@ -35,6 +35,31 @@
     <string name="de_add_bar">แถบ</string>
     <string name="de_add_image">รูปภาพ</string>
     <string name="de_background">พื้นหลัง</string>
+    <string name="de_add_lamp">ไฟเตือน</string>
+    <string name="de_layers">ชั้น</string>
+    <string name="de_layers_title">ชั้น (บนสุดอยู่ก่อน)</string>
+    <string name="de_lock">ล็อกไม่ให้ขยับ</string>
+    <string name="de_unlock">ปลดล็อก</string>
+    <string name="de_locked_hint">ล็อกอยู่: แตะหรือลากบนหน้าปัดไม่ได้ ปลดล็อกก่อนถึงจะย้ายได้</string>
+    <string name="de_pick_template">เริ่มจากแบบไหน</string>
+    <string name="de_t_classic">เข็มคลาสสิก</string>
+    <string name="de_t_sport">สปอร์ต</string>
+    <string name="de_t_twin">วงแหวนคู่</string>
+    <string name="de_t_minimal">มินิมอล</string>
+    <string name="de_t_blank">เริ่มจากว่าง</string>
+    <string name="de_p_icon">ไอคอน</string>
+    <string name="de_p_when">ติดเมื่อค่า</string>
+    <string name="de_p_above">ถึงหรือเกิน</string>
+    <string name="de_p_below">ลดลงถึง</string>
+    <string name="de_p_threshold">ค่าที่ตั้ง</string>
+    <string name="de_p_lamp_on">สีตอนติด</string>
+    <string name="de_p_lamp_off">สีตอนดับ</string>
+    <string name="de_i_temp">อุณหภูมิ</string>
+    <string name="de_i_battery">แบตเตอรี่</string>
+    <string name="de_i_bolt">สายฟ้า (ไฟเปลี่ยนเกียร์)</string>
+    <string name="de_i_alert">เตือน</string>
+    <string name="de_i_gauge">เกจ</string>
+    <string name="de_i_flag">ธง</string>
 
     <string name="de_p_reading">แสดงค่า</string>
     <string name="de_p_text">ข้อความ</string>
