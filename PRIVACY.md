@@ -147,8 +147,9 @@ project's service ([opencfmoto-telemetry](https://github.com/zanderp/opencfmoto-
 - **Turn vibrations on the watch.** Uses the navigation instructions Android Auto sends to the dash
   (next manoeuvre and distance). They only travel from your phone to your watch.
 - **Share my ride live** (off unless you start it each time). While active, your position and speed
-  are sent every ~10 s to the RideScreen AA server (the same Cloudflare Worker as the anonymous
-  reports, code in [`telemetry/src/live.js`](telemetry/src/live.js)) under a random link, and anyone
+  are sent every ~10 s to MotoDash's own live server (a Cloudflare Worker run by the MotoDash
+  maintainer, separate from any reports; code in [`live-server/`](live-server/)), which, like any
+  website, also receives your IP address but does not store it, under a random link, and anyone
   with the link can see them on a map. It stops when you tap stop, a few minutes after the ride ends,
   or after 12 hours at most. The positions and the link are **deleted 24 hours after it ends**. The
   name shown is the one you type (optional).

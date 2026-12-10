@@ -115,7 +115,7 @@ jobs:
       - name: Smoke test
         if: steps.check.outputs.skip != '1'
         run: |
-          sleep 5
-          curl -fsS "$URL/"
+          # A fresh workers.dev name can answer 404 for a little while after the first deploy.
+          for i in $(seq 1 12); do curl -fsS "$URL/" && break; [ "$i" = 12 ] && exit 1; sleep 10; done
           echo "::notice title=Live server URL::$URL  (set it as the LIVE_URL repo variable for app builds)"
           echo "### Live location server deployed: \`$URL\`" >> "$GITHUB_STEP_SUMMARY"
