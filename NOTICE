@@ -180,6 +180,9 @@ Every release's complete source code is in the repository above (tag vX.Y.Z).
     no emoji in its title and buttons) and the Home / Work / navigation-app /
     calendar chips (line icons instead of emoji). Home, briefcase, compass
     and plus line icons after Tabler Icons (MIT).
+  * Auto-connect with phone Wi-Fi off asks with the "turn Wi-Fi on" dialog
+    once per app run instead of every time Home comes back to the front;
+    Home's connection card keeps showing it with Try again.
 
 ================================================================================
 

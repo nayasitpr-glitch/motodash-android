@@ -1254,7 +1254,15 @@ class MainActivity : AppCompatActivity() {
         }
         if (!WifiGate.isWifiEnabled(this)) {
             // Don't latch autoConnectStarted — retry once the rider turns Wi‑Fi back on.
-            WifiGate.ensureEnabledOrPrompt(this, direct = false)
+            // MotoDash: ask with the dialog once per app run. After that, Home's connection card
+            // (red "Wi‑Fi is off" + Try again) is enough, so opening the app just to look at rides
+            // doesn't pop the dialog every time it comes back to the front.
+            if (!wifiAskedThisRun) {
+                wifiAskedThisRun = true
+                WifiGate.ensureEnabledOrPrompt(this, direct = false)
+            } else {
+                ConnectionState.set(Phase.ERROR, getString(R.string.conn_detail_wifi_off))
+            }
             logAutoConnectSkipOnce("phone Wi‑Fi is off — turn it on to connect")
             return
         }
@@ -3205,6 +3213,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     companion object {
+        /** MotoDash: auto-connect showed the "turn Wi‑Fi on" dialog in this process already. */
+        @Volatile private var wifiAskedThisRun = false
+
         const val EXTRA_START_GPX = "start_gpx"
         /** MotoDash: text shared from a maps app (see [MapsShareActivity]). */
         const val EXTRA_SHARED_PLACE = "shared_place"
